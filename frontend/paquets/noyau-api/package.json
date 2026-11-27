@@ -1,0 +1,8 @@
+{
+  "name": "@zayado/noyau-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Client HTTP de l'API Zayado et jeton de session du domaine courant — sans interface.",
+  "exports": "./src/index.ts"
+}

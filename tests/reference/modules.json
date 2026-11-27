@@ -1,0 +1,502 @@
+{
+ "actualite_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": [
+   "ActuEnvoi",
+   "contexte_web_chat",
+   "enrichir_actus",
+   "executer_actualite",
+   "lire_page_web",
+   "url_publique"
+  ]
+ },
+ "admin_plus_ext": {
+  "application": "zayado",
+  "contexte": "administration",
+  "publie": [
+   "AccesEquipe",
+   "AdminAction"
+  ]
+ },
+ "agent_business_ext": {
+  "application": "visionact",
+  "contexte": "agents_ia",
+  "publie": [
+   "AGENTS_PAR_PLAN",
+   "AgentBusiness",
+   "_agent_du_proprietaire",
+   "_consigne_agent"
+  ]
+ },
+ "agent_missions_ext": {
+  "application": "visionact",
+  "contexte": "agents_ia",
+  "publie": [
+   "AgentMission",
+   "agent_rendre_page"
+  ]
+ },
+ "agents_perso_ext": {
+  "application": "visionact",
+  "contexte": "agents_ia",
+  "publie": [
+   "AgentPerso",
+   "AgentPersoMessage",
+   "ChatbotPublication",
+   "_contexte_agent_perso",
+   "_renfort_agent_business",
+   "_systeme_agent_perso",
+   "executer_missions_dues"
+  ]
+ },
+ "apollo_ext": {
+  "application": "visionact",
+  "contexte": "radar",
+  "publie": [
+   "RadarProspect",
+   "_prospects_apollo",
+   "_statut_apollo"
+  ]
+ },
+ "app_logs_ext": {
+  "application": "zayado",
+  "contexte": "administration",
+  "publie": [
+   "log_event"
+  ]
+ },
+ "boutique_installation_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": [
+   "boutique_gql"
+  ]
+ },
+ "canaux_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": []
+ },
+ "carrousel_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "CarrouselMedia",
+   "SiteContent"
+  ]
+ },
+ "cession_ext": {
+  "application": "zayado",
+  "contexte": "reprise_cession",
+  "publie": [
+   "CessionDossier",
+   "CessionSuivi",
+   "_vue_cession"
+  ]
+ },
+ "commerce_ext": {
+  "application": "zayado",
+  "contexte": "offres_facturation",
+  "publie": [
+   "Abonnement",
+   "CommerceOrder",
+   "EquipeMembre",
+   "PLACES_EQUIPE",
+   "PRIX_FONDATEUR",
+   "_abonnement_actif",
+   "_acces_actif",
+   "_titulaire_equipe",
+   "_verifier_expiration",
+   "tour_rappels"
+  ]
+ },
+ "compte_demo_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": []
+ },
+ "comptes_admin_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": [
+   "_compte_bloque"
+  ]
+ },
+ "connexions_vault_ext": {
+  "application": "services_externes",
+  "contexte": "integrations",
+  "publie": []
+ },
+ "crm_ext": {
+  "application": "services_externes",
+  "contexte": "integrations",
+  "publie": [
+   "crm_pousser",
+   "crm_pousser_en_tache"
+  ]
+ },
+ "demandes_collaborateur_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "DemandeCollaborateur"
+  ]
+ },
+ "diagnostic_ext": {
+  "application": "visionact",
+  "contexte": "bien_etre",
+  "publie": [
+   "Diagnostic",
+   "_diagnostic_resume_ia"
+  ]
+ },
+ "diagnostics_ext": {
+  "application": "zayado",
+  "contexte": "administration",
+  "publie": []
+ },
+ "documents_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "documents_ranger_texte",
+   "ranger_document_drive"
+  ]
+ },
+ "emails_ia_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "EmailBrouillon",
+   "traiter_ok_envoi"
+  ]
+ },
+ "entreprise_assistant_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "EntChrono",
+   "EntSuiviTemps",
+   "traiter_chrono"
+  ]
+ },
+ "entreprise_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "EntAbsence",
+   "EntCommentaire",
+   "EntContrat",
+   "EntFiche",
+   "EntJournal",
+   "EntMembre",
+   "EntPiece",
+   "EntPlanning",
+   "EntPresence",
+   "EntReglage",
+   "EntRemuneration",
+   "EntTemps",
+   "EntTypePiece",
+   "EntVersement",
+   "_importer_entreprise",
+   "_marque_entreprise"
+  ]
+ },
+ "entreprise_installation_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "installer_base_entreprise"
+  ]
+ },
+ "entreprise_sheet_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": []
+ },
+ "entreprise_source_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": []
+ },
+ "equipe_collab_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "EquipeIdeePartage"
+  ]
+ },
+ "espace_pro_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": [
+   "MembreEntreprise",
+   "_espace_pour_requete"
+  ]
+ },
+ "foi_ext": {
+  "application": "visionact",
+  "contexte": "ma_foi",
+  "publie": [
+   "FoiEtat",
+   "FoiPost",
+   "FoiReponse",
+   "FoiSignalement",
+   "FoiSoutien"
+  ]
+ },
+ "gamification_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": []
+ },
+ "journal_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "ArticleJournal",
+   "Temoignage",
+   "tour_temoignages"
+  ]
+ },
+ "marque_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "_marque_courante"
+  ]
+ },
+ "mindset_ext": {
+  "application": "visionact",
+  "contexte": "bien_etre",
+  "publie": [
+   "MindsetEntree",
+   "MindsetLettre",
+   "MindsetParcours"
+  ]
+ },
+ "newsletters_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "IncomingNewsletter",
+   "PreparedNewsletter"
+  ]
+ },
+ "notifications_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": [
+   "NotifInbox",
+   "notifier"
+  ]
+ },
+ "onboarding_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": [
+   "tour_relance_onboarding"
+  ]
+ },
+ "organisation_ext": {
+  "application": "visionact",
+  "contexte": "organisation_entreprise",
+  "publie": [
+   "Organisation",
+   "organisation_de"
+  ]
+ },
+ "paiements_ext": {
+  "application": "zayado",
+  "contexte": "offres_facturation",
+  "publie": []
+ },
+ "part2_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": [
+   "VendorProduct",
+   "VendorProfile",
+   "_generer_image",
+   "_shopify_graphql",
+   "images_disponibles"
+  ]
+ },
+ "pilotage_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "IaCache",
+   "_empreinte",
+   "_envoyer_make",
+   "_ia_cache_ecrire",
+   "_ia_cache_lire",
+   "_ligne_charge",
+   "_make_en_tache",
+   "_mesure_charge"
+  ]
+ },
+ "prix_ext": {
+  "application": "zayado",
+  "contexte": "offres_facturation",
+  "publie": [
+   "PRIX_TUNNEL",
+   "SERVICES_PRIX"
+  ]
+ },
+ "processus_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "ProcessusData"
+  ]
+ },
+ "push_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": [
+   "PushSubscription",
+   "envoyer_push",
+   "envoyer_push_detail",
+   "push_diagnostic"
+  ]
+ },
+ "radar_signaux": {
+  "application": "visionact",
+  "contexte": "radar",
+  "publie": [
+   "_cache_radar_ecrire",
+   "_cache_radar_lire",
+   "_radar_signaux",
+   "_type_clientele"
+  ]
+ },
+ "rappels_ext": {
+  "application": "visionact",
+  "contexte": "bien_etre",
+  "publie": [
+   "Rappel",
+   "envoyer_rappels_dus"
+  ]
+ },
+ "relances_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": [
+   "Relance",
+   "executer_relances",
+   "relancer_utilisateur"
+  ]
+ },
+ "reprise_conseil_ext": {
+  "application": "zayado",
+  "contexte": "reprise_cession",
+  "publie": [
+   "ConseilResultat",
+   "RepriseRdv",
+   "RepriseSimulation"
+  ]
+ },
+ "revue_auto_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "proposer_revue",
+   "traiter_revue"
+  ]
+ },
+ "rituels_ext": {
+  "application": "visionact",
+  "contexte": "bien_etre",
+  "publie": [
+   "RituelFait",
+   "_serie_bien_etre"
+  ]
+ },
+ "sessions_domaines_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": [
+   "_rafraichir_sessions",
+   "_session_revoquee",
+   "_version_session"
+  ]
+ },
+ "shopify_auth": {
+  "application": "services_externes",
+  "contexte": "integrations",
+  "publie": [
+   "shopify_jeton_etat",
+   "shopify_obtenir_jeton"
+  ]
+ },
+ "shopify_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": [
+   "ShopifyOrder",
+   "shopify_graphql",
+   "shopify_pret"
+  ]
+ },
+ "sso_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": [
+   "_sso_clients"
+  ]
+ },
+ "teams_ext": {
+  "application": "services_externes",
+  "contexte": "integrations",
+  "publie": []
+ },
+ "trello_ext": {
+  "application": "services_externes",
+  "contexte": "integrations",
+  "publie": [
+   "_apres_creation_tache",
+   "_envoyer_carte_trello"
+  ]
+ },
+ "tunnel_zayado_ext": {
+  "application": "zayado",
+  "contexte": "acquisition_marketing",
+  "publie": [
+   "TunnelProspect"
+  ]
+ },
+ "uploads_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "Fichier"
+  ]
+ },
+ "vendeur_dokan_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": [
+   "on_vente_vendeur"
+  ]
+ },
+ "victoires_ext": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "ajouter_victoire",
+   "detecter_victoire"
+  ]
+ },
+ "vision_plus": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": [
+   "VisionBoardCollab",
+   "VisionShare",
+   "envoyer_lundi_pour",
+   "tour_lundi"
+  ]
+ }
+}

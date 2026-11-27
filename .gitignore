@@ -91,9 +91,25 @@ credentials.json
 .credentials
 
 # Bases locales et jetons de session (audit 2026-06)
-backend/kairos.db
-backend/*.db-journal
+backend/zayado-backend/kairos.db
+backend/zayado-backend/*.db-journal
 memory/.tok_local
 outils_dev/ref/
 outils_dev/av/
 outils_dev/*.txt
+
+# Sauvegardes locales de l etat du depot avant chaque lot de migration (jamais versionnees)
+.sauvegardes/
+
+# Modèles de variables (sans aucune valeur secrète) : versionnés
+!.env.example
+!**/.env.example
+!.env.production.example
+!**/.env.production.example
+
+# Exports de bases réelles (données personnelles) : JAMAIS dans Git
+bases_de_donnees/schemas/archives/
+*.sql.gz
+
+# Transferts temporaires pour les tests hors poste (jamais versionnés)
+outils_dev/.transfert/

@@ -1,0 +1,226 @@
+# Développement local — tous les conteneurs de la plateforme, avec base MariaDB et Redis locaux.
+#   cp infrastructure_securite/docker/.env.example infrastructure_securite/docker/.env   (puis compléter)
+#   docker compose -f infrastructure_securite/docker/compose.dev.yml up --build
+# Avec l'export de la base Hostinger (données réelles) : ajouter -f infrastructure_securite/docker/compose.dump-local.yml
+# Procédure complète : docs/infrastructure-securite/LOCAL-DOCKER-DESKTOP.md
+# Application : http://localhost:8080   ·   Administration : http://localhost:8081   ·   Entreprise : http://localhost:8082
+# API directe : http://localhost:8001/api/
+# E-mails capturés : http://localhost:8025
+# Autres ports : PORT_APP=…, PORT_ADMIN=…, PORT_ENTREPRISE=…, PORT_API=…, PORT_MAIL=… dans infrastructure_securite/docker/.env
+# Bac à sable (ENV=dev) : aucun e-mail, SMS Telegram ou push ne part vers de vrais destinataires — les e-mails
+# arrivent dans Mailpit. Fichiers téléversés sur le disque local (volume fichiers_locaux), sans Emergent.
+# Options : --profile cache (Redis), --profile whatsapp (service WhatsApp + Chromium).
+name: zayado-dev
+
+x-env-commun: &env-commun
+  ENV: dev
+  DATABASE_URL: mysql+aiomysql://zayado:${MYSQL_PASSWORD:-zayado-dev}@mysql:3306/zayado
+  WA_SERVICE_URL: http://whatsapp:3000
+  # Adresse publique de test (tunnel HTTPS) pour recevoir les webhooks Mollie : PUBLIC_FRONTEND_URL dans le .env.
+  PUBLIC_FRONTEND_URL: ${PUBLIC_FRONTEND_URL:-http://localhost:${PORT_APP:-8080}}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${PORT_APP:-8080}}
+  # Secret de session stable entre deux rechargements (valeur de développement, jamais en production).
+  JWT_SECRET: ${JWT_SECRET:-dev-local-uniquement-ne-pas-utiliser-en-production-0000}
+  STOCKAGE_FICHIERS: ${STOCKAGE_FICHIERS:-local}
+  STOCKAGE_LOCAL_DIR: /data/fichiers
+  SMTP_CAPTURE_HOTE: mailpit
+  SMTP_CAPTURE_PORT: "1025"
+  # Domaines des trois frontends (session commune, sessions_domaines_ext) : ports locaux.
+  URL_ESPACE_APP: http://localhost:${PORT_APP:-8080}
+  URL_ESPACE_ADMIN: http://localhost:${PORT_ADMIN:-8081}
+  URL_ESPACE_ENTREPRISE: http://localhost:${PORT_ENTREPRISE:-8082}
+  # « admin », « entreprise » (séparés par des virgules) : les anciennes adresses /admin, /entreprise… de l'application
+  # renvoient vers la nouvelle application (vide = pages d'origine).
+  BASCULE_ESPACES: ${BASCULE_ESPACES:-}
+
+x-backend: &backend
+  build:
+    context: ../..
+    dockerfile: backend/zayado-backend/Dockerfile
+  image: zayado-api:dev
+  env_file:
+    - path: ./.env
+      required: false
+  # Code monté en lecture seule : rechargement automatique sans reconstruire l'image.
+  volumes:
+    - ../../backend/zayado-backend:/srv/backend/zayado-backend:ro
+    - ../../services_partages:/srv/services_partages:ro
+    - ../../services_externes/paiement:/srv/services_externes/paiement:ro
+    - ../../bases_de_donnees:/srv/bases_de_donnees:ro
+    - fichiers_locaux:/data/fichiers
+
+services:
+  # Nom d'hôte « mysql » conservé (DATABASE_URL). Moteur : MariaDB 11.8, le même que la base Hostinger
+  # dont provient l'export (sa collation utf8mb4_uca1400_ai_ci n'existe pas sous MySQL).
+  mysql:
+    image: mariadb:11.8
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-allowed-packet=256M"]
+    environment:
+      MARIADB_DATABASE: zayado
+      MARIADB_USER: zayado
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:-zayado-dev}
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-dev}
+    volumes:
+      - mysql_donnees:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      # Pendant l'import initial d'un export, le serveur n'écoute pas encore en TCP : on attend.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      start_period: 600s
+      retries: 30
+    networks: [donnees]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["cache"]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_donnees:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [donnees]
+    restart: unless-stopped
+
+  # Pré-déploiement : migrations de schéma, une fois, avant l'API et le worker.
+  migrations:
+    <<: *backend
+    working_dir: /srv
+    command: ["python", "-m", "bases_de_donnees.migrer"]
+    environment:
+      <<: *env-commun
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [donnees]
+    restart: "no"
+
+  zayado-api:
+    <<: *backend
+    command: ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8001", "--reload",
+              "--reload-dir", "/srv/backend/zayado-backend", "--reload-dir", "/srv/services_partages", "--reload-dir", "/srv/services_externes/paiement"]
+    environment:
+      <<: *env-commun
+      # Rôle « api » : les tâches de fond tournent dans zayado-worker, jamais en double.
+      RUN_CRONS: "0"
+      RAPPELS_ABONNEMENT: "0"
+      VISION_WEEKLY_EMAIL: "0"
+    ports:
+      - "127.0.0.1:${PORT_API:-8001}:8001"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    networks: [interne, donnees]
+    restart: unless-stopped
+
+  zayado-worker:
+    <<: *backend
+    environment:
+      <<: *env-commun
+      PORT: "8002"
+      # Coupées par défaut en local : avec une copie de la base réelle, elles écriraient aux vrais clients
+      # (e-mails, push, WhatsApp) dès qu'une clé de fournisseur est présente. Activer : TACHES_DE_FOND_LOCALES=1
+      RUN_CRONS: ${TACHES_DE_FOND_LOCALES:-0}
+      RAPPELS_ABONNEMENT: ${TACHES_DE_FOND_LOCALES:-0}
+      VISION_WEEKLY_EMAIL: ${TACHES_DE_FOND_LOCALES:-0}
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    networks: [interne, donnees]
+    restart: unless-stopped
+
+  zayado-frontend:
+    build:
+      context: ../..
+      dockerfile: frontend/zayado-frontend/Dockerfile
+    image: zayado-frontend:dev
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+    ports:
+      - "127.0.0.1:${PORT_APP:-8080}:80"
+    # Démarre sans attendre la santé de l'API : nginx la résout à chaque requête (502 tant qu'elle démarre).
+    depends_on:
+      zayado-api:
+        condition: service_started
+    networks: [public, interne]
+    restart: unless-stopped
+
+  # Administration (admin.zayado.net en production) : application indépendante, même backend via son propre nginx.
+  zayado-admin:
+    build:
+      context: ../..
+      dockerfile: frontend/zayado-admin/Dockerfile
+    image: zayado-admin:dev
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+      URL_ESPACE_APP: http://localhost:${PORT_APP:-8080}
+    ports:
+      - "127.0.0.1:${PORT_ADMIN:-8081}:80"
+    depends_on:
+      zayado-api:
+        condition: service_started
+    networks: [public, interne]
+    restart: unless-stopped
+
+  # Entreprise (entreprise.zayado.net en production) : « Ton entreprise » + version Entreprise des fonctionnalités Pro.
+  zayado-entreprise:
+    build:
+      context: ../..
+      dockerfile: frontend/zayado-entreprise/Dockerfile
+    image: zayado-entreprise:dev
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+      URL_ESPACE_APP: http://localhost:${PORT_APP:-8080}
+    ports:
+      - "127.0.0.1:${PORT_ENTREPRISE:-8082}:80"
+    depends_on:
+      zayado-api:
+        condition: service_started
+    networks: [public, interne]
+    restart: unless-stopped
+
+  # Boîte de capture des e-mails (SMTP 1025, interface web 8025) : rien ne sort vers Internet.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    environment:
+      MP_MAX_MESSAGES: "5000"
+    ports:
+      - "127.0.0.1:${PORT_MAIL:-8025}:8025"
+    networks: [interne]
+    restart: unless-stopped
+
+  whatsapp:
+    profiles: ["whatsapp"]
+    build:
+      context: ../..
+      dockerfile: services_externes/whatsapp/service/Dockerfile
+    image: zayado-whatsapp:dev
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+    volumes:
+      - whatsapp_session:/data
+    networks: [interne]
+    restart: unless-stopped
+
+networks:
+  public: {}
+  interne: {}            # API, worker, frontend, WhatsApp : sortie Internet permise (fournisseurs)
+  donnees:
+    internal: true       # MySQL et Redis : joignables seulement par l'API, le worker et les migrations
+
+volumes:
+  fichiers_locaux: {}
+  mysql_donnees: {}
+  redis_donnees: {}
+  whatsapp_session: {}

@@ -1,0 +1,168 @@
+# Production sur un serveur Docker (VPS Hostinger), conforme à la production actuelle :
+#   - base de données : la base MariaDB Hostinger EXISTANTE (DATABASE_URL du .env) — aucune base créée ici ;
+#   - mêmes variables que sur Railway (FERNET_KEY identique, Mollie et Mollie Connect, Brevo, Shopify…) ;
+#   - même domaine public (app.zayado.net) : webhooks, redirections OAuth et PWA inchangés ;
+#   - fichiers téléversés : stockage Emergent, comme aujourd'hui.
+# Lancement OBLIGATOIRE par le script de pré-contrôle (variables, empreinte FERNET_KEY, base en lecture seule) :
+#   bash infrastructure_securite/deploiement/deployer.sh
+# Procédure : docs/infrastructure-securite/DEPLOIEMENT-HOSTINGER.md
+name: zayado
+
+x-env-commun: &env-commun
+  ENV: production
+  DATABASE_URL: ${DATABASE_URL:?DATABASE_URL requis (base MariaDB Hostinger existante)}
+  WA_SERVICE_URL: http://whatsapp:3000
+  # Base mutualisée : connexions simultanées limitées par utilisateur (api + worker ≤ 2 × (taille + débordement)).
+  DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+  DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-5}
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-backend: &backend
+  image: ${REGISTRE:-zayado}/zayado-api:${VERSION:-local}
+  build:
+    context: ../..
+    dockerfile: backend/zayado-backend/Dockerfile
+  env_file: [./.env]
+  restart: always
+  deploy:
+    resources:
+      limits: { cpus: "1.0", memory: 1g }
+  logging: *logs
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_donnees:/data
+      - caddy_config:/config
+    environment:
+      DOMAINE_APP: ${DOMAINE_APP:-app.zayado.net}
+    depends_on: [zayado-frontend]
+    networks: [public]
+    restart: always
+    logging: *logs
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["cache"]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_donnees:/data]
+    networks: [donnees]
+    restart: always
+
+  # Comme le démarrage actuel (AUTO_MIGRATION) : schéma réparé et colonnes ajoutées, jamais rien de supprimé.
+  migrations:
+    <<: *backend
+    working_dir: /srv
+    command: ["python", "-m", "bases_de_donnees.migrer"]
+    environment: { <<: *env-commun }
+    networks: [interne]
+    restart: "no"
+
+  zayado-api:
+    <<: *backend
+    environment:
+      <<: *env-commun
+      RUN_CRONS: "0"
+      RAPPELS_ABONNEMENT: "0"
+      VISION_WEEKLY_EMAIL: "0"
+      AUTO_MIGRATION: "0"        # déjà faites par « migrations »
+    depends_on: { migrations: { condition: service_completed_successfully } }
+    networks: [interne, donnees]
+
+  # UNE seule instance : sinon chaque tâche de fond (e-mails, rappels, relances) s'exécute en double.
+  # Démarré par deployer.sh seulement après l'arrêt des tâches de fond sur Railway (bascule).
+  zayado-worker:
+    <<: *backend
+    environment:
+      <<: *env-commun
+      PORT: "8002"
+      RUN_CRONS: "1"
+      RAPPELS_ABONNEMENT: "1"
+      VISION_WEEKLY_EMAIL: "1"
+      AUTO_MIGRATION: "0"
+    depends_on: { migrations: { condition: service_completed_successfully } }
+    networks: [interne, donnees]
+
+  zayado-frontend:
+    image: ${REGISTRE:-zayado}/zayado-frontend:${VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: frontend/zayado-frontend/Dockerfile
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+    depends_on: { zayado-api: { condition: service_healthy } }
+    networks: [public, interne]
+    restart: always
+    logging: *logs
+
+  whatsapp:
+    image: ${REGISTRE:-zayado}/zayado-whatsapp:${VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: services_externes/whatsapp/service/Dockerfile
+    env_file: [./.env]
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+    volumes: [whatsapp_session:/data]
+    networks: [interne]
+    restart: always
+    logging: *logs
+
+  # Sauvegarde quotidienne de la base Hostinger (mariadb-dump, utilisateur applicatif, lecture) → volume local
+  # + S3 si S3_BUCKET est renseigné. Test de restauration chaque dimanche sur « restauration », jamais sur la production.
+  sauvegardes:
+    image: ${REGISTRE:-zayado}/zayado-sauvegardes:${VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: bases_de_donnees/sauvegardes/Dockerfile
+    env_file: [./.env]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL requis}
+      SAUVEGARDES_DIR: /sauvegardes
+      HEURE_SAUVEGARDE: ${HEURE_SAUVEGARDE:-02:15}   # UTC, chaque jour
+      RESTAURATION_HOST: restauration
+      RESTAURATION_USER: root
+      RESTAURATION_PASSWORD: ${RESTAURATION_MOT_DE_PASSE:?RESTAURATION_MOT_DE_PASSE requis}
+    volumes: [sauvegardes:/sauvegardes]
+    depends_on: { restauration: { condition: service_healthy } }
+    networks: [interne, donnees]
+    restart: always
+    logging: *logs
+
+  # Serveur MariaDB JETABLE pour le test de restauration hebdomadaire (vide, sans port exposé, réseau isolé).
+  restauration:
+    image: mariadb:11.8
+    command: ["--innodb-buffer-pool-size=128M", "--max-allowed-packet=256M"]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${RESTAURATION_MOT_DE_PASSE:?RESTAURATION_MOT_DE_PASSE requis}
+    volumes: [restauration_donnees:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    deploy:
+      resources:
+        limits: { memory: 512m }
+    networks: [donnees]
+    restart: always
+    logging: *logs
+
+networks:
+  public: {}
+  interne: {}                  # sortie Internet : base Hostinger, Mollie, Brevo, IA…
+  donnees: { internal: true }  # Redis et serveur de restauration : jamais joignables de l'extérieur
+
+volumes:
+  redis_donnees: {}
+  whatsapp_session: {}
+  sauvegardes: {}
+  restauration_donnees: {}
+  caddy_donnees: {}
+  caddy_config: {}

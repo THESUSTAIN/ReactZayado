@@ -1,4 +1,4 @@
-"""Liste triée (méthodes, chemin) des routes de l'app FastAPI + nombre de tables. Usage : cd <backend> && python routes_snapshot.py"""
+"""Liste triée (méthodes, chemin) des routes de l'app FastAPI + nombre de tables. Usage : cd backend/zayado-backend && python ../../outils_dev/routes_snapshot.py"""
 import os
 import sys
 

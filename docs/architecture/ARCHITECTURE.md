@@ -1,5 +1,7 @@
 # Architecture Zayado — carte vérifiée (audit 2026-06)
 
+> Vue d'ensemble par blocs (01 à 07) : `README.md` à la racine et `docs/<bloc>/`. Ce document décrit les services et les flux.
+
 Établie à partir du code et des configurations du dépôt (pas de l'arborescence seule).
 
 ## 1. Applications et services actifs
@@ -12,7 +14,7 @@
 | `shopify/` | Boutique publique zayado.net (thème Liquid + scripts Python) | `theme-v2/` (thème actif), `outils/*.py` | Scripts `outils/pousser_*.py` via API Admin Shopify | Shopify (thème « Préparation » puis publication) |
 
 Non déployés (sources / outils) :
-- `vitrine-entreprise/` : sources CRA de l'ancienne vitrine ; le build était copié dans `frontend/public/public/entreprise/` (voir `DEPLOIEMENT-RAILWAY.md`). Toujours lu par `shopify/outils/generer_produits.py` (`src/data/images.js`) → **à conserver**.
+- `vitrine-entreprise/` : sources CRA de l'ancienne vitrine ; le build était copié dans `frontend/public/public/entreprise/` (voir `docs/infrastructure-securite/DEPLOIEMENT-RAILWAY.md`). Toujours lu par `shopify/outils/generer_produits.py` (`src/data/images.js`) → **à conserver**.
 - `exports/` : inventaires et sauvegardes (pages publiques, copie « Zayado-Entreprise-main » = référence design). Aucun import par le code de production.
 - `tests/` (racine) : Playwright e2e (`tests/e2e`, `playwright.config.ts`).
 
@@ -36,14 +38,21 @@ zayado.net (Shopify) ──liens / iframes /embed/*──► frontend ; ◄─�
 - **Modules `*_ext.py`** : chacun expose `install_xxx(g)` et reçoit `globals()` de `server.py`
   (accès à `api`, `Base`, `get_db`, `_uid`, `exiger_role`, `send_email`…). Ils déclarent leurs modèles sur le
   même `Base` et peuvent publier des symboles dans `g` (ex. `g["DemandeCollaborateur"]` lu par `admin_plus_ext`).
-  **L'ordre d'installation compte** (commentaires dans `server.py`).
+  **L'ordre d'installation compte.** Depuis l'ADR-001, cet ordre est dans `modules_registre.py` (`MODULES`), où chaque
+  module est rattaché à un contexte métier ; `server.py` appelle `installer_modules(globals())`.
+  Le garde-fou `tests/test_architecture.py` bloque les nouvelles dépendances entre contextes, les nouveaux cycles et les surcharges.
+- `socle/` (ADR-001) : technique partagée sans métier — `config` (DATABASE_URL), `db` (engine, `async_session`, `Base`,
+  `get_db`), `temps` (`utcnow`, `new_uuid`), `contexte` (identifiant de travail et rôle de la requête). Importé directement
+  par les modules ; `server.py` ré-exporte les mêmes objets.
 - `routers/` : `APIRouter` classiques montés sous `/api/copilote` (+ routeurs publics) ; stockage table `documents` via `lib/db.py`.
 - `models/`, `lib/` : modèles Pydantic et utilitaires des routeurs Copilote.
 - Tests : `backend/tests/` — **autonomes** (TestClient en mémoire, SQLite temporaire, réseau simulé par `conftest.py`).
   `tests/archive_serveur_distant/` : anciens tests contre un serveur réel, lancés seulement avec `ZAYADO_LIVE_TESTS=1`.
 
+Architecture cible et feuille de route : `docs/architecture/ADR-001-modular-monolith.md`.
+
 Convention pour extraire un domaine de `server.py` (appliquée à Processus, Demandes Collaborateurs, Agent Business, Diagnostics, Compte démo) :
-1. test de caractérisation sur l'ancien code ; 2. module `xxx_ext.py` avec `install_xxx(g)` au même endroit
+1. test de caractérisation sur l'ancien code ; 2. module `xxx_ext.py` avec `install_xxx(g)`, déclaré dans `modules_registre.MODULES` au même endroit
 de la séquence ; 3. mêmes routes, tables, colonnes ; republier dans `g` les symboles lus ailleurs ;
 4. comparer la liste des routes avant/après et relancer la suite.
 

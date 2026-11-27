@@ -1,0 +1,15 @@
+#!/bin/sh
+# Configuration d'exécution de l'administration : adresse de la connexion commune (tableau de bord standard).
+# Une seule image pour le local et la production : seule la variable URL_ESPACE_APP change.
+URL_APP="${URL_ESPACE_APP:-https://app.zayado.net}"
+case "$URL_APP" in
+  http://localhost*|http://127.0.0.1*|https://*) ;;
+  *) echo "ERREUR: URL_ESPACE_APP doit être une adresse https:// (ou http://localhost en local)" >&2; URL_APP="https://app.zayado.net" ;;
+esac
+# Origine seule, sans guillemet ni espace (la valeur est écrite dans un fichier JavaScript).
+case "$URL_APP" in
+  *[!A-Za-z0-9.:/_-]*) echo "ERREUR: URL_ESPACE_APP contient des caractères interdits" >&2; URL_APP="https://app.zayado.net" ;;
+esac
+URL_APP="${URL_APP%/}"
+printf 'window.__ZAYADO_CONFIG__ = { urlApp: "%s" };\n' "$URL_APP" > /usr/share/nginx/html/config.js
+echo "INFO: connexion commune = $URL_APP" >&2

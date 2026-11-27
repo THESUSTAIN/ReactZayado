@@ -1,0 +1,37 @@
+OK    0a patron : « Ton entreprise » activée 200
+OK    0b membre Pro ajouté à l'organisation (modules actions + agents) 200
+OK    0c invitation d'un salarié 200
+OK    1a entreprise sans session → connexion commune http://localhost:8090/login?next=%2Fauth%2Fvers%2Fentreprise%3Fchemin%3D%252Fentreprise%253Fvue%253Dequipe
+OK    1b arrivée sur Ton entreprise, vue demandée conservée http://localhost:8092/entreprise?vue=equipe
+OK    R1 retour arrière : app/entreprise affiche à nouveau l'espace d'origine http://localhost:8090/entreprise?vue=equipe
+OK    1c menu : toutes les entrées d'origine + le groupe « Espace Pro » (titulaire) 22 / 16 ['pro-menu-pro:/app/actions', 'pro-menu-pro:/app/actions?tab=processus', 'pro-menu-pro:/app/agents', 'pro-menu-pro:/app/chatbot-b2b', 'pro-menu-pro:/app/ideas', 'pro-menu-pro:/app/sources']
+OK    1d aucune erreur serveur ni JavaScript sur les vues (nouveau) [] []
+OK    1e page du tableau de bord (/compte) ouverte sur app.zayado.net http://localhost:8090/compte
+OK    1f « Retour au Copilote » → app.zayado.net http://localhost:8090/
+OK    1g racine du domaine → Ton entreprise 
+OK    2a Idées : données de l'organisation (espace Pro) 
+OK    2b en-tête x-zayado-espace: pro envoyé ['pro']
+OK    2c menu « Espace Pro » : 6 fonctionnalités ['pro-menu-pro:/app/actions', 'pro-menu-pro:/app/ideas', 'pro-menu-pro:/app/sources', 'pro-menu-pro:/app/actions?tab=processus', 'pro-menu-pro:/app/agents', 'pro-menu-pro:/app/chatbot-b2b']
+OK    2d /app/actions ouvert dans l'application Entreprise http://localhost:8092/app/actions
+OK    2d /app/sources ouvert dans l'application Entreprise http://localhost:8092/app/sources
+OK    2d /app/agents ouvert dans l'application Entreprise http://localhost:8092/app/agents
+OK    2d /app/chatbot-b2b ouvert dans l'application Entreprise http://localhost:8092/app/chatbot-b2b
+OK    2d /app/actions?tab=processus ouvert dans l'application Entreprise http://localhost:8092/app/actions?tab=processus
+OK    2e aucune erreur serveur ni JavaScript (Pro) [] []
+OK    2f API en espace Pro : idées de l'organisation (celles affichées par l'application Entreprise) 
+OK    2g API sans espace Pro : idées personnelles (versions de Zayado Standard & Pro) 
+OK    2h Pro de Standard toujours servi par app.zayado.net (/app/agents) http://localhost:8090/app/agents
+OK    2i déconnexion globale : jeton entreprise et jeton app refusés 
+OK    3 sans espace Pro : explication + lien vers la version personnelle http://localhost:8092/app/agents
+OK    4 invitation : connexion commune → retour → rejoindre → Ton entreprise http://localhost:8092/entreprise
+26/26 vérifications réussies
+OK    0a patron : « Ton entreprise » activée 200
+OK    0b membre Pro ajouté à l'organisation (modules actions + agents) 200
+OK    0c invitation d'un salarié 200
+OK    B1 app/entreprise (lien d'e-mail, sans session) → connexion → entreprise.zayado.net, vue conservée http://localhost:8092/entreprise?vue=planning
+OK    B2 raccourci « Entreprise » (libellé inchangé) → entreprise.zayado.net Entreprise
+OK    B3 Pro de Standard (app/app/agents) reste sur app.zayado.net http://localhost:8090/app/agents
+OK    B4 non-admin sur app/admin → reste sur Zayado Standard http://localhost:8090/
+OK    B5 salarié : après connexion, arrivée automatique sur entreprise.zayado.net http://localhost:8092/entreprise
+OK    B6 lien d'invitation app.zayado.net → page d'invitation entreprise.zayado.net http://localhost:8092/entreprise/rejoindre?token=XfIwuzOOqqLCZrzlpUa0SZviivFs0te
+9/9 vérifications réussies

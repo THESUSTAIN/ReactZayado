@@ -1,0 +1,8 @@
+# Surcouche LOCALE : importe l'export Hostinger dans la base MariaDB de développement, au PREMIER démarrage
+# seulement (volume vide). Pour réimporter : docker compose ... down -v  (efface la base locale).
+#   docker compose -f infrastructure_securite/docker/compose.dev.yml -f infrastructure_securite/docker/compose.dump-local.yml up --build
+# L'export contient des données réelles : il est ignoré par Git et exclu des images Docker.
+services:
+  mysql:
+    volumes:
+      - ../../bases_de_donnees/schemas/archives/u143413726_zayado_ai.sql:/docker-entrypoint-initdb.d/10-zayado.sql:ro

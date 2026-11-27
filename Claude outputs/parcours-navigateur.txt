@@ -1,0 +1,29 @@
+OK    1a admin non connecté → connexion commune (app) http://localhost:8090/login?next=%2Fauth%2Fvers%2Fadmin%3Fchemin%3D%252F%253Fx%253D1
+OK    1b après connexion : console sur le domaine admin http://localhost:8091/?x=1
+OK    1c aucun code ni jeton dans l'adresse http://localhost:8091/?x=1
+OK    1d jeton rangé dans le stockage du domaine admin 
+OK    1e chaque domaine a son propre stockage de session 
+OK    2a transfert créé par l'API (connecté) 200
+OK    2b code rejoué → refusé (usage unique) Connexion interrompue
+
+Lien de connexion expiré ou déjà utilisé. Reconnecte-toi.
+OK    3 code expiré après 60 s → refusé 401 Lien de connexion expiré ou déjà utilisé. Reconnecte-toi.
+OK    4a autre domaine → refusé 
+OK    4b bon domaine ensuite → accepté 
+OK    5 ancien app/admin fonctionne toujours 
+OK    6a mêmes onglets, même ordre 33 / 33
+OK    6b mêmes réponses serveur sur tous les onglets (ancien = nouveau) ['503 /admin/shopify/themes', '503 /heygen/avatars', '503 /heygen/voices']
+OK    6c seules erreurs : services externes non configurés 
+OK    6d aucune exception JavaScript (nouveau) []
+OK    6e mêmes exceptions JavaScript que l'ancien ancien=[]
+OK    7a client → transfert admin refusé par le serveur Accès réservé.
+OK    7b client : API admin refusée même avec un jeton 
+OK    7c client : aucun jeton sur le domaine admin http://localhost:8090/auth/vers/admin?chemin=%2F
+OK    8 session app existante → admin sans nouvelle saisie 
+OK    9a déconnexion → connexion commune http://localhost:8090/login
+OK    9b jeton admin révoqué 
+OK    9c jeton app révoqué (autre domaine) 
+OK    9d admin à nouveau protégé 
+OK    Aucune erreur 5xx pendant les parcours []
+
+25/25 vérifications réussies

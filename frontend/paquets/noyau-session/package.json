@@ -1,0 +1,8 @@
+{
+  "name": "@zayado/noyau-session",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Session commune aux domaines Zayado (transfert, garde d'espace, déconnexion globale) — sans interface.",
+  "exports": "./src/index.ts"
+}

@@ -1,0 +1,5589 @@
+{
+ "abonnements": {
+  "application": "zayado",
+  "colonnes": {
+   "cycle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "essai_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "fondateur": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "mollie_customer_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "mollie_subscription_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "montant_ttc": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "plan": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "plan_suivant": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "prestataire": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "rappel_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "resilie": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "stripe_customer_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "stripe_subscription_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": []
+ },
+ "acces_equipe": {
+  "application": "zayado",
+  "colonnes": {
+   "active_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "invite_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "motif": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "plan": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "administration",
+  "index": []
+ },
+ "accueil_choix": {
+  "application": "zayado",
+  "colonnes": {
+   "choix": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_accueil_choix_choix"
+  ]
+ },
+ "actu_envois": {
+  "application": "services_partages",
+  "colonnes": {
+   "canal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "detail": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "ok": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "origine": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_actu_envois_jour",
+   "ix_actu_envois_user_id"
+  ]
+ },
+ "admin_actions": {
+  "application": "zayado",
+  "colonnes": {
+   "action": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "admin_email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "cible": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "details": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "administration",
+  "index": [
+   "ix_admin_actions_created_at"
+  ]
+ },
+ "agent_missions": {
+  "application": "visionact",
+  "colonnes": {
+   "agent_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "etapes": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "livrables": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "objectif": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "rapport": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "agents_ia",
+  "index": [
+   "ix_agent_missions_agent_id",
+   "ix_agent_missions_created_at",
+   "ix_agent_missions_user_id"
+  ]
+ },
+ "agents_business": {
+  "application": "visionact",
+  "colonnes": {
+   "connaissances": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "contact_humain": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "couleur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(9)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "message_accueil": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "nom_marque": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "ton": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "agents_ia",
+  "index": [
+   "ix_agents_business_user_id"
+  ]
+ },
+ "agents_perso": {
+  "application": "visionact",
+  "colonnes": {
+   "chatbot_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "competences": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "connaissances": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "contexte": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "derniere_mission": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "description": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "frequence": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(12)"
+   },
+   "heure": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(5)"
+   },
+   "icone": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "instructions": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "mission": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "modele": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(30)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "ton": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "agents_ia",
+  "index": [
+   "ix_agents_perso_chatbot_id",
+   "ix_agents_perso_user_id"
+  ]
+ },
+ "agents_perso_messages": {
+  "application": "visionact",
+  "colonnes": {
+   "agent_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "agents_ia",
+  "index": [
+   "ix_agents_perso_messages_agent_id",
+   "ix_agents_perso_messages_cree_le",
+   "ix_agents_perso_messages_user_id"
+  ]
+ },
+ "app_logs": {
+  "application": "zayado",
+  "colonnes": {
+   "action": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(100)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "details": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "duration_ms": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "feature": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "ip_address": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "level": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "message": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "administration",
+  "index": [
+   "ix_app_logs_created_at",
+   "ix_app_logs_feature",
+   "ix_app_logs_level",
+   "ix_app_logs_user_id"
+  ]
+ },
+ "auth_transferts": {
+  "application": "services_partages",
+  "colonnes": {
+   "code_hash": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "cree_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "espace": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "expire_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "origine": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "utilise_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_auth_transferts_expire_ts",
+   "ix_auth_transferts_user_id"
+  ]
+ },
+ "balance_wheel_data": {
+  "application": "visionact",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "pillars": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_balance_wheel_data_user_id"
+  ]
+ },
+ "carrousel_medias": {
+  "application": "zayado",
+  "colonnes": {
+   "content_type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "filename": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(250)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "is_deleted": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "size": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "storage_path": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "cession_dossiers": {
+  "application": "zayado",
+  "colonnes": {
+   "analyse_ia": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "apport": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "ca": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "date_reprise": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "documents": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "duree_mois": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "ebe": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "ebe_previsionnel": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "emprunt": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "etapes_faites": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "notes": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "prix_affiche": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "prix_final": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "resultat": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "secteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "sens": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(8)"
+   },
+   "taux": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "ville": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   }
+  },
+  "contexte": "reprise_cession",
+  "index": [
+   "ix_cession_dossiers_org_id",
+   "ix_cession_dossiers_user_id"
+  ]
+ },
+ "cession_suivi": {
+  "application": "zayado",
+  "colonnes": {
+   "ca": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "charges": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "dossier_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mois": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(7)"
+   },
+   "tresorerie": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   }
+  },
+  "contexte": "reprise_cession",
+  "index": [
+   "ix_cession_suivi_dossier_id"
+  ]
+ },
+ "chatbot_publications": {
+  "application": "visionact",
+  "colonnes": {
+   "actif": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "agent_business_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "jeton": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(48)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "agents_ia",
+  "index": [
+   "ix_chatbot_publications_jeton",
+   "ix_chatbot_publications_user_id"
+  ]
+ },
+ "commerce_orders": {
+  "application": "zayado",
+  "colonnes": {
+   "access_url": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "amount": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "currency": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(3)"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "kind": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "metadata_json": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "mollie_payment_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "paiement_externe_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "prestataire": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "title": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": [
+   "ix_commerce_orders_email",
+   "ix_commerce_orders_status",
+   "ix_commerce_orders_user_id"
+  ]
+ },
+ "conseil_resultats": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "idee_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mois": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(7)"
+   },
+   "resultat": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "reprise_cession",
+  "index": [
+   "ix_conseil_resultats_idee_id",
+   "ix_conseil_resultats_mois",
+   "ix_conseil_resultats_user_id"
+  ]
+ },
+ "copilote_decisions": {
+  "application": "visionact",
+  "colonnes": {
+   "canal": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "decided_at": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "origine": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_copilote_decisions_user_id"
+  ]
+ },
+ "demandes_collaborateur": {
+  "application": "visionact",
+  "colonnes": {
+   "canal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(50)"
+   },
+   "contact": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "message": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "reponse": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_demandes_collaborateur_user_id"
+  ]
+ },
+ "diagnostics": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "global_score": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "reponses": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "scores": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "spirituel": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_diagnostics_user_id"
+  ]
+ },
+ "documents": {
+  "application": "visionact",
+  "colonnes": {
+   "collection": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "doc_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "pk": {
+    "cle": true,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_documents_coll_doc",
+   "ix_documents_coll_user"
+  ]
+ },
+ "emails_ia_brouillons": {
+  "application": "zayado",
+  "colonnes": {
+   "analyse": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "apercu_envoye": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "destinataires": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "envoye_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "html": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "intention": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "owner_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "resultat": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "sujet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(250)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_emails_ia_brouillons_owner_id",
+   "ix_emails_ia_brouillons_statut"
+  ]
+ },
+ "ent_absences": {
+  "application": "visionact",
+  "colonnes": {
+   "commentaire": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "decide_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "motif": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(14)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_absences_membre_id",
+   "ix_ent_absences_org_id"
+  ]
+ },
+ "ent_chronos": {
+  "application": "visionact",
+  "colonnes": {
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "dossier": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(60)"
+   },
+   "libelle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "membre_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "projet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "referent": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "ticket": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(60)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_chronos_org_id"
+  ]
+ },
+ "ent_commentaires": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cible_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cible_type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(600)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_commentaires_cible_id",
+   "ix_ent_commentaires_created_at",
+   "ix_ent_commentaires_org_id"
+  ]
+ },
+ "ent_contrats": {
+  "application": "visionact",
+  "colonnes": {
+   "debut": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "detail": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_contrats_membre_id",
+   "ix_ent_contrats_org_id"
+  ]
+ },
+ "ent_fiches": {
+  "application": "visionact",
+  "colonnes": {
+   "adresse": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "code_postal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(12)"
+   },
+   "email_perso": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "email_pro": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "lien_drive": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(1000)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "membre_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "notif_perso": {
+    "cle": false,
+    "nullable": true,
+    "type": "BOOLEAN"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "partage_email": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "partage_tel": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "perso_email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "perso_jeton": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "perso_user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "tel_perso": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "tel_pro": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "urgence_nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "urgence_tel": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "ville": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_fiches_org_id"
+  ]
+ },
+ "ent_journal": {
+  "application": "visionact",
+  "colonnes": {
+   "acteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "action": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "cible_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_journal_created_at",
+   "ix_ent_journal_org_id"
+  ]
+ },
+ "ent_membres": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "poste": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "secu_chiffre": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "token": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "token_expire": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "type_contrat": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_membres_email",
+   "ix_ent_membres_org_id",
+   "ix_ent_membres_token",
+   "ix_ent_membres_user_id"
+  ]
+ },
+ "ent_pieces": {
+  "application": "visionact",
+  "colonnes": {
+   "commentaire": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(300)"
+   },
+   "consigne": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(400)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "reference": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "type_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_pieces_membre_id",
+   "ix_ent_pieces_org_id"
+  ]
+ },
+ "ent_planning": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "creneau": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(12)"
+   },
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(400)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_planning_debut",
+   "ix_ent_planning_membre_id",
+   "ix_ent_planning_org_id"
+  ]
+ },
+ "ent_presence": {
+  "application": "visionact",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(14)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_presence_jour",
+   "ix_ent_presence_membre_id",
+   "ix_ent_presence_org_id"
+  ]
+ },
+ "ent_reglages": {
+  "application": "visionact",
+  "colonnes": {
+   "consignes": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "couleur": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(9)"
+   },
+   "cp_par_mois": {
+    "cle": false,
+    "nullable": true,
+    "type": "FLOAT"
+   },
+   "drive_fournisseur": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(12)"
+   },
+   "drive_url": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(1000)"
+   },
+   "installation": {
+    "cle": false,
+    "nullable": true,
+    "type": "JSON"
+   },
+   "logo": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "nom_affiche": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "org_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "partage_radar": {
+    "cle": false,
+    "nullable": true,
+    "type": "BOOLEAN"
+   },
+   "secu_actif": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": []
+ },
+ "ent_remunerations": {
+  "application": "visionact",
+  "colonnes": {
+   "cp_depuis": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "cp_initial": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "ecole_jours": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "ecole_payee": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "heures_jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "membre_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mode": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(14)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "taux": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_remunerations_org_id"
+  ]
+ },
+ "ent_suivi_temps": {
+  "application": "visionact",
+  "colonnes": {
+   "membre_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mode": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_suivi_temps_org_id"
+  ]
+ },
+ "ent_temps": {
+  "application": "visionact",
+  "colonnes": {
+   "dossier": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(60)"
+   },
+   "heures": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "libelle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "projet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "referent": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "ticket": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(60)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_temps_jour",
+   "ix_ent_temps_membre_id",
+   "ix_ent_temps_org_id"
+  ]
+ },
+ "ent_types_pieces": {
+  "application": "visionact",
+  "colonnes": {
+   "consigne": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(400)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "par_defaut": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_types_pieces_org_id"
+  ]
+ },
+ "ent_versements": {
+  "application": "visionact",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "membre_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mois": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(7)"
+   },
+   "montant": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_ent_versements_membre_id",
+   "ix_ent_versements_mois",
+   "ix_ent_versements_org_id"
+  ]
+ },
+ "equipe_commentaires": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "idee_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_equipe_commentaires_idee_id"
+  ]
+ },
+ "equipe_idees_partagees": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "idee_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_equipe_idees_partagees_auteur_id",
+   "ix_equipe_idees_partagees_idee_id"
+  ]
+ },
+ "equipe_idees_prises": {
+  "application": "visionact",
+  "colonnes": {
+   "action_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "idee_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_equipe_idees_prises_idee_id"
+  ]
+ },
+ "equipe_membres": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "owner_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": [
+   "ix_equipe_membres_email",
+   "ix_equipe_membres_owner_id"
+  ]
+ },
+ "fichiers": {
+  "application": "visionact",
+  "colonnes": {
+   "chemin": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "content_type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(100)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "nom_original": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "supprime": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "taille": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_fichiers_chemin",
+   "ix_fichiers_user_id"
+  ]
+ },
+ "foi_etat": {
+  "application": "visionact",
+  "colonnes": {
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "valeur": {
+    "cle": false,
+    "nullable": true,
+    "type": "JSON"
+   }
+  },
+  "contexte": "ma_foi",
+  "index": [
+   "ix_foi_etat_user_id"
+  ]
+ },
+ "foi_posts": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "categorie": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "espace": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "soutiens": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "ma_foi",
+  "index": [
+   "ix_foi_posts_created_at",
+   "ix_foi_posts_espace",
+   "ix_foi_posts_user_id"
+  ]
+ },
+ "foi_reponses": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "genre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "post_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "ma_foi",
+  "index": [
+   "ix_foi_reponses_post_id",
+   "ix_foi_reponses_user_id"
+  ]
+ },
+ "foi_signalements": {
+  "application": "visionact",
+  "colonnes": {
+   "commentaire": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "motif": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "post_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "ma_foi",
+  "index": [
+   "ix_foi_signalements_post_id",
+   "ix_foi_signalements_statut",
+   "ix_foi_signalements_user_id"
+  ]
+ },
+ "foi_soutiens": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "post_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "ma_foi",
+  "index": [
+   "ix_foi_soutiens_post_id",
+   "ix_foi_soutiens_user_id"
+  ]
+ },
+ "ia_cache": {
+  "application": "visionact",
+  "colonnes": {
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "empreinte": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_ia_cache_user_id"
+  ]
+ },
+ "idees": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "description": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "effort": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "impact": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "objectif_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(400)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "vers_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "vers_type": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_idees_user_id"
+  ]
+ },
+ "incoming_newsletters": {
+  "application": "zayado",
+  "colonnes": {
+   "error": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "html_body": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "raw_headers": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "received_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "received_to": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "sender_email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "sender_name": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "subject": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "text_body": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_incoming_newsletters_received_at",
+   "ix_incoming_newsletters_sender_email"
+  ]
+ },
+ "journal_articles": {
+  "application": "zayado",
+  "colonnes": {
+   "categorie": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "extrait": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "handle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(100)"
+   },
+   "html": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "meta_description": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(320)"
+   },
+   "mot_cle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "shopify_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "titre_seo": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "journal_reglages": {
+  "application": "zayado",
+  "colonnes": {
+   "cle": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "valeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "leads": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(100)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_leads_email"
+  ]
+ },
+ "login_tokens": {
+  "application": "services_partages",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "expires_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "token": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "used": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_login_tokens_token"
+  ]
+ },
+ "marque_params": {
+  "application": "zayado",
+  "colonnes": {
+   "contact_email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "email_pied": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "logo_app_url": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "logo_email_url": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "nom_expediteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "nom_marque": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "site_pied": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "membres_entreprise": {
+  "application": "services_partages",
+  "colonnes": {
+   "ajoute_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "modules": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "org_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "owner_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "perso_offert": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_membres_entreprise_org_id",
+   "ix_membres_entreprise_owner_id"
+  ]
+ },
+ "mindset_entrees": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "ref": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "reponses": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_mindset_entrees_jour",
+   "ix_mindset_entrees_user_id"
+  ]
+ },
+ "mindset_lettres": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "lue_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "ouvre_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_mindset_lettres_ouvre_le",
+   "ix_mindset_lettres_user_id"
+  ]
+ },
+ "mindset_parcours": {
+  "application": "visionact",
+  "colonnes": {
+   "demarre_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "derniere_date": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jours_faits": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "parcours_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "termine_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_mindset_parcours_user_id"
+  ]
+ },
+ "notifications_inbox": {
+  "application": "services_partages",
+  "colonnes": {
+   "cle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "corps": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "kind": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "lu": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "url": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_notifications_inbox_cle",
+   "ix_notifications_inbox_created_at",
+   "ix_notifications_inbox_user_id"
+  ]
+ },
+ "organisations": {
+  "application": "visionact",
+  "colonnes": {
+   "details": {
+    "cle": false,
+    "nullable": true,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "naf": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "owner_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "pays": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "pays_label": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "siren": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(9)"
+   },
+   "siret": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(14)"
+   }
+  },
+  "contexte": "organisation_entreprise",
+  "index": [
+   "ix_organisations_owner_id",
+   "ix_organisations_siren"
+  ]
+ },
+ "paiements_config": {
+  "application": "zayado",
+  "colonnes": {
+   "cles_chiffrees": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "mode": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "prestataire": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "test_empreinte": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(16)"
+   },
+   "test_message": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "test_mode": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "test_ok": {
+    "cle": false,
+    "nullable": true,
+    "type": "BOOLEAN"
+   },
+   "test_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": []
+ },
+ "paiements_selection": {
+  "application": "zayado",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "prestataire": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "version": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": []
+ },
+ "prepared_newsletters": {
+  "application": "zayado",
+  "colonnes": {
+   "brevo_draft_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(100)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "incoming_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "reviewed_at": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "reviewed_by": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "rewritten_html": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "rewritten_subject": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "rewritten_text": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "source_sender": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "source_subject": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "summary": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_prepared_newsletters_incoming_id"
+  ]
+ },
+ "prix_reglages": {
+  "application": "zayado",
+  "colonnes": {
+   "cle": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "valeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": []
+ },
+ "processus_data": {
+  "application": "visionact",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "items": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_processus_data_user_id"
+  ]
+ },
+ "promo_codes": {
+  "application": "zayado",
+  "colonnes": {
+   "active": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "code": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(50)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "current_uses": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "expires_at": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "max_uses": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "value": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": [
+   "ix_promo_codes_code"
+  ]
+ },
+ "push_subscriptions": {
+  "application": "services_partages",
+  "colonnes": {
+   "auth": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "endpoint": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "p256dh": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_push_subscriptions_user_id"
+  ]
+ },
+ "radar_prospects": {
+  "application": "visionact",
+  "colonnes": {
+   "apollo_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "domaine": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "enrichi": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(5)"
+   },
+   "entreprise": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "linkedin": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "message": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "prenom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "ville": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(160)"
+   }
+  },
+  "contexte": "radar",
+  "index": [
+   "ix_radar_prospects_jour",
+   "ix_radar_prospects_user_id"
+  ]
+ },
+ "radar_signaux": {
+  "application": "visionact",
+  "colonnes": {
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "radar",
+  "index": [
+   "ix_radar_signaux_user_id"
+  ]
+ },
+ "rappels": {
+  "application": "visionact",
+  "colonnes": {
+   "a": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "canal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "envoye": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_rappels_a",
+   "ix_rappels_user_id"
+  ]
+ },
+ "referrals": {
+  "application": "zayado",
+  "colonnes": {
+   "bonus_credits": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "recompense_type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "recompense_valeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   },
+   "referred_email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "referred_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "referrer_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "offres_facturation",
+  "index": [
+   "ix_referrals_referrer_id"
+  ]
+ },
+ "relances_envoyees": {
+  "application": "services_partages",
+  "colonnes": {
+   "canal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_relances_envoyees_jour",
+   "ix_relances_envoyees_user_id"
+  ]
+ },
+ "reprise_rdv": {
+  "application": "zayado",
+  "colonnes": {
+   "commande_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "creneau": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "reponses": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "simulation_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "reprise_cession",
+  "index": [
+   "ix_reprise_rdv_creneau",
+   "ix_reprise_rdv_user_id"
+  ]
+ },
+ "reprise_simulations": {
+  "application": "zayado",
+  "colonnes": {
+   "board_cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "entree": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "resultat": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "reprise_cession",
+  "index": [
+   "ix_reprise_simulations_board_cle",
+   "ix_reprise_simulations_user_id"
+  ]
+ },
+ "revues_hebdo": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "energie_moyenne": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "langue": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(2)"
+   },
+   "reponses": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "semaine": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "synthese": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_revues_hebdo_semaine",
+   "ix_revues_hebdo_user_id"
+  ]
+ },
+ "rituels_faits": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "rituel": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "bien_etre",
+  "index": [
+   "ix_rituels_faits_jour",
+   "ix_rituels_faits_user_id"
+  ]
+ },
+ "roadmap_public": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "desc": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "position": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "quarter": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "title": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "visible": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "saved_articles": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "lien": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(400)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_saved_articles_user_id"
+  ]
+ },
+ "sessions_comptes": {
+  "application": "services_partages",
+  "colonnes": {
+   "maj_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "user_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "version": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": []
+ },
+ "shopify_orders": {
+  "application": "zayado",
+  "colonnes": {
+   "boutique": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "client": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "currency": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(3)"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "financial_status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "fulfillment_status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "lignes": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "montant": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "name": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "passee_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "shop": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "shopify_order_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "suivi": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "vendor_user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_shopify_orders_email",
+   "ix_shopify_orders_shopify_order_id",
+   "ix_shopify_orders_statut",
+   "ix_shopify_orders_vendor_user_id"
+  ]
+ },
+ "site_contents": {
+  "application": "zayado",
+  "colonnes": {
+   "cle": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "valeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": []
+ },
+ "sso_codes": {
+  "application": "services_partages",
+  "colonnes": {
+   "client_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "code_hash": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "expire_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "redirect_uri": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "utilise": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_sso_codes_code_hash"
+  ]
+ },
+ "temoignages": {
+  "application": "zayado",
+  "colonnes": {
+   "accord_nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "accord_publication": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "activite": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "canal": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "contexte": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(300)"
+   },
+   "demande_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jeton": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "motif": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(60)"
+   },
+   "nom_affiche": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "prenom": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "recu_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "shopify_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "telephone": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(40)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_temoignages_email",
+   "ix_temoignages_jeton",
+   "ix_temoignages_user_id"
+  ]
+ },
+ "tunnel_prospects": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "prenom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "reponses": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   }
+  },
+  "contexte": "acquisition_marketing",
+  "index": [
+   "ix_tunnel_prospects_email"
+  ]
+ },
+ "user_connections": {
+  "application": "services_externes",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "credentials_enc": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "label": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "phone_number": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(30)"
+   },
+   "provider": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "revoked_at": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "status": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "integrations",
+  "index": [
+   "ix_user_connections_provider",
+   "ix_user_connections_user_id"
+  ]
+ },
+ "users": {
+  "application": "services_partages",
+  "colonnes": {
+   "bloque": {
+    "cle": false,
+    "nullable": true,
+    "type": "BOOLEAN"
+   },
+   "bloque_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "bloque_motif": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "code_parrainage": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "derniere_connexion": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mois_offerts_dus": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "password_hash": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "programme": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "programme_demande": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "solde_commission": {
+    "cle": false,
+    "nullable": false,
+    "type": "FLOAT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_users_email"
+  ]
+ },
+ "vendeur_commissions_ventes": {
+  "application": "zayado",
+  "colonnes": {
+   "fige_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "order_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "taux": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": []
+ },
+ "vendeur_parametres": {
+  "application": "zayado",
+  "colonnes": {
+   "cle": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "valeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   }
+  },
+  "contexte": "marketplace",
+  "index": []
+ },
+ "vendeur_reversements": {
+  "application": "zayado",
+  "colonnes": {
+   "demande_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "iban_masque": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "montant": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "traite_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vendeur_reversements_statut",
+   "ix_vendeur_reversements_user_id"
+  ]
+ },
+ "vendeur_suivis": {
+  "application": "zayado",
+  "colonnes": {
+   "etape": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "numero": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "order_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "transporteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "vendor_user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vendeur_suivis_vendor_user_id"
+  ]
+ },
+ "vendor_images": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "BLOB"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mime": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vendor_images_user_id"
+  ]
+ },
+ "vendor_products": {
+  "application": "zayado",
+  "colonnes": {
+   "categorie": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "description": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "images": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "motif_refus": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "prix": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "publie_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "shopify_handle": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "shopify_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "sku": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "soumis_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "stock": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "vendeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vendor_products_statut",
+   "ix_vendor_products_user_id"
+  ]
+ },
+ "vendor_profiles": {
+  "application": "zayado",
+  "colonnes": {
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vendor_profiles_user_id"
+  ]
+ },
+ "vision_balance": {
+  "application": "visionact",
+  "colonnes": {
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "perso": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "pro": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_balance_user_id"
+  ]
+ },
+ "vision_board_collabs": {
+  "application": "visionact",
+  "colonnes": {
+   "board": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "invite_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "owner_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_board_collabs_email",
+   "ix_vision_board_collabs_owner_id"
+  ]
+ },
+ "vision_board_data": {
+  "application": "visionact",
+  "colonnes": {
+   "cards": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_board_data_user_id"
+  ]
+ },
+ "vision_board_spaces": {
+  "application": "visionact",
+  "colonnes": {
+   "cards": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "emoji": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(8)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_board_spaces_cle",
+   "ix_vision_board_spaces_user_id"
+  ]
+ },
+ "vision_chat_messages": {
+  "application": "visionact",
+  "colonnes": {
+   "contenu": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "role": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(12)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_chat_messages_user_id"
+  ]
+ },
+ "vision_checkins": {
+  "application": "visionact",
+  "colonnes": {
+   "charge": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "clarte": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "date": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "energie": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mood": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(30)"
+   },
+   "sommeil": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "stress": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_checkins_user_id"
+  ]
+ },
+ "vision_comments": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "lu": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "token": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_comments_token"
+  ]
+ },
+ "vision_images": {
+  "application": "zayado",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "data": {
+    "cle": false,
+    "nullable": false,
+    "type": "BLOB"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "mime": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "prompt": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_vision_images_user_id"
+  ]
+ },
+ "vision_objectifs": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "echeance": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "progression": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_objectifs_user_id"
+  ]
+ },
+ "vision_pouls_business": {
+  "application": "visionact",
+  "colonnes": {
+   "ca_mensuel": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "ca_objectif": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "factures_en_attente": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "tresorerie": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "updated_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_pouls_business_user_id"
+  ]
+ },
+ "vision_profiles": {
+  "application": "visionact",
+  "colonnes": {
+   "contexte_metier": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "debut_3ans": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "echeance_3ans": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(200)"
+   },
+   "fuseau": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "heure_checkin": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(5)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "notifications": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "objectif_3ans": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(300)"
+   },
+   "onboarded": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "plan": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "pourquoi": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "prenom": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(100)"
+   },
+   "texte_vision": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "valeurs": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_profiles_user_id"
+  ]
+ },
+ "vision_roadmap_items": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "done": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "quarter": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(2)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_roadmap_items_user_id"
+  ]
+ },
+ "vision_shares": {
+  "application": "visionact",
+  "colonnes": {
+   "board": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "hide_energie": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "hide_finances": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "token": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_shares_token",
+   "ix_vision_shares_user_id"
+  ]
+ },
+ "vision_taches": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "duree_min": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "icon": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "idee_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "micro": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "objectif_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "origine": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(30)"
+   },
+   "origine_detail": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(200)"
+   },
+   "progression": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(300)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_taches_user_id"
+  ]
+ },
+ "vision_victoires": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "date": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "detail": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_victoires_user_id"
+  ]
+ },
+ "vision_weekly_mails": {
+  "application": "visionact",
+  "colonnes": {
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "semaine": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_weekly_mails_user_id"
+  ]
+ }
+}

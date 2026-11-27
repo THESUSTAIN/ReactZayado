@@ -23,7 +23,7 @@
 
 ## Offres
 Codes : `essentielle` (aucune offre), `reveur` (Rêveur, 15 € TTC), `serenite` (Solo, 29 € HT, fondateur 24 €), `pro` (Pro, 69 € HT, fondateur 49 €), `business` (Équipe, 99 €), `entreprise` (sur devis, à partir de 299 €).
-Essais : Rêveur gratuit `ESSAI_REVEUR_JOURS` = 30 jours, Solo à `ESSAI_PRIX` = 1 € pendant `ESSAI_JOURS` = 60 jours (« 2 mois pour 1 € »). Détail des droits : `FONCTIONNALITES-PAR-OFFRE.md`.
+Essais : Rêveur gratuit `ESSAI_REVEUR_JOURS` = 30 jours, Solo à `ESSAI_PRIX` = 1 € pendant `ESSAI_JOURS` = 60 jours (« 2 mois pour 1 € »). Détail des droits : `docs/backend-zayado/FONCTIONNALITES-PAR-OFFRE.md`.
 
 ## Espace vendeur façon Dokan — `backend/vendeur_dokan_ext.py` + `frontend/src/zy/components/vendeur/VendeurDokan.jsx`
 - `/espace-vendeur` (menu SideMenuPro) : **Tableau de bord** (CA payé, commission, net, reversé, en cours, solde disponible, ventes par mois, alerte de stock bas avec seuil réglable) · Mes produits (+ **Dupliquer**, **Mettre en pause** / **Remettre en vente**, statut `pause`) · Commandes (+ **suivi** préparée / expédiée avec n° obligatoire / livrée, table `vendeur_suivis`) · **Reversements** (IBAN validé mod 97 et **chiffré** via `_chiffrer`, demande ≤ solde disponible).
@@ -44,7 +44,7 @@ Le **vrai tunnel Zayado**, sans faux tunnel, en s'inspirant du site Entreprise :
 capture (diagnostic) → merci + tripwire → vente (Mollie existant) → upsell Fast-Track, avec les ventes qui remontent au Pilotage.
 
 ## Déploiement
-Voir `/app/DEPLOIEMENT-RAILWAY.md`. Railway, base de production non touchée.
+Voir `/app/docs/infrastructure-securite/DEPLOIEMENT-RAILWAY.md`. Railway, base de production non touchée.
 
 ## Espace Entreprise — /entreprise
 - Adresse unique `/entreprise` (+ `/entreprise/rejoindre`, `/entreprise/sheetflow`). Les anciennes adresses `/app/entreprise*` redirigent (query/hash conservés).

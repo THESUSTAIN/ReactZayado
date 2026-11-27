@@ -1,5 +1,6 @@
-import ast, sys, re, glob
-src = open('/app/backend/server.py').read()
+import ast, sys, re, glob, os
+BACKEND = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'backend', 'zayado-backend')
+src = open(os.path.join(BACKEND, 'server.py'), encoding='utf-8').read()
 tree = ast.parse(src)
 a, b = int(sys.argv[1]), int(sys.argv[2])
 defs = set()
@@ -20,7 +21,7 @@ for i, l in enumerate(lines, 1):
         if re.search(r'\b' + re.escape(d) + r'\b', l):
             dehors.setdefault(d, []).append(i)
 ext = {}
-for f in glob.glob('/app/backend/**/*.py', recursive=True):
+for f in glob.glob(os.path.join(BACKEND, '**', '*.py'), recursive=True):
     if f.endswith('server.py') or '/tests/' in f:
         continue
     t = open(f).read()
@@ -28,7 +29,7 @@ for f in glob.glob('/app/backend/**/*.py', recursive=True):
         if re.search(r'["\']' + re.escape(d) + r'["\']', t) or re.search(r'server\.' + re.escape(d) + r'\b', t):
             ext.setdefault(d, []).append(f.split('/')[-1])
 tests = {}
-for f in glob.glob('/app/backend/tests/*.py'):
+for f in glob.glob(os.path.join(BACKEND, 'tests', '*.py')):
     t = open(f).read()
     for d in defs:
         if re.search(r'\b' + re.escape(d) + r'\b', t):

@@ -1,0 +1,25 @@
+# Contexte de build Docker = racine du dépôt (toutes les images). Rien de secret, rien de lourd.
+**/.git
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.sqlite*
+.sauvegardes
+.idea
+.emergent
+memory
+test_reports
+archives
+docs
+tests/e2e/test-results
+tests/e2e/playwright-report
+frontend/shopify
+frontend/vitrine-entreprise
+# Exports de bases réelles (données personnelles) : jamais dans une image
+bases_de_donnees/schemas/archives

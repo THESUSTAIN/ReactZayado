@@ -1,0 +1,26 @@
+"""Non-régression de la migration : routes, permissions, tables, colonnes, modules et intégrations
+doivent rester identiques au référentiel `tests/reference/` (pris le 2026-11-18, avant les déplacements).
+
+Un écart voulu (nouvelle route, nouvelle colonne…) se valide en régénérant le référentiel :
+  python tests/reference/inventaire.py --mettre-a-jour
+et en justifiant le changement dans docs/AUDIT-REFONTE-2026-06.md.
+"""
+import importlib.util
+from pathlib import Path
+
+_CHEMIN = Path(__file__).resolve().parents[3] / "tests" / "reference" / "inventaire.py"
+_spec = importlib.util.spec_from_file_location("inventaire_reference", _CHEMIN)
+inventaire = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(inventaire)
+
+
+def test_inventaire_identique_au_referentiel():
+    actuel = inventaire.construire()
+    # 653 routes d'origine + 5 routes de session entre domaines (2026-11-19, docs/architecture/SEPARATION-FRONTENDS.md)
+    # + 6 routes de paiement : configuration des paiements (5) et webhook Stripe (2026-11-20)
+    assert len(actuel["routes"]) == 664
+    # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
+    # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
+    assert len(actuel["tables"]) == 112
+    ecarts = inventaire.comparer(actuel)
+    assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

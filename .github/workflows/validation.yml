@@ -1,0 +1,117 @@
+# Chaîne de validation de ReactZayado. Aucune étape ne déploie : le déploiement reste manuel et autorisé.
+name: validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend — tests, architecture, inventaire de référence
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/zayado-backend/requirements.txt
+      - name: Dépendances
+        run: pip install -r backend/zayado-backend/requirements.txt --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/
+      - name: Tests (unitaires, API, intégration, sécurité, architecture, migrations, sauvegardes)
+        working-directory: backend/zayado-backend
+        run: python -m pytest tests
+      - name: Inventaire de référence (664 routes, 112 tables, permissions, intégrations)
+        run: python tests/reference/inventaire.py --verifier
+
+  frontend:
+    name: Frontend — types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend/zayado-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: yarn install --network-timeout 600000
+      - run: yarn typecheck
+      - run: yarn vitest run
+      - run: yarn build
+
+  frontend-admin:
+    name: Administration et Entreprise — séparation, paquets communs, types, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Séparation des frontends (aucune application n'importe une autre ; paquets sans interface)
+        run: node outils_dev/verifier_frontends.mjs
+      - name: Dépendances
+        working-directory: frontend/zayado-admin
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Tests des paquets communs (noyau-api, noyau-session)
+        working-directory: frontend/zayado-admin
+        run: npx vitest run --root ../paquets
+      - name: Types et build
+        working-directory: frontend/zayado-admin
+        run: npm run typecheck && npm run build
+      - name: Entreprise — dépendances, types et build
+        working-directory: frontend/zayado-entreprise
+        run: npm install --no-audit --no-fund --legacy-peer-deps && npm run typecheck && npm run build
+
+  docker:
+    name: Docker — images, Compose, démarrage et santé
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Compose valide (dev et prod)
+        run: |
+          docker compose -f infrastructure_securite/docker/compose.dev.yml config -q
+          touch infrastructure_securite/docker/.env
+          DATABASE_URL=mysql+aiomysql://ci:ci@base.exemple:3306/ci RESTAURATION_MOT_DE_PASSE=ci \
+            docker compose -f infrastructure_securite/docker/compose.prod.yml config -q
+          bash -n infrastructure_securite/deploiement/deployer.sh
+      - name: Construction des images (contexte = racine du dépôt)
+        run: |
+          docker build -f backend/zayado-backend/Dockerfile -t zayado-api:ci .
+          docker build -f frontend/zayado-frontend/Dockerfile -t zayado-frontend:ci .
+          docker build -f services_externes/whatsapp/service/Dockerfile -t zayado-whatsapp:ci .
+          docker build -f bases_de_donnees/sauvegardes/Dockerfile -t zayado-sauvegardes:ci .
+          docker build -f frontend/zayado-admin/Dockerfile -t zayado-admin:ci .
+          docker build -f frontend/zayado-entreprise/Dockerfile -t zayado-entreprise:ci .
+      - name: Aucun secret dans les images
+        run: bash infrastructure_securite/ci/verifier_images.sh zayado-api:ci zayado-frontend:ci zayado-whatsapp:ci zayado-sauvegardes:ci
+      - name: Démarrage complet (MySQL → migrations → API → frontend) et santé
+        env:
+          JWT_SECRET: ci-jwt-secret-pour-le-test-de-demarrage-uniquement
+        run: bash infrastructure_securite/ci/demarrage.sh
+
+  secrets:
+    name: Sécurité — secrets dans le dépôt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,5707 @@
+[
+ {
+  "acces": "public",
+  "chemin": "/api/",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/abonnement",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/abonnement/changer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/abonnement/reprendre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/abonnement/resilier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/accueil/choix",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/actions/question-integrations",
+  "methodes": [
+   "GET"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/actions/question-integrations",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/a-traiter",
+  "methodes": [
+   "GET"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/actualite/envois",
+  "methodes": [
+   "GET"
+  ],
+  "module": "actualite_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/actualite/vider-cache",
+  "methodes": [
+   "POST"
+  ],
+  "module": "actualite_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles/idees",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles/{aid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles/{aid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/articles/{aid}/shopify",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/codes-promo",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/codes-promo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/codes-promo/{promo_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/codes-promo/{promo_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/orders",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/orders/{order_id}/status",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/products",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/products/{pid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/products/{pid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/stats",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/vendors",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/vendors/{user_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/vendors/{user_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "commerce_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/commerce/vendors/{user_id}/mettre-en-ligne",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/compte-demo",
+  "methodes": [
+   "GET"
+  ],
+  "module": "compte_demo_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/compte-demo/transferer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "compte_demo_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/connections/list",
+  "methodes": [
+   "GET"
+  ],
+  "module": "connexions_vault_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/connections/stats",
+  "methodes": [
+   "GET"
+  ],
+  "module": "connexions_vault_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/contenu/login-carousel",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "carrousel_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/demandes-collaborateur",
+  "methodes": [
+   "GET"
+  ],
+  "module": "demandes_collaborateur_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/demandes-collaborateur/{demande_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "demandes_collaborateur_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/diagnostics",
+  "methodes": [
+   "GET"
+  ],
+  "module": "diagnostics_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/test",
+  "methodes": [
+   "POST"
+  ],
+  "module": "espace_pro_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia",
+  "methodes": [
+   "GET"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/brouillon",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/cle-brevo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/{brouillon_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/{brouillon_id}/annuler",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/{brouillon_id}/dupliquer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/emails-ia/{brouillon_id}/envoyer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/entreprise/membres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "espace_pro_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/entreprise/membres",
+  "methodes": [
+   "POST"
+  ],
+  "module": "espace_pro_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/entreprise/membres/{email}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "espace_pro_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/equipe",
+  "methodes": [
+   "GET"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/equipe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/equipe/{email}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/foi/signalements",
+  "methodes": [
+   "GET"
+  ],
+  "module": "foi_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/foi/signalements/{post_id}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "foi_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/journal",
+  "methodes": [
+   "GET"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marque",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marque_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marque/apercu-email",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marque_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marque/origine",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marque_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/medias",
+  "methodes": [
+   "POST"
+  ],
+  "module": "carrousel_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters",
+  "methodes": [
+   "GET"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters/{nid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters/{nid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters/{nid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters/{nid}/pousser-brevo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/newsletters/{nid}/relancer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "newsletters_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/notifications",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/notifications/sante",
+  "methodes": [
+   "GET"
+  ],
+  "module": "notifications_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/notifications/test",
+  "methodes": [
+   "POST"
+  ],
+  "module": "notifications_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements-tunnels",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.paiements_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements-tunnels/{owner}/reverser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.paiements_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements/activer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "paiements_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "paiements_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements/{nom}/cles",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "paiements_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements/{nom}/cles",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "paiements_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/paiements/{nom}/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "paiements_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/parrainage",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/parrainage",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/parrainage/{ref_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/parrainage/{ref_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/partenaires-financement",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.partenaires_financement",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/partenaires-financement",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.partenaires_financement",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/partenaires-financement/{pid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.partenaires_financement",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/partenaires-financement/{pid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.partenaires_financement",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/prix",
+  "methodes": [
+   "GET"
+  ],
+  "module": "prix_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/prix",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "prix_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/prix/origine",
+  "methodes": [
+   "POST"
+  ],
+  "module": "prix_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/prix/shopify",
+  "methodes": [
+   "POST"
+  ],
+  "module": "prix_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/programmes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/programmes/{user_id}/crediter-mois",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/programmes/{user_id}/payer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/programmes/{user_id}/refuser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/programmes/{user_id}/valider",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/retention",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/apercu-urls",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/deployer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/installer-boutique",
+  "methodes": [
+   "GET"
+  ],
+  "module": "boutique_installation_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/installer-boutique",
+  "methodes": [
+   "POST"
+  ],
+  "module": "boutique_installation_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/synchroniser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/themes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/verifier",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/shopify/webhooks/enregistrer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages/auto",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages/tour",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages/{tid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages/{tid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/temoignages/{tid}/shopify",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnel-zayado/inscrits",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels-modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels-modeles/{parcours}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels-modeles/{parcours}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels/{owner}/{tid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/tunnels/{owner}/{tid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.admin_tunnels",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/export.csv",
+  "methodes": [
+   "GET"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/groupe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/supprimer-groupe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "comptes_admin_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/bloquer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "comptes_admin_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/fiche",
+  "methodes": [
+   "GET"
+  ],
+  "module": "admin_plus_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/gratuit",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/plan",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/role",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/utilisateurs/{user_id}/supprimer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "comptes_admin_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vendeurs/commission",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vendeur_dokan_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vendeurs/finances",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vendeurs/reversements",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vendeurs/reversements/{rid}/{action}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vendeur_dokan_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vendeurs/{uid}/commission",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vendeur_dokan_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/vue-ensemble",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agent_business_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agent_business_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business/{agent_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "agent_business_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business/{agent_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "agent_business_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business/{agent_id}/publication",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business/{agent_id}/publication",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agent-business/{agent_id}/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agent_business_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/capacites",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/defaut",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/defaut",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/brancher",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/chat",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/historique",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/historique",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/missions",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/agents-perso/{agent_id}/missions",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/app-logs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "app_logs_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/app-logs/purge",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "app_logs_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/app-logs/summary",
+  "methodes": [
+   "GET"
+  ],
+  "module": "app_logs_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/auth/deconnexion-globale",
+  "methodes": [
+   "POST"
+  ],
+  "module": "sessions_domaines_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/auth/espaces",
+  "methodes": [
+   "GET"
+  ],
+  "module": "sessions_domaines_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/auth/espaces/publics",
+  "methodes": [
+   "GET"
+  ],
+  "module": "sessions_domaines_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/auth/login",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/auth/me",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/auth/register",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/auth/transfert",
+  "methodes": [
+   "POST"
+  ],
+  "module": "sessions_domaines_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/auth/transfert/echange",
+  "methodes": [
+   "POST"
+  ],
+  "module": "sessions_domaines_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/bien-etre/energie",
+  "methodes": [
+   "GET"
+  ],
+  "module": "rituels_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/bien-etre/pause",
+  "methodes": [
+   "POST"
+  ],
+  "module": "rappels_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/canaux",
+  "methodes": [
+   "GET"
+  ],
+  "module": "canaux_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/canaux/telegram/lien",
+  "methodes": [
+   "POST"
+  ],
+  "module": "canaux_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/canaux/whatsapp/qr",
+  "methodes": [
+   "POST"
+  ],
+  "module": "canaux_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/canaux/{canal}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "canaux_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers",
+  "methodes": [
+   "GET"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers",
+  "methodes": [
+   "POST"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/analyse",
+  "methodes": [
+   "POST"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/documents",
+  "methodes": [
+   "POST"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/documents/{doc_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/etapes",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/partage",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/suivi",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/dossiers/{did}/suivi/{mois}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cession/reference",
+  "methodes": [
+   "GET"
+  ],
+  "module": "cession_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/charge-travail",
+  "methodes": [
+   "GET"
+  ],
+  "module": "pilotage_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/checkins",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/checkins/aujourdhui",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/checkout",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cockpit/impact",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cockpit/pouls",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cockpit/pouls",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cockpit/pouls/sync",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/cockpit/radar",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/codes-promo/appliquer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/commerce/checkout",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/commerce/health",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/commerce/offers/{kind}/{offer_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/commerce/orders",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/commerce/orders/{order_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/providers",
+  "methodes": [
+   "GET"
+  ],
+  "module": "connexions_vault_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/qonto/connect",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/qonto/status",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/telegram/connect",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/telegram/status",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/whatsapp/restart",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/whatsapp/start",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/whatsapp/status",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/{provider}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "connexions_vault_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/connections/{provider}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "connexions_vault_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/apercu",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/demo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/lien",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/oauth/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/oauth/{provider}/callback",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/oauth/{provider}/echange",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/oauth/{provider}/start",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/options",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/sso/client",
+  "methodes": [
+   "GET"
+  ],
+  "module": "sso_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/sso/token",
+  "methodes": [
+   "POST"
+  ],
+  "module": "sso_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/connexion/verifier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/contenu/login-carousel",
+  "methodes": [
+   "GET"
+  ],
+  "module": "carrousel_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/actualite",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/actualite/options",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/actualite/resumes",
+  "methodes": [
+   "POST"
+  ],
+  "module": "actualite_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/actualite/statut",
+  "methodes": [
+   "GET"
+  ],
+  "module": "actualite_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/actualite/test",
+  "methodes": [
+   "POST"
+  ],
+  "module": "actualite_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/admin/legal-zayado",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/bien-etre/energie",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.vision"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/bienvenue",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/cercle",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.cercle"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/chat",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/contexte",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/decisions",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/decisions/suggerer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/decisions/{decision_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/decisions/{decision_id}/valider-email",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/editeur",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/editeur",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/enregistres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/enregistres",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/history",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/paiements",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/paiements/connect",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/paiements/connect",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/paiements/reglages",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/pilotage/imports",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.pilotage"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/pilotage/imports/exemple",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.pilotage"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/pilotage/imports/{import_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.pilotage"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/pilotage/vue",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.pilotage"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/actions",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/actions/{action_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/objectifs",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/processus",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/processus/{processus_id}/basculer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/vue",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/{action_id}/fait",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.vision"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/{action_id}/reporter",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.vision"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/point-du-jour",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/profil",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/profil/offre",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/collecter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/entreprise/{siren}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/fiche",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/opposition",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects/{prospect_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/reglages",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/signaux",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/signaux/{signal_id}/ecarter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/signaux/{signal_id}/prendre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/signaux/{signal_id}/tunnel",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/sources",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/vue",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels-douleurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_douleurs"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/auto",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.cercle"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/images",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/contacts",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/lancement",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/proposition",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/publier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/seo",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/tunnels/{tid}/upsell/modele",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.copilote"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/victoires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.vision"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/vision/globale",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.vision"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/crm/envoyer-tout",
+  "methodes": [
+   "POST"
+  ],
+  "module": "crm_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/crm/reglages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "crm_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/crm/reglages",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "crm_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/demandes-collaborateur/mes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "demandes_collaborateur_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/diagnostic",
+  "methodes": [
+   "GET"
+  ],
+  "module": "diagnostic_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/diagnostic",
+  "methodes": [
+   "POST"
+  ],
+  "module": "diagnostic_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/auto-save",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/dossier",
+  "methodes": [
+   "GET"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/dossier",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/generer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/image",
+  "methodes": [
+   "POST"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/ouvrir",
+  "methodes": [
+   "GET"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/documents/ranger-fichier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "documents_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/donnees",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/absences",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/absences",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/absences/{absence_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/absences/{absence_id}/decision",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/activer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/annuaire",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/apercu",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/assistant",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/chrono",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/chrono/arreter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/chrono/demarrer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/commentaires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/commentaires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/contrats",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/contrats",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/contrats/{contrat_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/decompte",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/decompte/export",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/excel/export",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/excel/import",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/excel/modele",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/fiches/{membre_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/fiches/{membre_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/installation",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_installation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/installer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_installation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/journal",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/liaison",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/liaison",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/liaison",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/liaison/accepter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/liaison/notifs",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}/export",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}/lien",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}/secu",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/membres/{membre_id}/secu",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/moi",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/moi",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/mon-drive",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/parametres",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/pieces",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/pieces",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/pieces/{piece_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/pieces/{piece_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/planning",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/planning",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/planning/a-regarder",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/planning/{planning_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/planning/{planning_id}/vu",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/presence",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/presence",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/radar",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/rejoindre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/remunerations/{membre_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/remunerations/{membre_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/reprise",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source/analyser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source/fichiers",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/source/synchroniser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_source_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/suivi-temps",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/suivi-temps/{membre_id}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/temps",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/temps",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/temps/decompte",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/temps/decompte/envoyer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_assistant_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/temps/{temps_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/types-pieces",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/types-pieces",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/types-pieces/{type_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/types-pieces/{type_id}/demander",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/entreprise/versements",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/espace",
+  "methodes": [
+   "GET"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/idees",
+  "methodes": [
+   "GET"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/idees/{idee_id}/commentaires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/idees/{idee_id}/commentaires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/idees/{idee_id}/prendre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/equipe/{membre_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/aujourdhui",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/chrono",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/chrono",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/chrono/arreter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/chrono/demarrer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/moi",
+  "methodes": [
+   "GET"
+  ],
+  "module": "espace_pro_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/parametres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/espace/parametres",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/essai-reveur",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/export",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/files/{chemin:path}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "uploads_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/files/{chemin:path}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "uploads_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/etat",
+  "methodes": [
+   "GET"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/etat/{cle}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts",
+  "methodes": [
+   "GET"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts",
+  "methodes": [
+   "POST"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts/{post_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts/{post_id}/reponses",
+  "methodes": [
+   "POST"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts/{post_id}/signaler",
+  "methodes": [
+   "POST"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/posts/{post_id}/soutenir",
+  "methodes": [
+   "POST"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/pour-moi",
+  "methodes": [
+   "GET"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/foi/reponses/{rep_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "foi_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/gamification",
+  "methodes": [
+   "GET"
+  ],
+  "module": "gamification_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/growth/work-request",
+  "methodes": [
+   "POST"
+  ],
+  "module": "demandes_collaborateur_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/heygen/avatars",
+  "methodes": [
+   "GET"
+  ],
+  "module": "heygen_routes",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/heygen/generate",
+  "methodes": [
+   "POST"
+  ],
+  "module": "heygen_routes",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/heygen/status/{video_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "heygen_routes",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/heygen/voices",
+  "methodes": [
+   "GET"
+  ],
+  "module": "heygen_routes",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/ia/statut",
+  "methodes": [
+   "GET"
+  ],
+  "module": "diagnostics_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/suggestions",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/analyser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/conseil",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/conseil",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/lancer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/partager",
+  "methodes": [
+   "POST"
+  ],
+  "module": "equipe_collab_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/idees/{idee_id}/transformer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/integrations/save",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/integrations/status",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/leads",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/marque",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marque_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/medias/{media_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "carrousel_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/aujourdhui",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/carnet",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/carnet/{eid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/foi/geste",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/foi/parcours/{pid}/jour/{n}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/lettres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/lettres",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/lettres/{lid}/lue",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/parcours",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/parcours/{pid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/parcours/{pid}/demarrer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/recadrer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/mindset/reponses",
+  "methodes": [
+   "POST"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/missions/{mission_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/missions/{mission_id}/arreter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/missions/{mission_id}/valider",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agent_missions_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/modeles/{modele_id}/installer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/mollie/connect/retour",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/mollie/webhook",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/notifications",
+  "methodes": [
+   "GET"
+  ],
+  "module": "notifications_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/notifications/tout-lu",
+  "methodes": [
+   "POST"
+  ],
+  "module": "notifications_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/notifications/{notif_id}/lu",
+  "methodes": [
+   "POST"
+  ],
+  "module": "notifications_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/objectifs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/objectifs",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/objectifs/{objectif_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/objectifs/{objectif_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/organisation",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "organisation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/organisation",
+  "methodes": [
+   "GET"
+  ],
+  "module": "organisation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/organisation",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "organisation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/organisation/recherche",
+  "methodes": [
+   "GET"
+  ],
+  "module": "organisation_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/pages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/pages",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/pages/{page_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/pages/{page_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/pages/{page_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/parrainage/inviter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/parrainage/mes-filleuls",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/make",
+  "methodes": [
+   "GET"
+  ],
+  "module": "pilotage_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/make/test",
+  "methodes": [
+   "POST"
+  ],
+  "module": "pilotage_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/trello",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/trello",
+  "methodes": [
+   "GET"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/trello",
+  "methodes": [
+   "POST"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/plan-action/trello/liste",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "trello_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/processus",
+  "methodes": [
+   "GET"
+  ],
+  "module": "processus_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/processus",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "processus_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/profile",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/programmes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/programmes/demander",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/programmes/mon-programme",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/chatbot/{jeton}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/chatbot/{jeton}/message",
+  "methodes": [
+   "POST"
+  ],
+  "module": "agents_perso_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/entreprise/invitation/{token}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/legal-zayado",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/mindset/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/partage/{page}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/partenaires-financement",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.partenaires_financement"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/reprise/rapport",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/reprise/simulation",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/reprise/simulation/{sim_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t-img/{iid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t-paiement/webhook",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t/{slug}/contact",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t/{slug}/paiement/{pid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t/{slug}/partage",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.tunnels_publics"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/t/{slug}/payer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.paiements_tunnels"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/teams/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "teams_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/teams/zayado-teams.zip",
+  "methodes": [
+   "GET"
+  ],
+  "module": "teams_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/temoignage/{jeton}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "journal_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/temoignage/{jeton}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "journal_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/vision/{token}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/vision/{token}/commentaires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/public/vision/{token}/commentaires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/push/public-key",
+  "methodes": [
+   "GET"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/push/rappel-checkin",
+  "methodes": [
+   "POST"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/push/statut",
+  "methodes": [
+   "GET"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/push/subscribe",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/push/subscribe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/push/test",
+  "methodes": [
+   "POST"
+  ],
+  "module": "push_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/prospects",
+  "methodes": [
+   "GET"
+  ],
+  "module": "apollo_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/prospects/{pid}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "apollo_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/reglages",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "radar_signaux"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/signaux",
+  "methodes": [
+   "GET"
+  ],
+  "module": "radar_signaux"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/sources",
+  "methodes": [
+   "GET"
+  ],
+  "module": "radar_signaux"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/swot",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/radar/swot",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/relances",
+  "methodes": [
+   "GET"
+  ],
+  "module": "relances_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/relances/executer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "relances_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/creneaux",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/rdv",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/rdv/{rdv_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/simulation",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/simulation",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/reprise/simulation/{sim_id}/rattacher",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/revue-hebdo",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/revue-hebdo/historique",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/revue-hebdo/synthese",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/rituels",
+  "methodes": [
+   "GET"
+  ],
+  "module": "rituels_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/rituels/{rituel}/basculer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "rituels_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/roadmap",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/roadmap",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/roadmap/{item_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/roadmap/{item_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/serie",
+  "methodes": [
+   "GET"
+  ],
+  "module": "rituels_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/shopify/etat",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/shopify/mes-commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/analyser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/connect",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/valider",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/commentaires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/rows",
+  "methodes": [
+   "GET"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/rows",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/rows/{row_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/rows/{row_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/rows/{row_id}/commentaires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sources/{source_id}/sync",
+  "methodes": [
+   "POST"
+  ],
+  "module": "entreprise_sheet_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/sso/code",
+  "methodes": [
+   "POST"
+  ],
+  "module": "sso_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/state",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/stripe/webhook",
+  "methodes": [
+   "POST"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/subscribe",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches/{tache_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches/{tache_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches/{tache_id}/objectif",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/taches/{tache_id}/statut",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tarifs/fondateur",
+  "methodes": [
+   "GET"
+  ],
+  "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tarifs/grille",
+  "methodes": [
+   "GET"
+  ],
+  "module": "prix_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/transcrire",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/capture",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/commande/{cid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/fast-track/{cid}/accepter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/fast-track/{cid}/refuser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/kit/commande",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/kit/{cid}/analyse",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/kit/{cid}/analyse",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/kit/{cid}/rapport.pdf",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/offres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/prospect/{pid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/tunnel-zayado/reprise/rdv",
+  "methodes": [
+   "POST"
+  ],
+  "module": "tunnel_zayado_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/unsplash",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/uploads",
+  "methodes": [
+   "POST"
+  ],
+  "module": "uploads_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "shopify_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/commandes/{order_id}/suivi",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/etat",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/iban",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/images",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/vendeur/images/{image_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/moderation/attente",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/moderation/{pid}/publier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/moderation/{pid}/refuser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/dupliquer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/mettre-en-ligne",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/pause",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/reprendre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/soumettre",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/produits/{pid}/verifier",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/profil",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/releve.pdf",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/reversements",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/reversements",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/seuil-stock",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/suivis",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/tableau-de-bord",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/victoires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/victoires",
+  "methodes": [
+   "POST"
+  ],
+  "module": "victoires_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/victoires/ranger",
+  "methodes": [
+   "POST"
+  ],
+  "module": "victoires_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/victoires/tout",
+  "methodes": [
+   "GET"
+  ],
+  "module": "victoires_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/victoires/{victoire_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "victoires_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/ai-doc",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/board",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/board",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/analyse",
+  "methodes": [
+   "GET"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/conseil",
+  "methodes": [
+   "POST"
+  ],
+  "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/invitations",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/inviter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/inviter/{email}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/commentaires",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/commentaires/lus",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/contacts-partage",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/countdown",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/countdown",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/discernement",
+  "methodes": [
+   "GET"
+  ],
+  "module": "mindset_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/generate-board",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/image",
+  "methodes": [
+   "POST"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/vision/images/{image_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/inspire",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages/{cle}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages/{cle}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages/{cle}/invitations",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages/{cle}/inviter",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/partages/{cle}/inviter/{email}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/roadmap",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/roadmap",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/roadmap/{item_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/roadmap/{item_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/share",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/share",
+  "methodes": [
+   "GET"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/share",
+  "methodes": [
+   "POST"
+  ],
+  "module": "vision_plus"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/starter-templates",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/wheel",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/wheel",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/emails-ia/valider/{brouillon_id}/{sig}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "emails_ia_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/emails-ia/valider/{brouillon_id}/{sig}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "emails_ia_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/newsletters/inbound-brevo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "newsletters_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/shopify",
+  "methodes": [
+   "POST"
+  ],
+  "module": "shopify_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/telegram-zayado",
+  "methodes": [
+   "POST"
+  ],
+  "module": "canaux_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/telegram/{uid}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/whatsapp-web",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/whatsapp-web-disconnected",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/webhooks/whatsapp-web-ready",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "public",
+  "chemin": "/docs",
+  "methodes": [
+   "GET",
+   "HEAD"
+  ]
+ },
+ {
+  "acces": "public",
+  "chemin": "/docs/oauth2-redirect",
+  "methodes": [
+   "GET",
+   "HEAD"
+  ]
+ },
+ {
+  "acces": "public",
+  "chemin": "/openapi.json",
+  "methodes": [
+   "GET",
+   "HEAD"
+  ]
+ },
+ {
+  "acces": "public",
+  "chemin": "/redoc",
+  "methodes": [
+   "GET",
+   "HEAD"
+  ]
+ }
+]
