@@ -719,10 +719,15 @@ def install_part2(g: dict) -> None:
     async def _mettre_en_ligne(p: "VendorProduct") -> None:
         """Shopify d'abord, statut « publié » ensuite : l'inverse laisserait des fiches
         marquées en ligne qui n'existent nulle part. Ne modifie `p` qu'en cas de succès
-        (l'appelant commit)."""
+        (l'appelant commit). Sans Shopify configuré : publication sur la marketplace Zayado seule."""
         erreurs = valider_produit(_pj(p))
         if erreurs:
             raise HTTPException(422, {"message": "La fiche ne passe pas la validation.", "erreurs": erreurs})
+        if not _shopify_pret():
+            # Sans Shopify, la fiche est publiée sur la seule marketplace Zayado (vitrine Martfury,
+            # catalogue /api/catalogue). Avec Shopify configuré, le comportement est inchangé.
+            p.statut, p.publie_le, p.motif_refus, p.maj_le = "publie", utcnow(), "", utcnow()
+            return
         variables = {"product": _entree_shopify(p)}
         if p.shopify_id:  # déjà créé une première fois → mise à jour, pas de doublon
             variables["identifier"] = {"id": p.shopify_id}

@@ -93,7 +93,7 @@ if (-not $SansImport -and (Test-Path $dump)) {
 
 # 3. Liberer nos propres ports avant de les tester (conteneurs d'un lancement precedent)
 $ErrorActionPreference = 'Continue'   # docker ecrit sa progression sur stderr : ne pas en faire une erreur
-docker compose @compose stop zayado-frontend zayado-admin zayado-entreprise zayado-api mailpit *> $null
+docker compose @compose stop zayado-frontend zayado-admin zayado-entreprise zayado-marketplace zayado-api mailpit *> $null
 $ErrorActionPreference = 'Stop'
 
 # 4. Ports reellement utilisables
@@ -102,6 +102,7 @@ $portApi = Choisir-Port 'PORT_API' @(8001, 8011, 18001, 28001)
 $portMail = Choisir-Port 'PORT_MAIL' @(8025, 8125, 18025, 28025)
 $portAdmin = Choisir-Port 'PORT_ADMIN' @(8091, 8081, 8191, 18091)
 $portEntreprise = Choisir-Port 'PORT_ENTREPRISE' @(8092, 8082, 8192, 18092)
+$portMarketplace = Choisir-Port 'PORT_MARKETPLACE' @(8093, 8083, 8193, 18093)
 
 # 5. Demarrage
 $args_up = @('up', '-d')
@@ -125,6 +126,7 @@ if ($pret) {
   Write-Host "Application : $url" -ForegroundColor Green
   Write-Host "Admin       : http://localhost:$portAdmin  (nouvelle application d'administration ; l'ancienne reste sur $url/admin)" -ForegroundColor Green
   Write-Host "Entreprise  : http://localhost:$portEntreprise  (nouvelle application Entreprise & Pro ; l'ancienne reste sur $url/entreprise)" -ForegroundColor Green
+  Write-Host "Marketplace : http://localhost:$portMarketplace  (vitrine Martfury : catalogue, panier, commande ; paiement simule sans cle Mollie/Stripe)" -ForegroundColor Green
   Write-Host "API         : http://localhost:$portApi/api/" -ForegroundColor Green
   Write-Host "E-mails     : http://localhost:$portMail  (tous les e-mails envoyes par l'application, rien ne part a l'exterieur)" -ForegroundColor Green
   Write-Host "Base        : 127.0.0.1:3306  (zayado / zayado-dev)"

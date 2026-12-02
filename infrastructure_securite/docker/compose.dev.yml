@@ -4,9 +4,10 @@
 # Avec l'export de la base Hostinger (données réelles) : ajouter -f infrastructure_securite/docker/compose.dump-local.yml
 # Procédure complète : docs/infrastructure-securite/LOCAL-DOCKER-DESKTOP.md
 # Application : http://localhost:8080   ·   Administration : http://localhost:8081   ·   Entreprise : http://localhost:8082
+# Marketplace (vitrine Martfury) : http://localhost:8083
 # API directe : http://localhost:8001/api/
 # E-mails capturés : http://localhost:8025
-# Autres ports : PORT_APP=…, PORT_ADMIN=…, PORT_ENTREPRISE=…, PORT_API=…, PORT_MAIL=… dans infrastructure_securite/docker/.env
+# Autres ports : PORT_APP=…, PORT_ADMIN=…, PORT_ENTREPRISE=…, PORT_MARKETPLACE=…, PORT_API=…, PORT_MAIL=… dans infrastructure_securite/docker/.env
 # Bac à sable (ENV=dev) : aucun e-mail, SMS Telegram ou push ne part vers de vrais destinataires — les e-mails
 # arrivent dans Mailpit. Fichiers téléversés sur le disque local (volume fichiers_locaux), sans Emergent.
 # Options : --profile cache (Redis), --profile whatsapp (service WhatsApp + Chromium).
@@ -32,6 +33,12 @@ x-env-commun: &env-commun
   # « admin », « entreprise » (séparés par des virgules) : les anciennes adresses /admin, /entreprise… de l'application
   # renvoient vers la nouvelle application (vide = pages d'origine).
   BASCULE_ESPACES: ${BASCULE_ESPACES:-}
+  # Marketplace : adresse de retour après paiement, frais de port (€ par boutique) et franco (€, vide = jamais).
+  MARKETPLACE_URL: http://localhost:${PORT_MARKETPLACE:-8083}
+  MARKETPLACE_FRAIS_PORT: ${MARKETPLACE_FRAIS_PORT:-0}
+  MARKETPLACE_FRANCO: ${MARKETPLACE_FRANCO:-}
+  # Sans clé Mollie/Stripe dans .env : paiement simulé (commande payée tout de suite). Mettre 0 pour l'interdire.
+  MARKETPLACE_PAIEMENT_SIMULE: ${MARKETPLACE_PAIEMENT_SIMULE:-1}
 
 x-backend: &backend
   build:
@@ -181,6 +188,26 @@ services:
       URL_ESPACE_APP: http://localhost:${PORT_APP:-8080}
     ports:
       - "127.0.0.1:${PORT_ENTREPRISE:-8082}:80"
+    depends_on:
+      zayado-api:
+        condition: service_started
+    networks: [public, interne]
+    restart: unless-stopped
+
+  # Marketplace (vitrine Martfury, Next.js) : relaie /api vers le backend (BACKEND_URL lu à l'exécution).
+  zayado-marketplace:
+    build:
+      context: ../..
+      dockerfile: frontend/zayado-marketplace/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: http://localhost:${PORT_MARKETPLACE:-8083}
+        NEXT_PUBLIC_URL_APP: http://localhost:${PORT_APP:-8080}
+    image: zayado-marketplace:dev
+    environment:
+      BACKEND_URL: http://zayado-api:8001
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${PORT_MARKETPLACE:-8083}:8080"
     depends_on:
       zayado-api:
         condition: service_started

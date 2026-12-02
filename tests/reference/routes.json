@@ -587,6 +587,17 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_commandes_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marque",
   "methodes": [
    "PUT"
@@ -1744,6 +1755,54 @@
    "DELETE"
   ],
   "module": "canaux_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/boutiques",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/boutiques/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/categories",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/configuration",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/produits",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/produits/{produit_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_ext"
  },
  {
   "acces": "connecte",
@@ -3862,6 +3921,38 @@
   "module": "server"
  },
  {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/commandes",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/commandes/{cid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/commandes/{cid}/verifier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
   "acces": "public",
   "chemin": "/api/marque",
   "methodes": [
@@ -5095,6 +5186,22 @@
    "GET"
   ],
   "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/marketplace/commandes",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/marketplace/commandes/{cid}/suivi",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_commandes_ext"
  },
  {
   "acces": "connecte",

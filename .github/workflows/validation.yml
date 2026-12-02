@@ -31,7 +31,7 @@ jobs:
       - name: Tests (unitaires, API, intégration, sécurité, architecture, migrations, sauvegardes)
         working-directory: backend/zayado-backend
         run: python -m pytest tests
-      - name: Inventaire de référence (664 routes, 112 tables, permissions, intégrations)
+      - name: Inventaire de référence (677 routes, 113 tables, permissions, intégrations)
         run: python tests/reference/inventaire.py --verifier
 
   frontend:

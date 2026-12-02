@@ -346,3 +346,73 @@ export function AdminPaiementsTunnels() {
     </div>
   );
 }
+
+// ---------- Commandes de la marketplace Zayado (vitrine) ----------
+// Lignes PAYÉES des produits du vendeur, avec l'adresse de livraison ; suivi par commande.
+const ETAPES_MP = [["a_preparer", "À préparer"], ["expediee", "Expédiée"], ["livree", "Livrée"]];
+const euros = (n) => (Number(n) || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+
+function SuiviMarketplace({ commande, onFait }) {
+  const actuel = commande.lignes[0] || {};
+  const [etape, setEtape] = useState(actuel.statut || "a_preparer");
+  const [transporteur, setTransporteur] = useState(actuel.transporteur || "");
+  const [numero, setNumero] = useState(actuel.numero_suivi || "");
+  const [busy, setBusy] = useState(false);
+  const enregistrer = async () => {
+    setBusy(true);
+    try { await call(`/vendeur/marketplace/commandes/${commande.id}/suivi`, "PUT", { etape, transporteur, numero }); toast.success("Suivi mis à jour : l'acheteur est prévenu"); onFait(); }
+    catch (e) { erreur(e); } finally { setBusy(false); }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2" data-testid="vendeur-mp-suivi">
+      <Truck size={14} className="text-gold" />
+      {ETAPES_MP.map(([k, l]) => (
+        <button key={k} onClick={() => setEtape(k)} className={`${BTN} ${etape === k ? "bg-gold text-navy-900" : "border border-white/15 text-offwhite/75"}`}>{l}</button>
+      ))}
+      {etape !== "a_preparer" && (
+        <>
+          <input className={`${CHAMP_BASE} w-32`} placeholder="Transporteur" value={transporteur} onChange={(e) => setTransporteur(e.target.value)} />
+          <input className={`${CHAMP_BASE} w-40`} placeholder="N° de suivi" value={numero} onChange={(e) => setNumero(e.target.value)} />
+        </>
+      )}
+      <button disabled={busy} onClick={enregistrer} className={`${BTN} border border-gold/40 text-gold`}>Enregistrer</button>
+    </div>
+  );
+}
+
+export function CommandesMarketplace() {
+  const [donnees, setDonnees] = useState(null);
+  const charger = useCallback(() => call("/vendeur/marketplace/commandes").then(setDonnees).catch(() => setDonnees({ items: [] })), []);
+  useEffect(() => { charger(); }, [charger]);
+  if (!donnees) return <GlassCard><Loader2 className="animate-spin text-gold" size={18} /></GlassCard>;
+  return (
+    <div className="space-y-3" data-testid="vendeur-commandes-marketplace">
+      <p className="text-sm font-semibold text-offwhite">Commandes de la marketplace Zayado</p>
+      {!donnees.items.length ? (
+        <GlassCard><p className="text-xs text-offwhite/60">Aucune commande payée sur la marketplace pour l'instant.</p></GlassCard>
+      ) : donnees.items.map((c) => {
+        const a = c.adresse || {};
+        return (
+          <GlassCard key={c.id} className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-offwhite">Commande {c.numero}</p>
+              <p className="text-xs text-offwhite/60">payée le {dateFR(c.payee_le)} · {euros(c.total)}</p>
+            </div>
+            <ul className="space-y-1 text-xs text-offwhite/80">
+              {c.lignes.map((l) => (
+                <li key={l.id}>
+                  {l.quantite} × {l.titre} — {euros(l.total)}
+                  {l.rupture ? <span className="ml-2 text-amber-400"><AlertTriangle size={12} className="inline" /> stock insuffisant ({l.rupture} en trop) : contactez Zayado</span> : null}
+                </li>
+              ))}
+            </ul>
+            <p className="whitespace-pre-line text-xs text-offwhite/70">
+              <strong className="text-offwhite/90">Livrer à :</strong>{"\n"}{[a.nom, a.adresse, a.complement, `${a.code_postal || ""} ${a.ville || ""}`.trim(), a.pays, a.telephone].filter(Boolean).join("\n")}
+            </p>
+            <SuiviMarketplace commande={c} onFait={charger} />
+          </GlassCard>
+        );
+      })}
+    </div>
+  );
+}

@@ -244,6 +244,7 @@ _ROUTES_PUBLIQUES_PREFIXES = (
     "/api/public/",                    # Vision Board partagé en lecture seule
     "/api/vision/images/",             # images chargées par <img>, sans en-tête
     "/api/vendeur/images/",            # photos produit : lues par <img> et par Shopify (import)
+    "/api/catalogue/",                 # vitrine marketplace : produits en ligne, rayons, boutiques (lecture seule)
     "/api/commerce/offers/",           # fiche d'offre publique
     "/api/tunnel-zayado/",             # tunnel public Zayado (capture, Kit, Fast-Track)
     "/api/medias/",                    # médias du carrousel login (lus par <img>/<video>)

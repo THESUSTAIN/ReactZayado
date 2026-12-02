@@ -93,6 +93,10 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("shopify_ext", "install_shopify", "marketplace"),
     # Espace vendeur façon Dokan : tableau de bord, commission, suivi, reversements
     ModuleMetier("vendeur_dokan_ext", "install_vendeur_dokan", "marketplace"),
+    # Catalogue public de la vitrine Martfury (frontend/zayado-marketplace) : produits en ligne, rayons, boutiques
+    ModuleMetier("marketplace_ext", "install_marketplace", "marketplace"),
+    # Commandes de la marketplace : panier multi-vendeurs, paiement (fournisseur actif), suivi, ventes des vendeurs
+    ModuleMetier("marketplace_commandes_ext", "install_marketplace_commandes", "marketplace"),
     # ── Vision+ : victoires, partage public en lecture seule, e-mail du lundi ──
     ModuleMetier("vision_plus", "install_vision_plus", "pilotage_perso"),
     # Apollo.io → vrais prospects dans le Radar (clé plateforme APOLLO_API_KEY)

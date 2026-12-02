@@ -106,9 +106,11 @@
    "PRIX_FONDATEUR",
    "_abonnement_actif",
    "_acces_actif",
+   "_creer_paiement_commande",
    "_titulaire_equipe",
    "_verifier_expiration",
-   "tour_rappels"
+   "tour_rappels",
+   "traiter_paiement"
   ]
  },
  "compte_demo_ext": {
@@ -259,6 +261,18 @@
    "Temoignage",
    "tour_temoignages"
   ]
+ },
+ "marketplace_commandes_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": [
+   "MarketplaceLigne"
+  ]
+ },
+ "marketplace_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": []
  },
  "marque_ext": {
   "application": "zayado",
@@ -478,6 +492,7 @@
   "application": "zayado",
   "contexte": "marketplace",
   "publie": [
+   "_taux_commission_vendeur",
    "on_vente_vendeur"
   ]
  },

@@ -111,6 +111,7 @@ DEPENDANCES_ACCEPTEES = {
     ("ma_foi", "notifications"),
     ("marketplace", "integrations"),
     ("marketplace", "notifications"),
+    ("marketplace", "offres_facturation"),  # 2026-12-02 : commandes marketplace payées via CommerceOrder / traiter_paiement
     ("notifications", "bien_etre"),
     ("notifications", "offres_facturation"),
     ("notifications", "organisation_entreprise"),
@@ -249,6 +250,8 @@ LECTURES_G_MAX = {
     "comptes_admin_ext": 4,
     "sessions_domaines_ext": 3,       # api, User, _creer_token (2026-11-19, séparation des frontends)
     "paiements_ext": 4,               # api, app, exiger_role, User (2026-11-20, configuration des paiements)
+    "marketplace_ext": 4,             # api, User, VendorProduct, VendorProfile (2026-12-02, vitrine Martfury)
+    "marketplace_commandes_ext": 11,  # api, User, VendorProduct, VendorProfile, CommerceOrder, traiter_paiement, _creer_paiement_commande, _taux_commission_vendeur, notifier, send_email, exiger_role (2026-12-02)
     "agents_perso_ext": 15,
     "agent_missions_ext": 17,
     "cession_ext": 4,

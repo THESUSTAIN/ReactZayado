@@ -84,7 +84,7 @@ docker compose -f infrastructure_securite/docker/compose.dev.yml -f infrastructu
 Premier démarrage, dans cet ordre (5 à 20 minutes) :
 1. construction des images `zayado-api` et `zayado-frontend` ;
 2. `mysql` (MariaDB 11.8) importe l'export (31 Mo, 1 à 5 minutes) puis devient « healthy » ;
-3. `migrations` affiche **`112/112 tables présentes`** puis s'arrête (code 0) ;
+3. `migrations` affiche **`113/113 tables présentes`** puis s'arrête (code 0) ;
 4. `zayado-api` démarre, puis `zayado-frontend`.
 
 L'import n'a lieu qu'**une fois** : les démarrages suivants réutilisent la base (volume `mysql_donnees`).
@@ -98,7 +98,7 @@ L'import n'a lieu qu'**une fois** : les démarrages suivants réutilisent la bas
 | Nouvelle application Entreprise | http://localhost:8092 | Ton entreprise + version Entreprise des fonctionnalités Pro ; l'ancienne reste sur l'application `/entreprise` |
 | Nouvelle administration | http://localhost:8091 | connexion commune puis console (compte admin) ; l'ancienne reste sur l'application `/admin` |
 | E-mails envoyés | http://localhost:8025 | boîte Mailpit (inscription, mot de passe oublié, invitations…) |
-| Migrations | `docker compose -f infrastructure_securite/docker/compose.dev.yml logs migrations` | `112/112 tables présentes` |
+| Migrations | `docker compose -f infrastructure_securite/docker/compose.dev.yml logs migrations` | `113/113 tables présentes` |
 | État | `docker compose -f infrastructure_securite/docker/compose.dev.yml ps` | `mysql`, `zayado-api`, `zayado-frontend` : *healthy* |
 
 Connexion : avec un compte de l'export (mêmes mots de passe qu'en septembre), ou avec `ADMIN_EMAIL` /

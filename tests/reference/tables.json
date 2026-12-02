@@ -2886,6 +2886,124 @@
    "ix_login_tokens_token"
   ]
  },
+ "marketplace_lignes": {
+  "application": "zayado",
+  "colonnes": {
+   "acheteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "boutique": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "boutique_slug": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(180)"
+   },
+   "commande_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "commission_taux": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(10)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "frais_port": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "image": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "numero_suivi": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "payee_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "prix_unitaire": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "produit_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "quantite": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "rupture": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "total": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "transporteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "vendeur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_lignes_acheteur_id",
+   "ix_marketplace_lignes_commande_id",
+   "ix_marketplace_lignes_produit_id",
+   "ix_marketplace_lignes_statut",
+   "ix_marketplace_lignes_vendeur_id"
+  ]
+ },
  "marque_params": {
   "application": "zayado",
   "colonnes": {

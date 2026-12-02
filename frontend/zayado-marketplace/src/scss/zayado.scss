@@ -1,0 +1,413 @@
+// Habillage Zayado de la vitrine Martfury : marque (bleu nuit, champagne), blocs propres à Zayado.
+// Les composants Martfury gardent leurs styles ; seules les classes zy-* sont définies ici.
+$zy-nuit: #0d1f38;
+$zy-bleu: #294174;
+$zy-champagne: #dec2a3;
+$zy-creme: #fdfcf8;
+
+.zy-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    img {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+    span {
+        font-weight: 700;
+        font-size: 20px;
+        color: $zy-nuit;
+        line-height: 1.1;
+        small {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: $zy-bleu;
+        }
+    }
+}
+
+.zy-hero {
+    background: linear-gradient(120deg, $zy-nuit 0%, #1e3d63 55%, #2e4a6b 100%);
+    color: #fff;
+    padding: 72px 0 64px;
+    .zy-hero__contenu {
+        max-width: 760px;
+    }
+    .zy-hero__surtitre {
+        color: $zy-champagne;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+    h1 {
+        color: #fff;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.15;
+        margin-bottom: 16px;
+    }
+    .zy-hero__texte {
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 17px;
+        margin-bottom: 28px;
+    }
+    .zy-hero__recherche {
+        display: flex;
+        gap: 8px;
+        max-width: 620px;
+        input {
+            flex: 1;
+            min-width: 0;
+            height: 52px;
+            border: 0;
+            border-radius: 8px;
+            padding: 0 18px;
+            font-size: 16px;
+            color: $zy-nuit;
+        }
+        .ps-btn {
+            height: 52px;
+            border-radius: 8px;
+        }
+    }
+    .zy-hero__liens {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        a {
+            color: $zy-champagne;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            &:hover {
+                color: #fff;
+            }
+        }
+    }
+    @media (max-width: 575px) {
+        padding: 44px 0 40px;
+        .zy-hero__recherche {
+            flex-direction: column;
+            input {
+                flex: none;
+            }
+        }
+    }
+}
+
+.zy-rayon,
+.zy-boutique {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 22px 12px;
+    margin-bottom: 30px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+    color: $zy-nuit;
+    transition: box-shadow 0.2s, transform 0.2s;
+    &:hover {
+        box-shadow: 0 8px 24px rgba(13, 31, 56, 0.1);
+        transform: translateY(-2px);
+        color: $zy-nuit;
+    }
+}
+.zy-rayon__initiale,
+.zy-boutique__initiale,
+.zy-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: $zy-champagne;
+    color: $zy-nuit;
+    font-size: 22px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.zy-avatar--grand {
+    width: 96px;
+    height: 96px;
+    font-size: 40px;
+}
+.zy-rayon__nom {
+    font-weight: 600;
+}
+.zy-rayon__nombre,
+.zy-compte {
+    color: #888;
+    font-size: 13px;
+}
+.zy-boutique-vignette {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0;
+    background: $zy-creme;
+}
+.zy-boutique-banniere {
+    background: linear-gradient(120deg, $zy-nuit, $zy-bleu) !important;
+    h4 a,
+    p {
+        color: #fff !important;
+    }
+}
+.zy-boutique-nom {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.zy-vide {
+    text-align: center;
+    padding: 56px 16px;
+    h3 {
+        margin-bottom: 12px;
+    }
+    p {
+        margin-bottom: 20px;
+    }
+}
+.zy-titre-page {
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+.zy-note {
+    color: #777;
+    font-size: 13px;
+    margin-top: 8px;
+}
+.zy-message {
+    margin-top: 10px;
+    font-weight: 600;
+    &--ok {
+        color: #1f7a3a;
+    }
+    &--erreur {
+        color: #b3261e;
+    }
+}
+.zy-stock {
+    font-weight: 600;
+    color: #1f7a3a;
+    &--epuise {
+        color: #b3261e;
+    }
+}
+.zy-desactive,
+.ps-btn[disabled],
+.ps-btn[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: auto;
+}
+.zy-lien-oubli {
+    display: inline-block;
+    margin-top: -12px;
+    font-size: 13px;
+}
+.zy-lien-retirer {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    color: #b3261e;
+}
+.zy-coupe {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 180px;
+}
+.zy-coupe-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.zy-texte-vendeur {
+    white-space: pre-line;
+}
+.zy-compte-email {
+    font-weight: 600;
+    color: $zy-nuit;
+    padding: 8px 20px;
+    border-bottom: 1px solid #eee;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.zy-menu-mobile {
+    list-style: none;
+    padding: 0;
+    li a {
+        display: block;
+        padding: 12px 20px;
+        border-bottom: 1px solid #eee;
+        color: $zy-nuit;
+    }
+}
+.zy-widget-boutique {
+    text-align: center;
+    .zy-widget-titre {
+        color: #888;
+        margin-bottom: 4px;
+    }
+    h4 {
+        margin-bottom: 14px;
+    }
+}
+.zy-banniere-titre {
+    color: #fff;
+    font-size: clamp(26px, 4vw, 40px);
+    margin-bottom: 24px;
+}
+.zy-404 {
+    font-size: 96px;
+    color: $zy-champagne;
+    margin-bottom: 0;
+}
+.ps-table--zy th {
+    width: 220px;
+    color: #555;
+    font-weight: 600;
+}
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+// Focus visible au clavier (accessibilité) sur les liens et boutons du thème.
+a:focus-visible,
+button:focus-visible,
+.ps-btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid $zy-bleu;
+    outline-offset: 2px;
+}
+
+// Ajustements du thème aux couleurs Zayado (lisibilité, textes français plus longs).
+.ps-btn--outline {
+    color: $zy-nuit;
+    border-color: $zy-nuit;
+    &:hover {
+        background-color: $zy-nuit;
+        border-color: $zy-nuit;
+        color: #fff;
+    }
+}
+.header .ps-block--user-header .ps-block__right a {
+    display: block;
+    white-space: nowrap;
+}
+// La recherche de l'en-tête s'adapte à la place disponible (libellés français plus longs à droite).
+.header--1 .header__top .header__center {
+    flex: 1 1 auto;
+    min-width: 0;
+    .ps-form--quick-search {
+        width: 100%;
+        max-width: 600px;
+    }
+}
+.header--1 .header__top .header__right {
+    flex: 0 0 auto;
+}
+
+// Commande et suivi (lot 2)
+.zy-recap {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 24px;
+    h3 {
+        margin-bottom: 16px;
+    }
+}
+.zy-recap__boutique,
+.zy-commande__boutique {
+    border-bottom: 1px solid #eee;
+    padding: 10px 0;
+}
+.zy-recap__nom {
+    font-weight: 600;
+    color: $zy-bleu;
+    margin-bottom: 6px;
+}
+.zy-recap__ligne {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 0;
+    img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+    small {
+        color: #888;
+    }
+}
+.zy-recap__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0 0;
+    &--grand {
+        font-size: 18px;
+        font-weight: 700;
+        color: $zy-nuit;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+        margin-bottom: 18px;
+    }
+}
+.zy-commande__entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.zy-commande__meta {
+    margin-bottom: 16px;
+}
+.zy-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #eef2f8;
+    color: $zy-bleu;
+    &--paid,
+    &--livree {
+        background: #e6f4ea;
+        color: #1f7a3a;
+    }
+    &--expediee {
+        background: #e8f0fe;
+        color: #1a4fa0;
+    }
+    &--failed,
+    &--canceled,
+    &--expired,
+    &--annulee,
+    &--a_verifier {
+        background: #fdecea;
+        color: #b3261e;
+    }
+}

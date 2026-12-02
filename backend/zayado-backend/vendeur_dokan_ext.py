@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import JSON, DateTime, String, Text, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
+from services_partages.socle import evenements
 from services_partages.socle.contexte import uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
@@ -168,6 +169,8 @@ def install_vendeur_dokan(g: dict) -> None:
         defaut = await _param(db, "commission_defaut")
         return (float(defaut) if defaut is not None else TAUX_DEFAUT), False
 
+    g["_taux_commission_vendeur"] = _taux  # (taux, personnalisé ?) en vigueur — lu au paiement par la marketplace
+
     async def _bilan(db, uid: str) -> dict:
         ventes = (await db.execute(select(ShopifyOrder).where(ShopifyOrder.vendor_user_id == uid))).scalars().all()
         payees = [o for o in ventes if (o.financial_status or "") in PAYEES]
@@ -176,6 +179,10 @@ def install_vendeur_dokan(g: dict) -> None:
         commission = 0.0
         for o in payees:  # chaque vente garde le taux en vigueur le jour où elle a été payée
             commission += float(o.montant or 0) * await _taux_vente(db, o) / 100
+        # Ventes payées de la marketplace Zayado (marketplace_commandes_ext) : montant et commission figée.
+        autres = [v for lot in await evenements.publier("vendeur.ventes", db=db, uid=uid) for v in (lot or [])]
+        brut = round(brut + sum(v["montant"] for v in autres), 2)
+        commission += sum(v["commission"] for v in autres)
         commission = round(commission, 2)
         await db.commit()
         net = round(brut - commission, 2)
@@ -187,7 +194,11 @@ def install_vendeur_dokan(g: dict) -> None:
             if o.passee_le:
                 k = o.passee_le.strftime("%Y-%m")
                 par_mois[k] = round(par_mois.get(k, 0) + float(o.montant or 0), 2)
-        return {"ventes_nb": len(payees), "commandes_nb": len(ventes), "ca_brut": brut, "commission_taux": taux,
+        for v in autres:
+            if v.get("passee_le"):
+                k = v["passee_le"].strftime("%Y-%m")
+                par_mois[k] = round(par_mois.get(k, 0) + v["montant"], 2)
+        return {"ventes_nb": len(payees) + len(autres), "commandes_nb": len(ventes) + len(autres), "ca_brut": brut, "commission_taux": taux,
                 "commission_perso": perso, "commission_montant": commission, "net": net, "reverse": paye,
                 "en_cours": en_cours, "solde_disponible": round(max(0.0, net - paye - en_cours), 2),
                 "par_mois": [{"mois": k, "ca": v} for k, v in sorted(par_mois.items())[-12:]]}

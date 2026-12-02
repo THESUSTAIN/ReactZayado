@@ -1939,6 +1939,7 @@ tests/
 | `frontend/zayado-frontend/` | Application principale VisionAct / Zayado (React + Vite, servie par nginx) : `app.<domaine>` | en place, déployée (ancienne arborescence) |
 | `frontend/zayado-admin/` | Console d'administration séparée : `admin.<domaine>` | développée et testée en local, **non déployée** |
 | `frontend/zayado-entreprise/` | « Ton entreprise » + fonctionnalités Pro version entreprise : `entreprise.<domaine>` | développée et testée en local, **non déployée** |
+| `frontend/zayado-marketplace/` | Vitrine marketplace (template Martfury, Next.js) : catalogue, boutiques, compte, panier, commande et paiement multi-vendeurs, suivi : `marketplace.<domaine>` | développée et testée en local (56 vérifications bout en bout), **non déployée** |
 | `frontend/paquets/` | `@zayado/noyau-api` et `@zayado/noyau-session` : code commun sans interface (appels API, transfert de session) | en place |
 | `frontend/shopify/` | Thème, produits et scripts de la boutique Shopify (vitrine `zayado.net`) | en place (hébergée par Shopify, hors de cette pile) |
 | `frontend/vitrine-entreprise/` | Ancienne vitrine (Create React App + craco) | non déployée (aucun service ne la référence) |
@@ -2029,10 +2030,10 @@ Versions lues dans les fichiers du dossier. **Exacte** = version figée (`==` ou
 - **trois interfaces web statiques** (React + Vite) servies par nginx, qui relaient `/api` vers l'API
   privée : les navigateurs ne parlent qu'à leur propre domaine ;
 - un **service WhatsApp** Node indépendant, joint par l'API sur le réseau privé ;
-- une **base MariaDB / MySQL** unique (112 tables d'après l'inventaire de référence).
+- une **base MariaDB / MySQL** unique (113 tables d'après l'inventaire de référence).
 
 Inventaire de référence (`tests/reference/`, vérifié par `python tests/reference/inventaire.py --verifier`) :
-**664 routes HTTP, 112 tables, 60 modules métier**, 161 variables d'environnement lues par le
+**677 routes HTTP, 113 tables, 62 modules métier**, 161 variables d'environnement lues par le
 backend, 7 par le frontend principal, 8 par le service WhatsApp.
 
 ### 3.2 Diagramme (architecture constatée dans les fichiers)
@@ -2053,7 +2054,7 @@ flowchart LR
     API["zayado-api<br/>FastAPI · RUN_CRONS=0"]
     WK["zayado-worker<br/>même image · RUN_CRONS=1"]
     WA["whatsapp<br/>Node + Chromium<br/>volume /data"]
-    DB[("MariaDB / MySQL<br/>112 tables")]
+    DB[("MariaDB / MySQL<br/>113 tables")]
     BK["sauvegardes<br/>mariadb-dump → disque / S3"]
   end
 
@@ -2246,6 +2247,7 @@ flowchart LR
 | Interface principale | `frontend/zayado-frontend/` | VisionAct (accueil, Vision Board, Copilote, Radar, Pilotage, Plan d'action, tunnels, bien-être, Ma Foi, agents, entreprise, compte, offres, pages publiques) | `VITE_SHOP_URL` | `/api` |
 | Interface d'administration | `frontend/zayado-admin/` | Console admin (dont Configuration des paiements) | `URL_ESPACE_APP` (au démarrage) | `/api/admin/*`, `/api/auth/*` |
 | Interface Entreprise | `frontend/zayado-entreprise/` | « Ton entreprise » + Plan d'action, Idées, Sources, Processus, Agents, Chatbot B2B en version entreprise | `URL_ESPACE_APP` | `/api/*` avec en-tête `x-zayado-espace: pro` |
+| Marketplace (vitrine) | `frontend/zayado-marketplace/` | Catalogue public, comptes, panier, commande multi-vendeurs, suivi (Next.js, relais `/api` dans `src/app/api/[...chemin]/route.js`) | `BACKEND_URL` (exécution), `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_URL_APP` (build) | `/api/catalogue/*`, `/api/marketplace/*`, `/api/auth/*`, `/api/leads` |
 | Paquets communs | `frontend/paquets/noyau-api`, `noyau-session` | Appels API, jeton, transfert de session entre domaines | — | importés par admin et entreprise |
 
 ---
@@ -2411,6 +2413,7 @@ pour rediriger les anciennes adresses `/admin` et `/entreprise`.
 | `app.<domaine>` | `zayado-frontend` (+ API via `/api`) | Application VisionAct, PWA, webhooks, pages publiques et intégrables (`/t/…`, `/embed/…`, `/v/…`) | public (pages publiques) et authentifié | **minimum nécessaire** | point d'entrée unique ; PWA, notifications push et sessions liées à ce nom (`railway.ts`) ; reçoit les webhooks si `PUBLIC_FRONTEND_URL`, `BACKEND_PUBLIC_URL` et `SHOPIFY_WEBHOOK_BASE_URL` pointent dessus |
 | `admin.<domaine>` | `zayado-admin` | Console d'administration | authentifié (rôle admin revérifié par l'API) | **recommandé** | interface séparée, en-têtes plus stricts ; sinon `/admin` sur `app.` |
 | `entreprise.<domaine>` | `zayado-entreprise` | Ton entreprise + Pro entreprise, onglet Teams | authentifié | **recommandé** | interface séparée, déclarée dans le pack Teams ; sinon `/entreprise` sur `app.` |
+| `marketplace.<domaine>` | `zayado-marketplace` | Vitrine marketplace : catalogue, panier, commande | public (compte pour commander) | **recommandé** si la marketplace Zayado remplace la vente sur Shopify | `MARKETPLACE_URL` côté API = cette adresse (retour de paiement, e-mails) |
 | `<domaine>` et `www.<domaine>` | boutique Shopify | Vitrine, pages légales | public | hors pile (géré chez Shopify) | référencé par `VITE_SHOP_URL` ; aucun service de ce dépôt n'y répond |
 | `api.<domaine>` | API | — | — | **inutile** | l'API est relayée par `/api` ; un nom dédié imposerait CORS et changerait toutes les adresses de webhooks |
 | `docs.<domaine>` | — | — | — | **inutile** | aucune documentation publiée ; l'API expose déjà `/docs`, `/redoc`, `/openapi.json` (à restreindre, §10) |

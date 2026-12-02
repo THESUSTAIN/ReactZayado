@@ -1,0 +1,88 @@
+'use client';
+import React, { useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useDispatch, useSelector } from 'react-redux';
+import { Spin } from 'antd';
+import { reset } from '~/redux/features/userSlide';
+import { deconnexion } from '~/zayado/compte';
+
+const LIENS = [
+    { text: 'Mon compte', url: '/account/user-information', icon: 'icon-user' },
+    { text: 'Mes commandes', url: '/account/orders', icon: 'icon-papers' },
+    { text: 'Mon panier', url: '/account/shopping-cart', icon: 'icon-bag2' },
+    { text: 'Mes favoris', url: '/account/wishlist', icon: 'icon-heart' },
+    { text: 'Comparateur', url: '/account/compare', icon: 'icon-chart-bars' },
+];
+
+/** Cadre des pages « Mon compte » (barre latérale Martfury) ; exige une session valide. */
+export default function EspaceCompte({ children }) {
+    const { isLoggedIn, verifie, email } = useSelector(({ user }) => user);
+    const router = useRouter();
+    const chemin = usePathname();
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        if (verifie && !isLoggedIn) router.replace(`/account/login?next=${encodeURIComponent(chemin)}`);
+    }, [verifie, isLoggedIn, chemin, router]);
+
+    if (!verifie || !isLoggedIn) {
+        return (
+            <div className="container py-5 text-center" aria-busy="true">
+                <Spin />
+            </div>
+        );
+    }
+
+    function seDeconnecter(e) {
+        e.preventDefault();
+        deconnexion();
+        dispatch(reset());
+        router.push('/');
+    }
+
+    return (
+        <section className="ps-my-account ps-page--account">
+            <div className="container">
+                <div className="row">
+                    <div className="col-lg-3">
+                        <div className="ps-section__left">
+                            <aside className="ps-widget--account-dashboard">
+                                <div className="ps-widget__header">
+                                    <span className="zy-avatar" aria-hidden="true">
+                                        {(email || '?').charAt(0).toUpperCase()}
+                                    </span>
+                                    <figure>
+                                        <figcaption>Bonjour</figcaption>
+                                        <p className="zy-coupe">{email}</p>
+                                    </figure>
+                                </div>
+                                <div className="ps-widget__content">
+                                    <ul className="ps-list--user-links">
+                                        {LIENS.map((l) => (
+                                            <li key={l.url} className={chemin === l.url ? 'active' : ''}>
+                                                <Link href={l.url}>
+                                                    <i className={l.icon} />
+                                                    {l.text}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                        <li>
+                                            <a href="#" onClick={seDeconnecter}>
+                                                <i className="icon-power-switch" />
+                                                Se déconnecter
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                    <div className="col-lg-9">
+                        <div className="ps-page__content">{children}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}

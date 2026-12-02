@@ -13,6 +13,7 @@ from sqlalchemy import Boolean, DateTime, JSON, String, Text, UniqueConstraint, 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 from services_externes.paiement import paiements
+from services_partages.socle import evenements
 from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, async_session, get_db
 from services_partages.socle.temps import utcnow
@@ -374,6 +375,9 @@ def install_commerce(g: dict) -> None:
         return getattr(a, champ)
 
     def _retour(order: CommerceOrder) -> str:
+        # Marketplace : adresse de retour calculée par le serveur (marketplace_commandes_ext), jamais par le client.
+        if order.kind == "marketplace" and (order.metadata_json or {}).get("retour"):
+            return order.metadata_json["retour"]
         # Abonnement SaaS : retour sur /activer, qui attend la validation du paiement puis
         # ouvre le cockpit (avant : liste « Mon espace », sans suite logique).
         return (f"{_frontend_url()}/activer?payment=pending&order={order.id}" if order.kind == "saas"
@@ -825,8 +829,12 @@ def install_commerce(g: dict) -> None:
             row.updated_at = utcnow()
             await db.commit()
             return
+        ancien = row.status
         row.status = payment.statut
         row.updated_at = utcnow()
+        if ancien != row.status:
+            # Abonnés (ex. marketplace : stock, ventes des vendeurs) ; même transaction que la commande.
+            await evenements.publier("commande.statut", db=db, commande=row, ancien=ancien)
         if row.kind == "saas" and row.status == "paid" and not deja_payee and row.user_id:
             meta = row.metadata_json or {}
             cle_plan = str(meta.get("plan") or "")
@@ -1093,3 +1101,5 @@ def install_commerce(g: dict) -> None:
                 "mollie_configured": paiements.pour("mollie").configure()}
 
     g["CommerceOrder"] = CommerceOrder
+    g["_creer_paiement_commande"] = _creer_paiement
+    g["traiter_paiement"] = traiter_paiement

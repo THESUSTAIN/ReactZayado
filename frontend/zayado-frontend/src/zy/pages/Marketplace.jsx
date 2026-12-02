@@ -7,7 +7,7 @@ import { SideMenuPro } from "@/zy/components/pro/SideMenuPro";
 import { useThemePro } from "@/zy/lib/themePro";
 import { call } from "@/zy/lib/part2Api";
 import { PhotosProduit } from "@/zy/components/pro/PhotosProduit";
-import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit } from "@/zy/components/vendeur/VendeurDokan";
+import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit, CommandesMarketplace } from "@/zy/components/vendeur/VendeurDokan";
 import { DeploiementBoutique } from "@/zy/components/admin/DeploiementBoutique";
 import { LayoutDashboard, Wallet } from "lucide-react";
 
@@ -236,6 +236,7 @@ export default function Marketplace() {
 
       {onglet === "commandes" && (
         <>
+          <CommandesMarketplace />
           {etat.admin && (
             <GlassCard className="space-y-2" data-testid="shopify-branchement">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-offwhite"><Plug size={14} className="text-gold" /> Branchement Shopify</p>
