@@ -506,6 +506,11 @@
    "on_vente_vendeur"
   ]
  },
+ "verification_email_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": []
+ },
  "victoires_ext": {
   "application": "visionact",
   "contexte": "pilotage_perso",

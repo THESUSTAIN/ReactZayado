@@ -607,3 +607,14 @@ button.ps-btn {
         color: $zy-champagne;
     }
 }
+
+// Bandeau « Confirmez votre adresse e-mail » (inscription par mot de passe)
+.zy-verification-email {
+    margin-bottom: 24px;
+    p {
+        margin-bottom: 8px;
+    }
+    .ps-btn {
+        margin-top: 4px;
+    }
+}

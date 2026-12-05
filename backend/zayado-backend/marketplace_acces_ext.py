@@ -32,6 +32,8 @@ from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import new_uuid, utcnow
 
+from verification_email_ext import email_verifie, exiger_email_verifie
+
 log = logging.getLogger("zayado.marketplace.acces")
 
 STATUTS_VENDEUR = ("aucun", "demande", "actif", "refuse", "suspendu")
@@ -191,7 +193,7 @@ def install_marketplace_acces(g: dict) -> None:
         p = await assurer_profil(db, u)
         admin_mp = await admin_marketplace(db, u)
         return {
-            "compte": {"id": u.id, "email": u.email},
+            "compte": {"id": u.id, "email": u.email, "email_verifie": await email_verifie(db, u)},
             "profils": {"client": bool(p.client_actif), "vendeur": statut_vendeur(u, p), "admin": admin_mp,
                         "admin_central": est_admin_central(u)},
             "vendeur": {"demande_le": p.vendeur_demande_le.isoformat() if p.vendeur_demande_le else None,
@@ -225,6 +227,7 @@ def install_marketplace_acces(g: dict) -> None:
     async def marketplace_demande_vendeur(body: DemandeVendeurIn, db: AsyncSession = Depends(get_db)):
         """Onboarding vendeur : enregistre la boutique et demande la validation. Le profil CLIENT est conservé."""
         u = await _compte(db)
+        await exiger_email_verifie(db, u)
         if not body.conditions_acceptees:
             raise HTTPException(422, "Acceptez le contrat vendeur pour continuer.")
         if not _EMAIL.match(body.email_contact.strip()):

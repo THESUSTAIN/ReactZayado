@@ -38,6 +38,7 @@ from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
 
 from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, assurer_profil, vendeur_actif
+from verification_email_ext import exiger_email_verifie
 from marketplace_ext import prix_numerique, slug_boutique
 
 log = logging.getLogger("zayado.marketplace")
@@ -280,6 +281,7 @@ def install_marketplace_commandes(g: dict) -> None:
         u = await _compte(db)
         if not body.cgv_acceptees:
             raise HTTPException(422, "Vous devez accepter les conditions générales de vente.")
+        await exiger_email_verifie(db, u)       # adresse confirmée avant tout achat (inscription par mot de passe)
         profil = await assurer_profil(db, u)   # profil CLIENT créé à la première commande s'il n'existe pas encore
         if not profil.client_actif:
             raise HTTPException(403, "Votre profil client Marketplace est désactivé.")

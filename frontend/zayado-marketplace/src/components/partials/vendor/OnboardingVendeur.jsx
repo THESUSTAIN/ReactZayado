@@ -12,6 +12,7 @@ import { compteCharge } from '~/redux/features/userSlide';
 import { demanderVendeur, messageErreur } from '~/zayado/compte';
 import { LIENS_APP } from '~/zayado/config';
 import { BoutonEspace, STATUTS_VENDEUR, useProfils } from '~/zayado/acces';
+import BandeauVerification from '~/zayado/VerificationEmail';
 
 export default function OnboardingVendeur() {
     const dispatch = useDispatch();
@@ -97,6 +98,7 @@ export default function OnboardingVendeur() {
         <div className="container zy-onboarding" data-testid="mp-onboarding">
             <h1 className="zy-titre-page">Ouvrir ma boutique sur Zayado</h1>
             {vendeurStatut !== 'aucun' && statut}
+            <BandeauVerification action="envoyer votre demande vendeur" />
             <p>
                 Présentez votre activité : ces informations servent à valider votre boutique. Le nom, la présentation et le
                 site apparaîtront sur la Marketplace ; vos coordonnées restent privées.

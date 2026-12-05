@@ -250,10 +250,20 @@ def nouvel_email(prefixe="user"):
 @pytest.fixture
 def compte(client):
     """Crée un compte et renvoie (email, en-têtes d'authentification)."""
-    def _creer(email=None, prenom="Test", role=None, plan=None):
+    def _creer(email=None, prenom="Test", role=None, plan=None, verifie=True):
         email = email or nouvel_email()
         r = client.post("/api/auth/register", json={"email": email, "password": MDP, "firstName": prenom})
         assert r.status_code == 200, r.text
+        if verifie:   # adresse confirmée comme après le clic sur le lien (verification_email_ext)
+            async def confirmer():
+                from sqlalchemy import select, update
+                from verification_email_ext import VerificationEmail
+                async with server.async_session() as db:
+                    uid = (await db.execute(select(server.User.id).where(server.User.email == email))).scalar_one()
+                    await db.execute(update(VerificationEmail).where(VerificationEmail.user_id == uid)
+                                     .values(verifie_le=server.utcnow(), methode="lien", jeton_hash=None))
+                    await db.commit()
+            client.portal.call(confirmer)
         t = client.post("/api/auth/login", json={"email": email, "password": MDP}).json()
         h = {"Authorization": "Bearer " + (t.get("access_token") or t.get("token"))}
         if role or plan:

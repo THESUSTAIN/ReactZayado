@@ -404,6 +404,8 @@ def install_identite_federee(g: dict) -> None:
             if existant is not None and ident["email_garanti"]:
                 user = existant
                 await _lier(db, user.id, f, ident, consentement=False)
+                # Adresse prouvée par Google : vérification en attente close (verification_email_ext).
+                await evenements.publier("email.prouve", db=db, user=user, methode=f)
             elif existant is not None:
                 t = await _ticket(db, "liaison", f, ident, etat)
                 return RedirectResponse(_vers_espace(etat.espace, f"/auth/sso#ticket={t}"), status_code=303)

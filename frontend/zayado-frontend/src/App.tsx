@@ -18,6 +18,7 @@ const TemoignagePublic = lazy(() => import("@/zy/pages/TemoignagePublic"));
 // Relais de session vers admin.zayado.net / entreprise.zayado.net (sans interface, aucun raccourci ne l'utilise avant la bascule).
 const VersEspace = lazy(() => import("@/pages/auth/VersEspace"));
 const RetourEspace = lazy(() => import("@/pages/auth/RetourEspace"));
+const VerifierEmail = lazy(() => import("@/pages/auth/VerifierEmail"));
 // Ancienne adresse /admin : console d'origine, ou renvoi vers admin.zayado.net une fois l'espace basculé côté serveur.
 import AncienneAdmin from "@/pages/auth/AncienneAdmin";
 // Anciennes adresses /entreprise… : espace d'origine, ou renvoi vers entreprise.zayado.net une fois basculé côté serveur.
@@ -297,6 +298,7 @@ export default function App() {
         <Route path="/embed/confidentialite" element={<Embed><ZY.ConfidentialiteEmbed /></Embed>} />
 
         <Route path="/auth/retour" element={<Suspense fallback={null}><RetourEspace /></Suspense>} />
+        <Route path="/auth/verifier-email" element={<Suspense fallback={null}><VerifierEmail /></Suspense>} />
         <Route path="/auth/vers/:espace" element={<Protege><Suspense fallback={null}><VersEspace /></Suspense></Protege>} />
         <Route path="*" element={<PageIntrouvable />} />
       </Routes>

@@ -175,6 +175,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("sessions_domaines_ext", "install_sessions_domaines", "identite_acces"),
     # Connexion Google / Facebook (OIDC, PKCE) rattachée à l'identité unique, sans fusion automatique risquée
     ModuleMetier("identite_federee_ext", "install_identite_federee", "identite_acces"),
+    # Vérification de l'adresse e-mail des inscriptions par mot de passe (lien à usage unique, preuve par autre canal)
+    ModuleMetier("verification_email_ext", "install_verification_email", "identite_acces"),
     ModuleMetier("agents_perso_ext", "install_agents_perso", "agents_ia"),
     ModuleMetier("agent_missions_ext", "install_agent_missions", "agents_ia"),
     ModuleMetier("cession_ext", "install_cession", "reprise_cession"),

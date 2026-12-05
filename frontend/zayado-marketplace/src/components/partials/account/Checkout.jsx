@@ -7,6 +7,7 @@ import EspaceCompte from '~/zayado/EspaceCompte';
 import usePanier from '~/zayado/usePanier';
 import { configuration, creerCommande, estimerFrais } from '~/zayado/commandes';
 import { messageErreur } from '~/zayado/compte';
+import BandeauVerification from '~/zayado/VerificationEmail';
 import { LIENS_APP } from '~/zayado/config';
 import { prix } from '~/zayado/format';
 import { getStrapiImageURL } from '~/services/strapiServices/image/getStrapiImageService';
@@ -96,6 +97,7 @@ export default function Checkout() {
                 <div className="ps-section__header">
                     <h1 className="zy-titre-page">Finaliser ma commande</h1>
                 </div>
+                <BandeauVerification action="passer votre commande" />
                 {erreur && (
                     <Alert
                         type="error"

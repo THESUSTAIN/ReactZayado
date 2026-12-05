@@ -52,6 +52,7 @@ logger = logging.getLogger("kairos")
 
 # Développement local uniquement (ENV=dev) : e-mails capturés, Brevo/Telegram/push simulés — jamais en production.
 from services_partages.socle import bac_a_sable  # noqa: E402
+from services_partages.socle import evenements as _evenements  # noqa: E402
 bac_a_sable.installer()
 
 # Socle technique (ADR-001) : configuration, base, temps, contexte de requête. Ré-exportés ici
@@ -221,6 +222,7 @@ from services_partages.socle.contexte import role_courant as _role_courant  # no
 _ROUTES_PUBLIQUES_EXACTES = {
     "/api", "/api/", "/api/health",
     "/api/auth/login", "/api/auth/register",
+    "/api/auth/verification-email/confirmer",  # lien de confirmation d'adresse (jeton à usage unique, verification_email_ext)
     "/api/auth/transfert/echange",     # passage d'un domaine Zayado à l'autre (code à usage unique, sessions_domaines_ext)
     "/api/auth/espaces/publics",       # adresses des espaces et bascules en cours (aucune donnée de compte)
     "/api/leads",                      # capture email des pages marketing
@@ -1069,7 +1071,7 @@ async def _activer_parrainage(db: AsyncSession, user) -> None:
 
 
 @api.post("/auth/register")
-async def register(body: AuthIn, db: AsyncSession = Depends(get_db)):
+async def register(body: AuthIn, request: Request = None, db: AsyncSession = Depends(get_db)):
     email = body.email.strip().lower()
     existe = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if existe:
@@ -1087,7 +1089,20 @@ async def register(body: AuthIn, db: AsyncSession = Depends(get_db)):
     # faire échouer l'inscription (avant : 500 affiché alors que le compte
     # existait, puis « compte déjà existant » au 2e essai).
     await _activer_parrainage(db, user)
-    return {"access_token": _creer_token(user.id, user.role), "email": user.email, "role": user.role}
+    # Vérification de l'adresse (verification_email_ext) et profils des espaces (Marketplace : CLIENT).
+    # L'inscription aboutit même si l'e-mail de confirmation ne part pas : il peut être renvoyé depuis le compte.
+    reponse = {"access_token": _creer_token(user.id, user.role), "email": user.email, "role": user.role}
+    try:
+        resultats = await _evenements.publier("compte.cree", db=db, user=user, origine="mot_de_passe",
+                                              origine_web=(request.headers.get("origin") or "") if request else "")
+        await db.commit()
+        verif = next((r for r in resultats if isinstance(r, dict) and "envoye" in r), None)
+        if verif is not None:
+            reponse["verification_email"] = verif
+    except Exception as e:  # noqa: BLE001
+        await db.rollback()
+        logger.error("Suites de l'inscription non appliquées pour %s : %s", user.id, type(e).__name__)
+    return reponse
 
 
 _TENTATIVES_LOGIN: dict = {}  # email -> [timestamps des échecs récents]
@@ -3192,7 +3207,7 @@ async def connexion_oauth_callback(provider: str, code: Optional[str] = None, st
             return RedirectResponse(f"{frontend}/parametres?cloud={provider}#connexions")
         if not email:
             return RedirectResponse(f"{frontend}/login?erreur=oauth_sans_email")
-        user = await _trouver_ou_creer_compte(db, email)
+        user = await _trouver_ou_creer_compte(db, email, preuve="google" if provider == "google" else None)
         if provider == "thesustain":
             await _marquer_membre_thesustain(db, user, token_data.get("_userinfo"))
         jwt_token = _creer_token(user.id, user.role)
@@ -3266,7 +3281,7 @@ async def connexion_oauth_echange(provider: str, body: OAuthEchangeIn, db: Async
         raise HTTPException(400, "Connexion refusée par le fournisseur. Réessaie.")
     if not email:
         raise HTTPException(400, "Aucun e-mail renvoyé par le fournisseur.")
-    user = await _trouver_ou_creer_compte(db, email)
+    user = await _trouver_ou_creer_compte(db, email, preuve="google" if provider == "google" else None)
     if provider == "thesustain":
         await _marquer_membre_thesustain(db, user, (token_data or {}).get("_userinfo"))
     return {"access_token": _creer_token(user.id, user.role)}
@@ -3316,7 +3331,7 @@ class VerifierIn(BaseModel):
     token: str
 
 
-async def _trouver_ou_creer_compte(db: AsyncSession, email: str) -> "User":
+async def _trouver_ou_creer_compte(db: AsyncSession, email: str, preuve: Optional[str] = None) -> "User":
     """Un vrai compte par email — jamais deux utilisateurs sur le même
     identifiant. Mot de passe aléatoire inutilisable pour les comptes
     créés par lien magique / OAuth (pas de connexion par mot de passe
@@ -3324,6 +3339,10 @@ async def _trouver_ou_creer_compte(db: AsyncSession, email: str) -> "User":
     email = email.strip().lower()
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user:
+        if preuve:
+            # Le canal prouve la propriété de l'adresse : une vérification en attente est close
+            # (et le mot de passe d'inscription jamais confirmé est neutralisé — verification_email_ext).
+            await _evenements.publier("email.prouve", db=db, user=user, methode=preuve)
         return user
     user = User(email=email, password_hash=_hash_mdp(uuid.uuid4().hex))
     db.add(user)
@@ -3350,7 +3369,7 @@ async def connexion_verifier(body: VerifierIn, db: AsyncSession = Depends(get_db
     if not row or row.used or _naive_utc(row.expires_at) < _naive_utc(datetime.now(timezone.utc)):
         raise HTTPException(400, "Lien invalide ou expiré. Demande un nouveau lien.")
     row.used = True
-    user = await _trouver_ou_creer_compte(db, row.email)
+    user = await _trouver_ou_creer_compte(db, row.email, preuve="lien_magique")
     await db.commit()
     return {"access_token": _creer_token(user.id, user.role), "email": user.email, "role": user.role}
 

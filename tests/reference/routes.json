@@ -1732,6 +1732,30 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/auth/verification-email",
+  "methodes": [
+   "GET"
+  ],
+  "module": "verification_email_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/auth/verification-email/confirmer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "verification_email_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/auth/verification-email/envoyer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "verification_email_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/bien-etre/energie",
   "methodes": [
    "GET"

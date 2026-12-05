@@ -44,7 +44,43 @@ export async function connexion(email, motDePasse) {
 export async function inscription(email, motDePasse) {
     const { data } = await http.post('/auth/register', { email: email.trim(), password: motDePasse });
     enregistrer(data.access_token);
+    memoriserLienLocal(data.verification_email);
     return moi();   // crée le profil CLIENT Marketplace et renvoie les permissions
+}
+
+// Développement local uniquement : sans e-mail possible (adresse http://localhost), l'API renvoie le lien directement.
+const CLE_LIEN_LOCAL = 'zy_marketplace_lien_verification';
+function memoriserLienLocal(v) {
+    try {
+        if (v?.lien_direct) window.sessionStorage.setItem(CLE_LIEN_LOCAL, v.lien_direct);
+    } catch {
+        /* sans stockage : le lien reste disponible via « Renvoyer l'e-mail » */
+    }
+}
+export function lienLocal() {
+    try {
+        return window.sessionStorage.getItem(CLE_LIEN_LOCAL) || '';
+    } catch {
+        return '';
+    }
+}
+
+/** Renvoie l'e-mail de confirmation d'adresse (lien à usage unique, 48 h). */
+export async function renvoyerVerification() {
+    const { data } = await http.post('/auth/verification-email/envoyer', { espace: 'marketplace' });
+    memoriserLienLocal(data);
+    return data;
+}
+
+/** /auth/verifier-email#jeton=… : confirme l'adresse (le lien n'ouvre pas de session). */
+export async function confirmerEmail(jeton) {
+    const { data } = await http.post('/auth/verification-email/confirmer', { jeton });
+    try {
+        window.sessionStorage.removeItem(CLE_LIEN_LOCAL);
+    } catch {
+        /* rien à nettoyer */
+    }
+    return data;
 }
 
 /** Compte connecté avec ses profils Marketplace, ou null (aucun jeton, jeton expiré ou compte suspendu). */
@@ -54,6 +90,7 @@ export async function moi() {
         const { data } = await http.get('/marketplace/moi');
         return {
             email: data.compte.email,
+            emailVerifie: data.compte.email_verifie !== false,
             profils: data.profils,
             permissions: data.permissions || [],
             vendeur: data.vendeur || {},

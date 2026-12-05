@@ -5,6 +5,7 @@ const initialState = {
     isLoggedIn: false,
     verifie: false,
     email: null,
+    emailVerifie: true, // adresse confirmée (inscription par mot de passe : lien envoyé par e-mail)
     // Profils Marketplace et permissions calculés par le serveur (GET /api/marketplace/moi).
     profils: { client: false, vendeur: 'aucun', admin: false, admin_central: false },
     permissions: [],
@@ -23,6 +24,7 @@ export const user = createSlice({
             verifie: true,
             isLoggedIn: Boolean(action.payload),
             email: action.payload?.email || null,
+            emailVerifie: action.payload?.emailVerifie !== false,
             profils: action.payload?.profils || initialState.profils,
             permissions: action.payload?.permissions || [],
             vendeur: action.payload?.vendeur || {},

@@ -5267,6 +5267,60 @@
    "ix_vendor_profiles_user_id"
   ]
  },
+ "verifications_email": {
+  "application": "services_partages",
+  "colonnes": {
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "envoye_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "espace": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "jeton_expire": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "jeton_hash": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(64)"
+   },
+   "methode": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "user_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "verifie_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_verifications_email_jeton_hash"
+  ]
+ },
  "vision_balance": {
   "application": "visionact",
   "colonnes": {

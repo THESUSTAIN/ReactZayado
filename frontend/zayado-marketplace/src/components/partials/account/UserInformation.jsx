@@ -3,9 +3,10 @@ import React from 'react';
 import Link from 'next/link';
 import EspaceCompte from '~/zayado/EspaceCompte';
 import { BoutonEspace, STATUTS_VENDEUR, useProfils } from '~/zayado/acces';
+import BandeauVerification from '~/zayado/VerificationEmail';
 
 export default function UserInformation() {
-    const { email, profils, vendeurStatut, adminMarketplace } = useProfils();
+    const { email, emailVerifie, profils, vendeurStatut, adminMarketplace } = useProfils();
     return (
         <EspaceCompte>
             <div className="ps-section--account-setting">
@@ -13,11 +14,15 @@ export default function UserInformation() {
                     <h3>Mon compte</h3>
                 </div>
                 <div className="ps-section__content">
+                    <BandeauVerification />
                     <table className="table ps-table--zy">
                         <tbody>
                             <tr>
                                 <th scope="row">Adresse e-mail</th>
-                                <td>{email}</td>
+                                <td>
+                                    {email}
+                                    {emailVerifie ? ' · confirmée' : ' · à confirmer'}
+                                </td>
                             </tr>
                             <tr>
                                 <th scope="row">Profils Marketplace</th>
