@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS abonnements (
 	resilie BOOL NOT NULL, 
 	rappel_le DATETIME, 
 	plan_suivant VARCHAR(20), 
+	prestataire VARCHAR(20), 
+	stripe_customer_id VARCHAR(64), 
+	stripe_subscription_id VARCHAR(64), 
 	PRIMARY KEY (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -136,6 +139,17 @@ CREATE TABLE IF NOT EXISTS app_logs (
 	PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS auth_transferts (
+	code_hash VARCHAR(64) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	espace VARCHAR(20) NOT NULL, 
+	origine VARCHAR(255) NOT NULL, 
+	expire_ts BIGINT NOT NULL, 
+	utilise_ts BIGINT, 
+	cree_ts BIGINT NOT NULL, 
+	PRIMARY KEY (code_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS balance_wheel_data (
 	id VARCHAR(36) NOT NULL, 
 	user_id VARCHAR(36) NOT NULL, 
@@ -212,12 +226,15 @@ CREATE TABLE IF NOT EXISTS commerce_orders (
 	currency VARCHAR(3) NOT NULL, 
 	status VARCHAR(30) NOT NULL, 
 	mollie_payment_id VARCHAR(120), 
+	prestataire VARCHAR(20), 
+	paiement_externe_id VARCHAR(120), 
 	access_url TEXT, 
 	metadata_json JSON NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	UNIQUE (mollie_payment_id)
+	UNIQUE (mollie_payment_id), 
+	UNIQUE (paiement_externe_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS conseil_resultats (
@@ -621,6 +638,52 @@ CREATE TABLE IF NOT EXISTS idees (
 	PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS identite_en_attente (
+	ticket_hash VARCHAR(64) NOT NULL, 
+	nature VARCHAR(20) NOT NULL, 
+	fournisseur VARCHAR(20) NOT NULL, 
+	sujet VARCHAR(255) NOT NULL, 
+	email VARCHAR(255) NOT NULL, 
+	prenom VARCHAR(80), 
+	navigateur_hash VARCHAR(64) NOT NULL, 
+	espace VARCHAR(20) NOT NULL, 
+	suite VARCHAR(500) NOT NULL, 
+	profil VARCHAR(20) NOT NULL, 
+	expire_ts BIGINT NOT NULL, 
+	utilise_ts BIGINT, 
+	cree_ts BIGINT NOT NULL, 
+	PRIMARY KEY (ticket_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS identite_oauth_etats (
+	etat_hash VARCHAR(64) NOT NULL, 
+	fournisseur VARCHAR(20) NOT NULL, 
+	code_verifier VARCHAR(128) NOT NULL, 
+	nonce VARCHAR(64) NOT NULL, 
+	navigateur_hash VARCHAR(64) NOT NULL, 
+	espace VARCHAR(20) NOT NULL, 
+	suite VARCHAR(500) NOT NULL, 
+	profil VARCHAR(20) NOT NULL, 
+	consentement BOOL NOT NULL, 
+	expire_ts BIGINT NOT NULL, 
+	utilise_ts BIGINT, 
+	cree_ts BIGINT NOT NULL, 
+	PRIMARY KEY (etat_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS identites_externes (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	fournisseur VARCHAR(20) NOT NULL, 
+	sujet VARCHAR(255) NOT NULL, 
+	email VARCHAR(255), 
+	consentement_ts BIGINT, 
+	cree_ts BIGINT NOT NULL, 
+	utilise_ts BIGINT, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_identite_fournisseur_sujet UNIQUE (fournisseur, sujet)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS incoming_newsletters (
 	id VARCHAR(36) NOT NULL, 
 	sender_email VARCHAR(255) NOT NULL, 
@@ -676,6 +739,59 @@ CREATE TABLE IF NOT EXISTS login_tokens (
 	used BOOL NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS marketplace_journal (
+	id VARCHAR(36) NOT NULL, 
+	auteur_id VARCHAR(36) NOT NULL, 
+	action VARCHAR(40) NOT NULL, 
+	cible_id VARCHAR(36), 
+	detail TEXT, 
+	cree_le DATETIME NOT NULL, 
+	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS marketplace_lignes (
+	id VARCHAR(36) NOT NULL, 
+	commande_id VARCHAR(36) NOT NULL, 
+	acheteur_id VARCHAR(36) NOT NULL, 
+	vendeur_id VARCHAR(36) NOT NULL, 
+	produit_id VARCHAR(36) NOT NULL, 
+	boutique VARCHAR(160) NOT NULL, 
+	boutique_slug VARCHAR(180) NOT NULL, 
+	titre VARCHAR(255) NOT NULL, 
+	image TEXT NOT NULL, 
+	prix_unitaire VARCHAR(20) NOT NULL, 
+	quantite INTEGER NOT NULL, 
+	total VARCHAR(20) NOT NULL, 
+	frais_port VARCHAR(20) NOT NULL, 
+	commission_taux VARCHAR(10), 
+	statut VARCHAR(20) NOT NULL, 
+	transporteur VARCHAR(80) NOT NULL, 
+	numero_suivi VARCHAR(120) NOT NULL, 
+	rupture INTEGER NOT NULL, 
+	cree_le DATETIME NOT NULL, 
+	payee_le DATETIME, 
+	maj_le DATETIME NOT NULL, 
+	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS marketplace_profils (
+	user_id VARCHAR(36) NOT NULL, 
+	client_actif BOOL NOT NULL, 
+	client_depuis DATETIME, 
+	vendeur_statut VARCHAR(20) NOT NULL, 
+	vendeur_demande_le DATETIME, 
+	vendeur_decide_le DATETIME, 
+	vendeur_decide_par VARCHAR(36), 
+	vendeur_motif VARCHAR(500), 
+	`admin` BOOL NOT NULL, 
+	admin_accorde_par VARCHAR(36), 
+	admin_accorde_le DATETIME, 
+	origine VARCHAR(30), 
+	cree_le DATETIME NOT NULL, 
+	maj_le DATETIME NOT NULL, 
+	PRIMARY KEY (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS marque_params (
@@ -760,6 +876,29 @@ CREATE TABLE IF NOT EXISTS organisations (
 	naf VARCHAR(10), 
 	details JSON, 
 	maj_le DATETIME NOT NULL, 
+	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS paiements_config (
+	prestataire VARCHAR(20) NOT NULL, 
+	cles_chiffrees TEXT, 
+	mode VARCHAR(20) NOT NULL, 
+	test_ok BOOL, 
+	test_message VARCHAR(255) NOT NULL, 
+	test_mode VARCHAR(20) NOT NULL, 
+	test_empreinte VARCHAR(16) NOT NULL, 
+	test_ts BIGINT NOT NULL, 
+	maj_ts BIGINT NOT NULL, 
+	maj_par VARCHAR(36) NOT NULL, 
+	PRIMARY KEY (prestataire)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS paiements_selection (
+	id INTEGER NOT NULL AUTO_INCREMENT, 
+	prestataire VARCHAR(20) NOT NULL, 
+	version INTEGER NOT NULL, 
+	maj_ts BIGINT NOT NULL, 
+	maj_par VARCHAR(36) NOT NULL, 
 	PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -921,6 +1060,13 @@ CREATE TABLE IF NOT EXISTS saved_articles (
 	lien TEXT, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions_comptes (
+	user_id VARCHAR(36) NOT NULL, 
+	version INTEGER NOT NULL, 
+	maj_ts BIGINT NOT NULL, 
+	PRIMARY KEY (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS shopify_orders (
@@ -1100,6 +1246,19 @@ CREATE TABLE IF NOT EXISTS vendor_profiles (
 	user_id VARCHAR(36) NOT NULL, 
 	data JSON NOT NULL, 
 	PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS verifications_email (
+	user_id VARCHAR(36) NOT NULL, 
+	email VARCHAR(255) NOT NULL, 
+	verifie_le DATETIME, 
+	methode VARCHAR(20), 
+	jeton_hash VARCHAR(64), 
+	jeton_expire DATETIME, 
+	envoye_le DATETIME, 
+	espace VARCHAR(20) NOT NULL, 
+	cree_le DATETIME NOT NULL, 
+	PRIMARY KEY (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS vision_balance (
