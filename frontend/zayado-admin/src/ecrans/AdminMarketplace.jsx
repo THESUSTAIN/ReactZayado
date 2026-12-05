@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ShieldCheck, ShieldOff, Store, ExternalLink, Loader2, History, ShoppingBag } from "lucide-react";
+import { ShieldCheck, ShieldOff, Store, ExternalLink, Loader2, History, ShoppingBag, Users, Search } from "lucide-react";
 import { toast } from "sonner";
 import { ouvrirEspace } from "@zayado/noyau-session";
 import { apiGet, apiPost, apiPut, errorMessage } from "@/lib/api";
@@ -138,6 +138,69 @@ function Vendeurs() {
   );
 }
 
+function Clients({ onChange }) {
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState(null);
+  const [envoi, setEnvoi] = useState("");
+  const charger = useCallback((terme = "") => {
+    setItems(null);
+    return apiGet(`/admin/marketplace/clients?q=${encodeURIComponent(terme)}`)
+      .then((d) => setItems(d.items)).catch((e) => { setItems([]); toast.error(errorMessage(e)); });
+  }, []);
+  useEffect(() => { charger(""); }, [charger]);
+
+  async function basculer(c) {
+    let motif = "";
+    if (c.client_actif) {
+      motif = window.prompt("Motif du retrait de l'accès client (journalisé) :") || "";
+      if (!motif.trim()) return;
+    }
+    setEnvoi(c.user_id);
+    try {
+      await apiPut(`/admin/marketplace/clients/${c.user_id}`, { actif: !c.client_actif, motif });
+      toast.success(c.client_actif ? "Accès client retiré." : "Accès client rétabli.");
+      await charger(q);
+      onChange();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setEnvoi("");
+    }
+  }
+
+  return (
+    <Carte data-testid="admin-mp-clients">
+      <p className="flex items-center gap-2 text-sm font-semibold"><Users size={16} />Clients de la Marketplace</p>
+      <p className="mt-1 text-xs text-offwhite/55">
+        Retirer l'accès client empêche d'acheter sur la Marketplace. Le compte Zayado, ses droits dans l'App et sa boutique ne changent pas.
+      </p>
+      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); charger(q); }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher par e-mail"
+               className="w-full max-w-xs rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm" data-testid="admin-mp-clients-recherche" />
+        <button type="submit" className={`${BOUTON} bg-white/10 text-offwhite`}><Search size={14} />Rechercher</button>
+      </form>
+      {!items ? <Loader2 className="mt-4 animate-spin" size={18} /> : items.length === 0 ? (
+        <p className="mt-4 text-sm text-offwhite/55">{q ? "Aucun compte trouvé." : "Aucun accès client retiré."}</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-white/5">
+          {items.map((c) => (
+            <li key={c.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span>{c.email}<span className="ml-2 text-xs text-offwhite/50">vendeur : {c.vendeur}</span></span>
+              <span className="flex items-center gap-3">
+                <span className={`text-xs ${c.client_actif ? "text-emerald-300" : "text-amber-300"}`}>{c.client_actif ? "Accès client actif" : "Accès client retiré"}</span>
+                <button type="button" disabled={envoi === c.user_id} onClick={() => basculer(c)}
+                        className={`${BOUTON} ${c.client_actif ? "bg-white/10 text-offwhite" : "bg-emerald-500/20 text-emerald-200"}`}>
+                  {c.client_actif ? "Retirer l'accès" : "Rétablir"}
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Carte>
+  );
+}
+
 function Commandes() {
   const [items, setItems] = useState(null);
   useEffect(() => { apiGet("/admin/marketplace/commandes").then((d) => setItems(d.items)).catch((e) => { setItems([]); toast.error(errorMessage(e)); }); }, []);
@@ -207,6 +270,7 @@ export default function AdminMarketplace() {
       {admin ? (
         <>
           <Vendeurs />
+          <Clients onChange={() => setVersion((v) => v + 1)} />
           <Commandes />
           <Journal version={version} />
         </>

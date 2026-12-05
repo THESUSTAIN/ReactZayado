@@ -1,12 +1,29 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useDispatch } from 'react-redux';
+import { useRouter } from 'next/navigation';
+import { reset } from '~/redux/features/userSlide';
+import { deconnexionGlobale } from '~/zayado/compte';
 import EspaceCompte from '~/zayado/EspaceCompte';
 import { BoutonEspace, STATUTS_VENDEUR, useProfils } from '~/zayado/acces';
 import BandeauVerification from '~/zayado/VerificationEmail';
 
 export default function UserInformation() {
     const { email, emailVerifie, profils, vendeurStatut, adminMarketplace } = useProfils();
+    const dispatch = useDispatch();
+    const router = useRouter();
+    const [sortie, setSortie] = useState(false);
+    async function toutDeconnecter() {
+        setSortie(true);
+        try {
+            await deconnexionGlobale();
+        } catch {
+            /* jeton déjà expiré : la session locale est fermée quand même */
+        }
+        dispatch(reset());
+        router.push('/');
+    }
     return (
         <EspaceCompte>
             <div className="ps-section--account-setting">
@@ -27,7 +44,7 @@ export default function UserInformation() {
                             <tr>
                                 <th scope="row">Profils Marketplace</th>
                                 <td data-testid="mp-profils">
-                                    {[profils.client && 'Client', vendeurStatut !== 'aucun' && `Vendeur (${STATUTS_VENDEUR[vendeurStatut].toLowerCase()})`,
+                                    {[profils.client ? 'Client' : 'Accès client retiré (contactez contact@zayado.net)', vendeurStatut !== 'aucun' && `Vendeur (${STATUTS_VENDEUR[vendeurStatut].toLowerCase()})`,
                                         adminMarketplace && 'Administrateur Marketplace']
                                         .filter(Boolean)
                                         .join(' · ')}
@@ -54,6 +71,12 @@ export default function UserInformation() {
                             </Link>
                         )}
                     </div>
+                    <p className="mt-4">
+                        <button type="button" className="ps-btn ps-btn--outline" onClick={toutDeconnecter} disabled={sortie}
+                                data-testid="mp-deconnexion-globale">
+                            Me déconnecter de toutes les applications Zayado
+                        </button>
+                    </p>
                 </div>
             </div>
         </EspaceCompte>

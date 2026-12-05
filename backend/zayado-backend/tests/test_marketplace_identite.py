@@ -368,3 +368,30 @@ def test_finances_vendeurs_reservees_a_l_admin_marketplace_et_vendeurs_marketpla
     r = client.get("/api/admin/vendeurs/finances", headers=h_admin)
     assert r.status_code == 200 and any(v["user_id"] == uid_v for v in r.json()["vendeurs"])
     assert client.get("/api/admin/vendeurs/reversements", headers=h_admin).status_code == 200
+
+
+def test_acces_client_retire_puis_retabli_sans_toucher_l_identite(client, compte):
+    email_admin, h_admin = compte(role="admin")
+    client.put(f"/api/admin/marketplace/administrateurs/{_uid(client, email_admin)}", headers=h_admin, json={"admin": True})
+    email_c, h_c = compte()
+    uid_c = _uid(client, email_c)
+    client.get("/api/marketplace/moi", headers=h_c)
+    # Un client ne gère pas les accès ; un administrateur central sans autorisation Marketplace non plus.
+    assert client.put(f"/api/admin/marketplace/clients/{uid_c}", headers=h_c, json={"actif": False, "motif": "x"}).status_code == 403
+    _, h_central = compte(role="admin")
+    assert client.get("/api/admin/marketplace/clients", headers=h_central).status_code == 403
+    assert client.put(f"/api/admin/marketplace/clients/{uid_c}", headers=h_admin, json={"actif": False}).status_code == 422
+    r = client.put(f"/api/admin/marketplace/clients/{uid_c}", headers=h_admin, json={"actif": False, "motif": "Fraude"})
+    assert r.status_code == 200 and r.json()["client_actif"] is False
+    # L'accès retiré n'est pas rétabli par une nouvelle visite ; l'identité et le rôle App restent intacts.
+    moi = client.get("/api/marketplace/moi", headers=h_c).json()
+    assert moi["profils"]["client"] is False and "commande.passer" not in moi["permissions"]
+    assert client.get("/api/auth/me", headers=h_c).json() == {"mode": "compte", "email": email_c, "role": "client"}
+    assert client.post("/api/marketplace/commandes", headers=h_c, json={"lignes": [{"produit_id": "p", "quantite": 1}],
+                                                                       "cgv_acceptees": True}).status_code in (403, 422)
+    assert any(c["user_id"] == uid_c for c in client.get("/api/admin/marketplace/clients", headers=h_admin).json()["items"])
+    assert any(c["user_id"] == uid_c for c in client.get(f"/api/admin/marketplace/clients?q={email_c}", headers=h_admin).json()["items"])
+    assert client.put(f"/api/admin/marketplace/clients/{uid_c}", headers=h_admin, json={"actif": True}).json()["client_actif"] is True
+    assert client.get("/api/marketplace/moi", headers=h_c).json()["profils"]["client"] is True
+    actions = [j["action"] for j in client.get("/api/admin/marketplace/journal", headers=h_admin).json()["items"]]
+    assert "client.retire" in actions and "client.retabli" in actions

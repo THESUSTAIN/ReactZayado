@@ -2033,7 +2033,7 @@ Versions lues dans les fichiers du dossier. **Exacte** = version figée (`==` ou
 - une **base MariaDB / MySQL** unique (119 tables d'après l'inventaire de référence).
 
 Inventaire de référence (`tests/reference/`, vérifié par `python tests/reference/inventaire.py --verifier`) :
-**696 routes HTTP, 119 tables, 65 modules métier**, 164 variables d'environnement lues par le
+**698 routes HTTP, 119 tables, 65 modules métier**, 164 variables d'environnement lues par le
 backend, 7 par le frontend principal, 8 par le service WhatsApp.
 
 ### 3.2 Diagramme (architecture constatée dans les fichiers)

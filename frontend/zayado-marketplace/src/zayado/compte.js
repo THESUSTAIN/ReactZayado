@@ -159,3 +159,12 @@ export async function lierTicket(ticket) {
 export function deconnexion() {
     enregistrer(null);
 }
+
+/** Déconnexion de toutes les applications Zayado (App, Admin, Entreprise, Marketplace) et de tous les appareils. */
+export async function deconnexionGlobale() {
+    try {
+        await http.post('/auth/deconnexion-globale', {});
+    } finally {
+        enregistrer(null);
+    }
+}

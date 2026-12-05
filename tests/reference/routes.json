@@ -603,6 +603,22 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/clients",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/clients/{uid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/commandes",
   "methodes": [
    "GET"

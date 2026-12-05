@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Link, Navigate, Routes, Route, useLocation, useParams } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
+import BandeauEmail from "@/components/BandeauEmail";
 import { TOKEN_KEY } from "@/lib/api";
 // Tunnel public Zayado (capture → Kit → Fast-Track → confirmation) — non référencé
 const TunnelCapture = lazy(() => import("@/pages/tunnel/TunnelZayado").then((m) => ({ default: m.TunnelCapture })));
@@ -121,6 +122,7 @@ function Zy({ children, publique = false }: { children: ReactNode; publique?: bo
     <I18nProvider>
       <KairosProvider>
         <div className="zy-root zy-app min-h-screen text-offwhite">
+          {!publique ? <BandeauEmail /> : null}
           <Suspense fallback={<div className="p-10 text-sm text-offwhite/60" data-testid="zy-chargement">Chargement…</div>}>{children}</Suspense>
           {!publique ? <Suspense fallback={null}><GlobalChat /></Suspense> : null}
         </div>

@@ -20,7 +20,8 @@ def test_inventaire_identique_au_referentiel():
     # + 6 routes de paiement : configuration des paiements (5) et webhook Stripe (2026-11-20)
     # + 16 routes : profils Marketplace (7) et connexion Google/Facebook (9) (2026-12-05)
     # + 3 routes : vérification de l'adresse e-mail (état, renvoi, confirmation) (2026-12-05)
-    assert len(actuel["routes"]) == 696
+    # + 2 routes : accès CLIENT Marketplace (liste, retrait / rétablissement) (2026-12-05)
+    assert len(actuel["routes"]) == 698
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)

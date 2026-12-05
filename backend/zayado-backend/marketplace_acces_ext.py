@@ -41,8 +41,10 @@ STATUTS_VENDEUR = ("aucun", "demande", "actif", "refuse", "suspendu")
 PERMISSIONS_CLIENT = ("catalogue.consulter", "panier.gerer", "commande.passer", "commande.suivre",
                       "favoris.gerer", "compte.gerer")
 PERMISSIONS_VENDEUR = ("boutique.gerer", "produits.gerer", "stock.gerer", "commandes_vendeur.consulter",
-                       "commandes_vendeur.expedier", "ventes.consulter")
-PERMISSIONS_ADMIN = ("vendeurs.moderer", "produits.moderer", "commandes.superviser", "journal.consulter")
+                       "commandes_vendeur.expedier", "ventes.consulter", "commissions.consulter",
+                       "reversements.demander")
+PERMISSIONS_ADMIN = ("clients.gerer", "vendeurs.moderer", "produits.moderer", "commandes.superviser",
+                     "finances.superviser", "journal.consulter")
 
 # Champs de la boutique (mêmes clés que l'espace vendeur de l'App : VendorProfile.data).
 CHAMPS_BOUTIQUE = ("nom_boutique", "description", "email_contact", "telephone", "siret", "site", "adresse",
@@ -106,8 +108,7 @@ async def assurer_profil(db: AsyncSession, user, origine: str = "marketplace") -
             p.vendeur_decide_le, p.vendeur_motif = maintenant, "Vendeur existant de Zayado App"
         db.add(p)
         await db.flush()
-    elif not p.client_actif:
-        p.client_actif, p.client_depuis, p.maj_le = True, p.client_depuis or utcnow(), utcnow()
+    # Un accès CLIENT retiré par un administrateur Marketplace n'est JAMAIS rétabli automatiquement.
     return p
 
 
@@ -293,6 +294,45 @@ def install_marketplace_acces(g: dict) -> None:
         await db.commit()
         log.info("Marketplace : vendeur %s → %s", uid, vers)
         return {"ok": True, "statut": vers}
+
+    # ── Accès CLIENT : retrait / rétablissement par un administrateur Marketplace. L'identité centrale, les rôles de
+    # l'App et le profil VENDEUR ne sont pas touchés (une boutique se suspend à part, ci-dessus).
+    @api.get("/admin/marketplace/clients")
+    async def admin_mp_clients(q: str = "", db: AsyncSession = Depends(get_db)):
+        await _exiger_admin_mp(db)
+        req = select(MarketplaceProfil, User).join(User, User.id == MarketplaceProfil.user_id)
+        terme = q.strip().lower()[:120]
+        if terme:
+            req = req.where(User.email.contains(terme))
+        else:
+            req = req.where(MarketplaceProfil.client_actif.is_(False))   # sans recherche : les accès retirés
+        rows = (await db.execute(req.order_by(User.email).limit(100))).all()
+        return {"items": [{"user_id": u.id, "email": u.email, "client_actif": bool(p.client_actif),
+                           "vendeur": statut_vendeur(u, p), "depuis": p.client_depuis.isoformat() if p.client_depuis else None,
+                           "origine": p.origine} for p, u in rows]}
+
+    class AccesClientIn(BaseModel):
+        actif: bool
+        motif: str = Field(default="", max_length=500)
+
+    @api.put("/admin/marketplace/clients/{uid}")
+    async def admin_mp_acces_client(uid: str, body: AccesClientIn, db: AsyncSession = Depends(get_db)):
+        auteur = await _exiger_admin_mp(db)
+        if not body.actif and not body.motif.strip():
+            raise HTTPException(422, "Un motif est obligatoire pour retirer l'accès.")
+        if uid == auteur.id and not body.actif:
+            raise HTTPException(409, "Vous ne pouvez pas retirer votre propre accès.")
+        cible = await db.get(User, uid)
+        if cible is None:
+            raise HTTPException(404, "Compte introuvable.")
+        p = await assurer_profil(db, cible)
+        if bool(p.client_actif) != body.actif:
+            p.client_actif, p.maj_le = body.actif, utcnow()
+            if body.actif:
+                p.client_depuis = utcnow()
+            await journaliser(db, auteur.id, "client.retabli" if body.actif else "client.retire", uid, body.motif.strip())
+        await db.commit()
+        return {"ok": True, "client_actif": bool(p.client_actif)}
 
     @api.get("/admin/marketplace/administrateurs")
     async def admin_mp_admins(db: AsyncSession = Depends(get_db)):
