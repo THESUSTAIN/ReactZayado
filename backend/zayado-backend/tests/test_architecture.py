@@ -201,7 +201,7 @@ LECTURES_G_MAX = {
     "commerce_ext": 14,
     "tunnel_zayado_ext": 6,
     "shopify_ext": 9,
-    "vendeur_dokan_ext": 9,
+    "vendeur_dokan_ext": 8,
     "vision_plus": 21,
     "apollo_ext": 6,
     "radar_signaux": 9,

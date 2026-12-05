@@ -349,3 +349,22 @@ def test_facebook_jeton_d_une_autre_application_refuse(client, marketplace, face
     facebook.update(id="fb-x", email=nouvel_email(), app_id="999")
     state = _params(_debut(client, "facebook", consentement=True).json()["url"])["state"]
     assert "erreur=jeton_invalide" in _retour(client, "facebook", state).headers["location"]
+
+
+def test_finances_vendeurs_reservees_a_l_admin_marketplace_et_vendeurs_marketplace_listes(client, compte):
+    email_admin, h_admin = compte(role="admin")
+    # Administrateur central sans autorisation Marketplace : commissions et reversements fermés.
+    assert client.get("/api/admin/vendeurs/finances", headers=h_admin).status_code == 403
+    assert client.get("/api/admin/vendeurs/reversements", headers=h_admin).status_code == 403
+    assert client.put("/api/admin/vendeurs/commission", headers=h_admin, json={"taux": 12}).status_code == 403
+    _, h_client = compte()
+    assert client.get("/api/admin/vendeurs/finances", headers=h_client).status_code == 403
+    client.put(f"/api/admin/marketplace/administrateurs/{_uid(client, email_admin)}", headers=h_admin, json={"admin": True})
+    # Un vendeur activé sur la Marketplace (rôle App inchangé) apparaît dans les finances.
+    email_v, h_v = compte()
+    client.post("/api/marketplace/vendeur/demande", headers=h_v, json=DEMANDE)
+    uid_v = _uid(client, email_v)
+    client.post(f"/api/admin/marketplace/vendeurs/{uid_v}/decision", headers=h_admin, json={"decision": "valider"})
+    r = client.get("/api/admin/vendeurs/finances", headers=h_admin)
+    assert r.status_code == 200 and any(v["user_id"] == uid_v for v in r.json()["vendeurs"])
+    assert client.get("/api/admin/vendeurs/reversements", headers=h_admin).status_code == 200

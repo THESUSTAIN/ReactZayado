@@ -23,7 +23,7 @@ from services_partages.socle import evenements
 from services_partages.socle.contexte import uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
-from marketplace_acces_ext import vendeur_actif
+from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, vendeur_actif
 
 PAYEES = ("paid", "partially_refunded")
 ETAPES = ("preparee", "expediee", "livree")
@@ -77,7 +77,7 @@ def masquer(iban: str) -> str:
 def install_vendeur_dokan(g: dict) -> None:
     api = g["api"]
     User, ShopifyOrder, VendorProduct = g["User"], g["ShopifyOrder"], g["VendorProduct"]
-    exiger_role, chiffrer, dechiffrer = g["exiger_role"], g["_chiffrer"], g["_dechiffrer"]
+    chiffrer, dechiffrer = g["_chiffrer"], g["_dechiffrer"]
 
     class VendeurParametre(Base):
         """Clé/valeur : commission_defaut, commission:{uid}, seuil_stock:{uid}, iban:{uid} (chiffré)."""
@@ -156,6 +156,12 @@ def install_vendeur_dokan(g: dict) -> None:
             row.valeur = {"v": valeur}
         else:
             db.add(VendeurParametre(cle=cle, valeur={"v": valeur}))
+
+    async def _admin_mp(db: AsyncSession = Depends(get_db)):
+        """Finances vendeurs (commissions, reversements) : administrateur Marketplace uniquement
+        (administrateur central ET autorisation Marketplace accordée dans Zayado Admin)."""
+        if not await admin_marketplace(db, await db.get(User, _uid())):
+            raise HTTPException(403, "Réservé aux administrateurs de la Marketplace.")
 
     async def _vendeur(db) -> "User":
         u = await db.get(User, _uid())
@@ -406,9 +412,12 @@ def install_vendeur_dokan(g: dict) -> None:
 
     # ══════════ Admin ══════════
     @api.get("/admin/vendeurs/finances")
-    async def admin_finances(db: AsyncSession = Depends(get_db), _r=Depends(exiger_role("admin"))):
+    async def admin_finances(db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         defaut = await _param(db, "commission_defaut")
-        vendeurs = (await db.execute(select(User).where(User.role == "vendeur"))).scalars().all()
+        # Vendeurs de l'App (rôle « vendeur ») ET vendeurs activés sur la Marketplace (profil vendeur actif, rôle inchangé).
+        actifs_mp = select(MarketplaceProfil.user_id).where(MarketplaceProfil.vendeur_statut == "actif")
+        vendeurs = (await db.execute(select(User).where((User.role == "vendeur") | (User.id.in_(actifs_mp)))
+                                     .order_by(User.email))).scalars().all()
         lignes = []
         for v in vendeurs:
             b = await _bilan(db, v.id)
@@ -417,19 +426,19 @@ def install_vendeur_dokan(g: dict) -> None:
         return {"taux_defaut": float(defaut) if defaut is not None else TAUX_DEFAUT, "vendeurs": lignes}
 
     @api.put("/admin/vendeurs/commission")
-    async def admin_taux_defaut(body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(exiger_role("admin"))):
+    async def admin_taux_defaut(body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         await _set_param(db, "commission_defaut", body.taux if body.taux is not None else TAUX_DEFAUT)
         await db.commit()
         return {"ok": True}
 
     @api.put("/admin/vendeurs/{uid}/commission")
-    async def admin_taux_vendeur(uid: str, body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(exiger_role("admin"))):
+    async def admin_taux_vendeur(uid: str, body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         await _set_param(db, f"commission:{uid}", body.taux)  # null = revenir au taux global
         await db.commit()
         return {"ok": True}
 
     @api.get("/admin/vendeurs/reversements")
-    async def admin_reversements(statut: str = "", db: AsyncSession = Depends(get_db), _r=Depends(exiger_role("admin"))):
+    async def admin_reversements(statut: str = "", db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         q = select(VendeurReversement).order_by(VendeurReversement.demande_le.desc())
         if statut in STATUTS_REV:
             q = q.where(VendeurReversement.statut == statut)
@@ -449,7 +458,7 @@ def install_vendeur_dokan(g: dict) -> None:
 
     @api.post("/admin/vendeurs/reversements/{rid}/{action}")
     async def admin_reversement_action(rid: str, action: str, body: ActionReversementIn,
-                                       db: AsyncSession = Depends(get_db), _r=Depends(exiger_role("admin"))):
+                                       db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         r = await db.get(VendeurReversement, rid)
         if not r:
             raise HTTPException(404, "Reversement introuvable")
