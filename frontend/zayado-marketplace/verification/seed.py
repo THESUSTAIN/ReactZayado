@@ -54,7 +54,7 @@ def main():
             url = c.post(f"{API}/vendeur/images", headers=h, json={"data": jpg(couleur)}).json()["url"]
             p = c.post(f"{API}/vendeur/produits", headers=h, json={
                 "titre": titre, "prix": prix, "categorie": rayon, "stock": stock, "images": [url],
-                "description": f"{titre} : fiche de démonstration locale, créée pour vérifier la vitrine Martfury de bout en bout."}).json()
+                "description": f"{titre} : fiche de démonstration locale, créée pour vérifier la vitrine de bout en bout."}).json()
             print(titre, p.get("statut"), p.get("id"))
     # Publication : en production elle passe par Shopify ; ici on la simule directement en base.
     base.execute("UPDATE vendor_products SET statut='publie', publie_le=CURRENT_TIMESTAMP")

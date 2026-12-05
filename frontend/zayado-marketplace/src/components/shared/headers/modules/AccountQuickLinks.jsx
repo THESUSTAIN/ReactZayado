@@ -1,10 +1,10 @@
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { reset } from '~/redux/features/userSlide';
 import { deconnexion } from '~/zayado/compte';
-import { LIENS_APP } from '~/zayado/config';
+import { BoutonEspace, useProfils } from '~/zayado/acces';
 
 const liensCompte = [
     { text: 'Mon compte', url: '/account/user-information' },
@@ -17,7 +17,7 @@ const liensCompte = [
 const AccountQuickLinks = () => {
     const dispatch = useDispatch();
     const router = useRouter();
-    const { isLoggedIn, email, role } = useSelector(({ user }) => user);
+    const { isLoggedIn, email, vendeurStatut, adminMarketplace } = useProfils();
 
     const handleLogout = (e) => {
         e.preventDefault();
@@ -38,11 +38,21 @@ const AccountQuickLinks = () => {
                                 <Link href={item.url}>{item.text}</Link>
                             </li>
                         ))}
-                        {(role === 'vendeur' || role === 'admin') && (
+                        <li>
+                            <Link href="/vendor/onboarding">{vendeurStatut === 'aucun' ? 'Vendre sur Zayado' : 'Ma boutique'}</Link>
+                        </li>
+                        {adminMarketplace && (
                             <li>
-                                <a href={LIENS_APP.espaceVendeur}>Espace vendeur</a>
+                                <BoutonEspace espace="admin" chemin="/?onglet=marketplace" className="">
+                                    Administration Marketplace
+                                </BoutonEspace>
                             </li>
                         )}
+                        <li>
+                            <BoutonEspace espace="app" chemin="/" className="" testid="mp-vers-app">
+                                Accéder à Zayado App
+                            </BoutonEspace>
+                        </li>
                         <li className="ps-block__footer">
                             <a href="#" onClick={handleLogout}>
                                 Se déconnecter

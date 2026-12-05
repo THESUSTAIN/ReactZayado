@@ -237,6 +237,9 @@ _ROUTES_PUBLIQUES_EXACTES = {
     "/api/accueil/choix",              # mesure d'accueil (écran de présentation, avant connexion)
     "/api/contenu/login-carousel",     # carrousel de la page /login (sans compte)
     "/api/marque",                     # marque affichée sur /login et le site (marque_ext : GET public)
+    "/api/identite/fournisseurs",      # connexions Google/Facebook disponibles (identite_federee_ext)
+    "/api/identite/en-attente",        # étape restante d'une connexion Google/Facebook (ticket + cookie du navigateur)
+    "/api/identite/en-attente/creer",  # création du compte avec consentement (ticket + cookie du navigateur)
 }
 _ROUTES_PUBLIQUES_PREFIXES = (
     "/api/connexion/",                 # options, lien magique, OAuth (démo bloquée à part)
@@ -244,6 +247,7 @@ _ROUTES_PUBLIQUES_PREFIXES = (
     "/api/public/",                    # Vision Board partagé en lecture seule
     "/api/vision/images/",             # images chargées par <img>, sans en-tête
     "/api/vendeur/images/",            # photos produit : lues par <img> et par Shopify (import)
+    "/api/identite/oauth/",            # Google/Facebook : démarrage (Origin vérifié), retour (state + PKCE + cookie), config
     "/api/catalogue/",                 # vitrine marketplace : produits en ligne, rayons, boutiques (lecture seule)
     "/api/commerce/offers/",           # fiche d'offre publique
     "/api/tunnel-zayado/",             # tunnel public Zayado (capture, Kit, Fast-Track)

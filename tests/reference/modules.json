@@ -253,6 +253,11 @@
   "contexte": "pilotage_perso",
   "publie": []
  },
+ "identite_federee_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": []
+ },
  "journal_ext": {
   "application": "zayado",
   "contexte": "acquisition_marketing",
@@ -261,6 +266,11 @@
    "Temoignage",
    "tour_temoignages"
   ]
+ },
+ "marketplace_acces_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": []
  },
  "marketplace_commandes_ext": {
   "application": "zayado",

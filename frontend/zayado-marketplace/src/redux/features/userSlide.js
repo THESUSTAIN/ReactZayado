@@ -5,7 +5,11 @@ const initialState = {
     isLoggedIn: false,
     verifie: false,
     email: null,
-    role: null,
+    // Profils Marketplace et permissions calculés par le serveur (GET /api/marketplace/moi).
+    profils: { client: false, vendeur: 'aucun', admin: false, admin_central: false },
+    permissions: [],
+    vendeur: {},
+    boutique: {},
 };
 
 export const user = createSlice({
@@ -19,7 +23,10 @@ export const user = createSlice({
             verifie: true,
             isLoggedIn: Boolean(action.payload),
             email: action.payload?.email || null,
-            role: action.payload?.role || null,
+            profils: action.payload?.profils || initialState.profils,
+            permissions: action.payload?.permissions || [],
+            vendeur: action.payload?.vendeur || {},
+            boutique: action.payload?.boutique || {},
         }),
     },
 });

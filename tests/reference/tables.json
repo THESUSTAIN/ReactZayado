@@ -2659,6 +2659,198 @@
    "ix_idees_user_id"
   ]
  },
+ "identite_en_attente": {
+  "application": "services_partages",
+  "colonnes": {
+   "cree_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "espace": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "expire_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "fournisseur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "nature": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "navigateur_hash": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "prenom": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "profil": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "suite": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "sujet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "ticket_hash": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "utilise_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_identite_en_attente_expire_ts"
+  ]
+ },
+ "identite_oauth_etats": {
+  "application": "services_partages",
+  "colonnes": {
+   "code_verifier": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(128)"
+   },
+   "consentement": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "cree_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "espace": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "etat_hash": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "expire_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "fournisseur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "navigateur_hash": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "nonce": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(64)"
+   },
+   "profil": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "suite": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "utilise_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_identite_oauth_etats_expire_ts"
+  ]
+ },
+ "identites_externes": {
+  "application": "services_partages",
+  "colonnes": {
+   "consentement_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   },
+   "cree_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "fournisseur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "sujet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "utilise_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": [
+   "ix_identites_externes_user_id"
+  ]
+ },
  "incoming_newsletters": {
   "application": "zayado",
   "colonnes": {
@@ -2886,6 +3078,47 @@
    "ix_login_tokens_token"
   ]
  },
+ "marketplace_journal": {
+  "application": "zayado",
+  "colonnes": {
+   "action": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "auteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cible_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "detail": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_journal_auteur_id",
+   "ix_marketplace_journal_cible_id",
+   "ix_marketplace_journal_cree_le"
+  ]
+ },
  "marketplace_lignes": {
   "application": "zayado",
   "colonnes": {
@@ -3003,6 +3236,83 @@
    "ix_marketplace_lignes_statut",
    "ix_marketplace_lignes_vendeur_id"
   ]
+ },
+ "marketplace_profils": {
+  "application": "zayado",
+  "colonnes": {
+   "admin": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "admin_accorde_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "admin_accorde_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "client_actif": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "client_depuis": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "origine": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(30)"
+   },
+   "user_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "vendeur_decide_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "vendeur_decide_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "vendeur_demande_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "vendeur_motif": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "vendeur_statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": []
  },
  "marque_params": {
   "application": "zayado",

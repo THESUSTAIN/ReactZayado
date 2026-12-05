@@ -7,11 +7,12 @@ import server
 import sessions_domaines_ext as S
 
 APP, ADMIN, ENT = "https://app.zayado.net", "https://admin.zayado.net", "https://entreprise.zayado.net"
+MP = "https://marketplace.zayado.net"
 
 
 @pytest.fixture
 def domaines(env):
-    env(URL_ESPACE_APP=APP, URL_ESPACE_ADMIN=ADMIN, URL_ESPACE_ENTREPRISE=ENT)
+    env(URL_ESPACE_APP=APP, URL_ESPACE_ADMIN=ADMIN, URL_ESPACE_ENTREPRISE=ENT, URL_ESPACE_MARKETPLACE=MP)
 
 
 def _code(url):
@@ -140,10 +141,11 @@ def test_espace_inconnu(client, compte, domaines):
 def test_liste_des_espaces(client, compte, domaines):
     _, h = compte()
     r = client.get("/api/auth/espaces", headers=h).json()
-    assert r["espaces"] == {"app": APP, "admin": ADMIN, "entreprise": ENT}
-    assert r["autorises"] == ["app", "entreprise"]
+    assert r["espaces"] == {"app": APP, "admin": ADMIN, "entreprise": ENT, "marketplace": MP}
+    # La Marketplace est ouverte à tout compte non suspendu ; l'administration reste réservée.
+    assert r["autorises"] == ["app", "entreprise", "marketplace"]
     _, h_admin = compte(role="admin")
-    assert client.get("/api/auth/espaces", headers=h_admin).json()["autorises"] == ["app", "admin", "entreprise"]
+    assert client.get("/api/auth/espaces", headers=h_admin).json()["autorises"] == ["app", "admin", "entreprise", "marketplace"]
 
 
 # ── Déconnexion globale ──
@@ -189,6 +191,22 @@ def test_espaces_publics_sans_session(client, domaines, env, monkeypatch):
     env(BASCULE_ESPACES="entreprise")
     r = client.get("/api/auth/espaces/publics")
     assert r.status_code == 200
-    assert r.json() == {"espaces": {"app": APP, "admin": ADMIN, "entreprise": ENT}, "bascule": ["entreprise"]}
+    assert r.json() == {"espaces": {"app": APP, "admin": ADMIN, "entreprise": ENT, "marketplace": MP}, "bascule": ["entreprise"]}
     monkeypatch.delenv("URL_ESPACE_ADMIN")
     assert "admin" not in client.get("/api/auth/espaces/publics").json()["espaces"]
+
+
+def test_transfert_vers_la_marketplace(client, compte, domaines):
+    """Un client de l'App ouvre la Marketplace sans se reconnecter ; la bascule ne concerne jamais la Marketplace."""
+    _, h = compte()
+    r = _transfert(client, h, "marketplace", "/account/orders")
+    assert r.status_code == 200
+    assert r.json()["url"].startswith(MP + "/auth/retour#code=")
+    code, suite = _code(r.json()["url"])
+    assert suite == "/account/orders"
+    # Échangé depuis un autre domaine : refusé.
+    assert client.post("/api/auth/transfert/echange", json={"code": code}, headers={"Origin": APP}).status_code == 401
+    r = _transfert(client, h, "marketplace", "/")
+    code, _ = _code(r.json()["url"])
+    ok = client.post("/api/auth/transfert/echange", json={"code": code}, headers={"Origin": MP})
+    assert ok.status_code == 200 and ok.json()["espace"] == "marketplace"

@@ -1,13 +1,14 @@
 /**
- * Compte client de la vitrine : mêmes comptes que l'application Zayado (POST /api/auth/login,
- * /api/auth/register, GET /api/auth/me). Le jeton reste propre à ce domaine (stockage local),
- * comme sur app., admin. et entreprise.zayado.net.
+ * Compte de la vitrine : l'identité Zayado unique (mêmes comptes que l'App, l'Admin et l'Entreprise).
+ * Le jeton reste propre à ce domaine (stockage local), comme sur app., admin. et entreprise.zayado.net.
+ * Les profils Marketplace (CLIENT / VENDEUR / ADMIN) et les permissions viennent du serveur
+ * (GET /api/marketplace/moi) : l'interface ne décide jamais d'un droit, elle n'affiche que ce qu'il permet.
  */
 import http from '~/services/httpService';
 
 export const CLE_JETON = 'zy_marketplace_jeton';
 
-function enregistrer(jeton) {
+export function enregistrer(jeton) {
     try {
         if (jeton) window.localStorage.setItem(CLE_JETON, jeton);
         else window.localStorage.removeItem(CLE_JETON);
@@ -37,26 +38,85 @@ export function messageErreur(e, defaut = 'Une erreur est survenue. Réessayez d
 export async function connexion(email, motDePasse) {
     const { data } = await http.post('/auth/login', { email: email.trim(), password: motDePasse });
     enregistrer(data.access_token);
-    return { email: data.email, role: data.role };
+    return moi();
 }
 
 export async function inscription(email, motDePasse) {
     const { data } = await http.post('/auth/register', { email: email.trim(), password: motDePasse });
     enregistrer(data.access_token);
-    return { email: data.email, role: data.role };
+    return moi();   // crée le profil CLIENT Marketplace et renvoie les permissions
 }
 
-/** Compte connecté, ou null (aucun jeton, jeton expiré ou compte suspendu). */
+/** Compte connecté avec ses profils Marketplace, ou null (aucun jeton, jeton expiré ou compte suspendu). */
 export async function moi() {
     if (!jetonPresent()) return null;
     try {
-        const { data } = await http.get('/auth/me');
-        if (data?.mode !== 'compte') return null;
-        return { email: data.email, role: data.role };
+        const { data } = await http.get('/marketplace/moi');
+        return {
+            email: data.compte.email,
+            profils: data.profils,
+            permissions: data.permissions || [],
+            vendeur: data.vendeur || {},
+            boutique: data.boutique || {},
+        };
     } catch (e) {
         if ([401, 403].includes(e?.response?.status)) enregistrer(null);
         return null;
     }
+}
+
+/** Onboarding vendeur : la demande est validée ensuite par un administrateur de la Marketplace. */
+export async function demanderVendeur(boutique) {
+    await http.post('/marketplace/vendeur/demande', boutique);
+    return moi();
+}
+
+/** Ouvre une autre application Zayado (App, Admin) sans se reconnecter : code à usage unique, 60 s. */
+export async function ouvrirEspace(espace, chemin = '/') {
+    const { data } = await http.post('/auth/transfert', { espace, chemin });
+    window.location.assign(data.url);
+}
+
+/** /auth/retour#code=… : échange le code reçu d'une autre application Zayado contre le jeton de ce domaine. */
+export async function recevoirTransfert(code) {
+    const { data } = await http.post('/auth/transfert/echange', { code });
+    enregistrer(data.access_token);
+}
+
+// ── Connexion Google / Facebook (OIDC + PKCE, vérifiée par le serveur) ──
+export async function fournisseursSso() {
+    try {
+        const { data } = await http.get('/identite/fournisseurs');
+        return data || {};
+    } catch {
+        return {};
+    }
+}
+
+export async function demarrerSso(fournisseur, { suite = '/', profil = 'client', consentement = false } = {}) {
+    const { data } = await http.post(`/identite/oauth/${fournisseur}/debut`, {
+        espace: 'marketplace',
+        suite,
+        profil,
+        consentement,
+    });
+    window.location.assign(data.url);
+}
+
+export async function lireTicket(ticket) {
+    const { data } = await http.post('/identite/en-attente', { ticket });
+    return data;
+}
+
+export async function creerDepuisTicket(ticket, profil) {
+    const { data } = await http.post('/identite/en-attente/creer', { ticket, consentement: true, profil });
+    enregistrer(data.access_token);
+    return data;
+}
+
+export async function lierTicket(ticket) {
+    const { data } = await http.post('/identite/en-attente/lier', { ticket });
+    return data;
 }
 
 export function deconnexion() {

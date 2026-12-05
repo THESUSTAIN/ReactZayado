@@ -1,13 +1,14 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Form, Input, Alert, Checkbox } from 'antd';
+import { Form, Input, Alert, Checkbox, Radio } from 'antd';
 import { useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { compteCharge } from '~/redux/features/userSlide';
 import { inscription, messageErreur } from '~/zayado/compte';
 import { LIENS_APP } from '~/zayado/config';
 import { retourInterne } from '~/components/partials/account/Login';
+import SsoBoutons from '~/components/partials/account/SsoBoutons';
 
 export default function Register() {
     const dispatch = useDispatch();
@@ -16,13 +17,17 @@ export default function Register() {
     const [envoi, setEnvoi] = useState(false);
     const [erreur, setErreur] = useState(null);
     const suite = retourInterne(params.get('next'));
+    const [form] = Form.useForm();
+    const profil = Form.useWatch('profil', form) || (params.get('profil') === 'vendeur' ? 'vendeur' : 'client');
+    const consentement = Boolean(Form.useWatch('consentement', form));
 
-    async function onFinish({ email, password }) {
+    async function onFinish({ email, password, profil: choix }) {
         setEnvoi(true);
         setErreur(null);
         try {
             dispatch(compteCharge(await inscription(email, password)));
-            router.push(suite);
+            // VENDEUR : onboarding complet (boutique, coordonnées, contrat) ; le profil CLIENT est créé dans tous les cas.
+            router.push(choix === 'vendeur' ? '/vendor/onboarding' : suite);
         } catch (e) {
             setErreur({ texte: messageErreur(e, 'Inscription impossible. Réessayez.'), existe: e?.response?.status === 409 });
         } finally {
@@ -33,7 +38,13 @@ export default function Register() {
     return (
         <div className="ps-my-account">
             <div className="container">
-                <Form className="ps-form--account" onFinish={onFinish} requiredMark={false} data-testid="mp-register">
+                <Form
+                    form={form}
+                    className="ps-form--account"
+                    onFinish={onFinish}
+                    requiredMark={false}
+                    initialValues={{ profil: params.get('profil') === 'vendeur' ? 'vendeur' : 'client' }}
+                    data-testid="mp-register">
                     <ul className="ps-tab-list">
                         <li>
                             <Link href="/account/login">Connexion</Link>
@@ -54,6 +65,18 @@ export default function Register() {
                                     message={erreur.texte}
                                     description={erreur.existe ? <Link href="/account/login">Se connecter avec ce compte</Link> : null}
                                 />
+                            )}
+                            <Form.Item name="profil" label="Je souhaite" className="zy-choix-profil">
+                                <Radio.Group data-testid="mp-register-profil">
+                                    <Radio value="client">Acheter sur la Marketplace</Radio>
+                                    <Radio value="vendeur">Acheter et vendre mes produits</Radio>
+                                </Radio.Group>
+                            </Form.Item>
+                            {profil === 'vendeur' && (
+                                <p className="zy-note mb-3">
+                                    Après la création du compte, vous présentez votre boutique. Elle est ouverte dès la
+                                    validation par l'équipe Zayado ; vous pouvez acheter en attendant.
+                                </p>
                             )}
                             <div className="form-group">
                                 <Form.Item
@@ -115,6 +138,7 @@ export default function Register() {
                                     {envoi ? 'Création du compte…' : 'Créer mon compte'}
                                 </button>
                             </div>
+                            <SsoBoutons suite={profil === 'vendeur' ? '/vendor/onboarding' : suite} profil={profil} consentement={consentement} />
                         </div>
                         <div className="ps-form__footer">
                             <p>

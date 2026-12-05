@@ -23,6 +23,7 @@ from services_partages.socle import evenements
 from services_partages.socle.contexte import uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
+from marketplace_acces_ext import vendeur_actif
 
 PAYEES = ("paid", "partially_refunded")
 ETAPES = ("preparee", "expediee", "livree")
@@ -158,7 +159,7 @@ def install_vendeur_dokan(g: dict) -> None:
 
     async def _vendeur(db) -> "User":
         u = await db.get(User, _uid())
-        if not u or u.role not in ("vendeur", "admin"):
+        if not await vendeur_actif(db, u):
             raise HTTPException(403, "Réservé aux comptes vendeur.")
         return u
 

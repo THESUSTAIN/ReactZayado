@@ -411,3 +411,199 @@ select:focus-visible {
         color: #b3261e;
     }
 }
+
+// ── Couleur principale = bleu de Zayado App (#294174) ──
+// Martfury pose du texte noir sur sa couleur principale (jaune) : sur le bleu, le texte passe en blanc.
+.ps-btn,
+button.ps-btn {
+    color: #fff;
+    &:hover,
+    &:active {
+        color: #fff;
+        background-color: $zy-nuit;
+    }
+    &.ps-btn--outline {
+        color: $zy-nuit;
+        background-color: transparent;
+        &:hover {
+            color: #fff;
+            background-color: $zy-nuit;
+        }
+    }
+}
+.header--1 .header__top,
+.header--standard .header__top,
+.header--mobile,
+.navigation,
+.navigation--sticky {
+    color: #fff;
+    > .ps-container a,
+    > .container a,
+    .header__actions > a,
+    .header__actions i,
+    .ps-block--user-header a,
+    .ps-block--user-header i,
+    .ps-block--user-account > i,
+    .menu > li > a,
+    .navigation__extra a,
+    .menu--product-categories .menu__toggle,
+    .menu--product-categories .menu__toggle i,
+    .menu--product-categories .menu__toggle span {
+        color: #fff;
+    }
+    .header__extra span {
+        background-color: $zy-champagne;
+        i {
+            color: $zy-nuit;
+        }
+    }
+}
+.header .header__extra span,
+.ps-cart--mobile .header__extra span {
+    background-color: $zy-champagne;
+    color: $zy-nuit;
+}
+.ps-pagination .pagination li.active a,
+.ps-pagination .pagination li a:hover {
+    color: #fff;
+}
+.ps-product .ps-product__badge,
+.ps-block--countdown-deal,
+.ps-tab-list li.active a {
+    color: #fff;
+}
+
+// ── Connexion : identité Zayado, Google, Facebook ──
+.zy-sso {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.zy-sso__separateur {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 6px;
+    color: #666;
+    font-size: 13px;
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e5e5e5;
+    }
+}
+.zy-sso__bouton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 1px solid #d9dde5;
+    border-radius: 4px;
+    background: #fff;
+    color: $zy-nuit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    &:hover {
+        color: $zy-nuit;
+        border-color: $zy-bleu;
+        box-shadow: 0 0 0 1px $zy-bleu;
+    }
+    &[disabled] {
+        opacity: 0.6;
+        cursor: wait;
+    }
+    img {
+        border-radius: 4px;
+    }
+}
+.zy-sso__bouton--zayado {
+    border-color: $zy-bleu;
+}
+.zy-choix-profil {
+    margin-bottom: 12px;
+    .ant-radio-wrapper {
+        margin-bottom: 6px;
+    }
+}
+
+// ── Pages de transition (retour d'une autre application, fin de connexion Google / Facebook) ──
+.zy-auth-etat {
+    max-width: 640px;
+    padding-top: 60px;
+    padding-bottom: 80px;
+    text-align: center;
+    h2 {
+        color: $zy-nuit;
+        margin-bottom: 12px;
+    }
+    p {
+        margin: 12px 0 24px;
+    }
+    form,
+    [data-testid='mp-sso-creation'],
+    [data-testid='mp-sso-liaison'] {
+        text-align: left;
+    }
+}
+
+// ── Onboarding vendeur ──
+.zy-onboarding {
+    max-width: 820px;
+    padding-top: 40px;
+    padding-bottom: 80px;
+    fieldset {
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        padding: 16px 20px 4px;
+        margin-bottom: 20px;
+    }
+    legend {
+        width: auto;
+        padding: 0 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: $zy-nuit;
+    }
+}
+.zy-onboarding__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+.zy-statut-vendeur {
+    border-left: 4px solid $zy-bleu;
+    background: #f3f6fb;
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    p {
+        margin: 6px 0 0;
+    }
+    &--demande {
+        border-left-color: $zy-champagne;
+    }
+    &--refuse,
+    &--suspendu {
+        border-left-color: #c0392b;
+        background: #fdf3f2;
+    }
+}
+
+// Logo sur l'en-tête bleu : texte clair.
+.header .zy-logo span,
+.header--mobile .zy-logo span {
+    color: #fff;
+    small {
+        color: $zy-champagne;
+    }
+}

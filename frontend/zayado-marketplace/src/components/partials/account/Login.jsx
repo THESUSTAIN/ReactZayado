@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { compteCharge } from '~/redux/features/userSlide';
 import { connexion, messageErreur } from '~/zayado/compte';
 import { LIENS_APP } from '~/zayado/config';
+import SsoBoutons from '~/components/partials/account/SsoBoutons';
 
 /** Retour sûr après connexion : uniquement une page de ce site (jamais une adresse externe). */
 export function retourInterne(valeur) {
@@ -73,6 +74,7 @@ export default function Login() {
                                     {envoi ? 'Connexion…' : 'Se connecter'}
                                 </button>
                             </div>
+                            <SsoBoutons suite={suite} />
                         </div>
                         <div className="ps-form__footer">
                             <p>
@@ -80,7 +82,8 @@ export default function Login() {
                                 <Link href="/account/register">Créer un compte</Link>
                             </p>
                             <p className="zy-note">
-                                Le même compte vous donne accès à l'application Zayado.
+                                Un seul compte Zayado pour la Marketplace, l'application, l'espace Entreprise et
+                                l'administration.
                             </p>
                         </div>
                     </div>

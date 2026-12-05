@@ -1,5 +1,5 @@
 /**
- * Relais de session vers un autre domaine Zayado (admin.zayado.net, puis entreprise.zayado.net).
+ * Relais de session vers un autre domaine Zayado (admin., entreprise., marketplace.zayado.net).
  * /auth/vers/:espace?chemin=/… — sans interface propre : si le compte n'est pas connecté, la garde existante
  * l'envoie sur la page de connexion commune (inchangée), qui revient ici ; sinon le backend délivre un code
  * à usage unique (60 s) et l'on part vers le domaine cible. Aucun jeton ne passe dans l'adresse.
@@ -10,7 +10,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { TOKEN_KEY } from "@/lib/api";
 
-const ESPACES = ["admin", "entreprise"];
+const ESPACES = ["admin", "entreprise", "marketplace"];
 
 export default function VersEspace() {
   const { espace = "" } = useParams();

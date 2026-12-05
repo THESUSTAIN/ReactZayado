@@ -251,7 +251,9 @@ LECTURES_G_MAX = {
     "sessions_domaines_ext": 3,       # api, User, _creer_token (2026-11-19, séparation des frontends)
     "paiements_ext": 4,               # api, app, exiger_role, User (2026-11-20, configuration des paiements)
     "marketplace_ext": 4,             # api, User, VendorProduct, VendorProfile (2026-12-02, vitrine Martfury)
-    "marketplace_commandes_ext": 11,  # api, User, VendorProduct, VendorProfile, CommerceOrder, traiter_paiement, _creer_paiement_commande, _taux_commission_vendeur, notifier, send_email, exiger_role (2026-12-02)
+    "marketplace_acces_ext": 3,       # api, User, VendorProfile (2026-12-05, profils CLIENT/VENDEUR/ADMIN)
+    "identite_federee_ext": 4,        # api, User, _creer_token, _trouver_ou_creer_compte (2026-12-05, Google/Facebook OIDC)
+    "marketplace_commandes_ext": 10,  # api, User, VendorProduct, VendorProfile, CommerceOrder, traiter_paiement, _creer_paiement_commande, _taux_commission_vendeur, notifier, send_email (2026-12-05 : exiger_role remplacé par le profil admin Marketplace)
     "agents_perso_ext": 15,
     "agent_missions_ext": 17,
     "cession_ext": 4,

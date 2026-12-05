@@ -1,6 +1,7 @@
+import { ouvrirEspace } from "@zayado/noyau-session";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, LogOut, Moon, Sun, Menu, X } from "lucide-react";
+import { ArrowLeft, LogOut, Moon, Sun, Menu, X, ShoppingBag } from "lucide-react";
 import { useThemePro } from "@/lib/themePro";
 import { getToken, fetchMoi } from "@/lib/kairosApi";
 import { seDeconnecter } from "@/session/session";
@@ -12,6 +13,14 @@ const ROLE_LABEL = { admin: "Administrateur", vendeur: "Vendeur", client: "Clien
 // (#DEC2A3/#C9A96A), carte utilisateur en bas (initiales + rôle), tiroir mobile.
 // Application d'administration (admin.zayado.net) : copie propre à l'admin, indépendante du tableau de bord.
 export function MenuAdmin({ titre, sousTitre, items, actif, onChange, iconesGroupes, retour }) {
+  // Même identité : ouverture de la Marketplace sans reconnexion (code à usage unique, 60 s, vérifié par le serveur).
+  const allerMarketplace = async () => {
+    try {
+      window.location.assign(await ouvrirEspace("marketplace", "/"));
+    } catch (e) {
+      window.alert(e instanceof Error && e.message && !e.message.startsWith("transfert") ? e.message : "La Marketplace n'est pas encore ouverte.");
+    }
+  };
   const navigate = useNavigate();
   const connecte = !!getToken();
   const [theme, basculerTheme] = useThemePro();
@@ -100,6 +109,9 @@ export function MenuAdmin({ titre, sousTitre, items, actif, onChange, iconesGrou
         <button onClick={basculerTheme} data-testid="pro-theme" className="pro-nav-item w-full">
           {theme === "clair" ? <Moon size={18} /> : <Sun size={18} />}
           <span className="text-sm">{theme === "clair" ? "Mode sombre" : "Mode clair"}</span>
+        </button>
+        <button onClick={allerMarketplace} data-testid="pro-menu-marketplace" className="pro-nav-item w-full">
+          <ShoppingBag size={18} /><span className="text-sm">Accéder à la Marketplace</span>
         </button>
         {retour && (
           <button onClick={() => (retour.href ? window.location.assign(retour.href) : navigate(retour.to))} data-testid="pro-menu-retour" className="pro-nav-item w-full">

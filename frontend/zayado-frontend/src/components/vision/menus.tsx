@@ -56,6 +56,7 @@ export const PAGES: Lien[] = [
   { nom: "Mon compte", chemin: "/compte", Icone: User, groupe: "Compte", mots: "compte commandes achats parrainage factures" },
   { nom: "Réglages", chemin: "/parametres", Icone: Settings, groupe: "Compte", mots: "paramètres réglages connexions abonnement résilier données notifications" },
   { nom: "Offres et tarifs", chemin: "/pricing", Icone: CreditCard, groupe: "Compte", mots: "tarifs prix offre abonnement solo pro" },
+  { nom: "Accéder à la Marketplace", chemin: "/auth/vers/marketplace", Icone: Store, groupe: "Compte", mots: "marketplace boutique acheter vendre produits" },
   { nom: "Espace vendeur", chemin: "/espace-vendeur", Icone: Store, groupe: "Compte", mots: "vendeur produits boutique box", roles: ["vendeur", "admin"] },
   { nom: "Console admin", chemin: "/admin", Icone: Shield, groupe: "Compte", mots: "admin console", roles: ["admin"] },
 ];

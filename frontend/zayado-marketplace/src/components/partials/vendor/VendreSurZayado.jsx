@@ -1,20 +1,20 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { useSelector } from 'react-redux';
 import { EMAIL_CONTACT, LIENS_APP } from '~/zayado/config';
+import { BoutonEspace, useProfils } from '~/zayado/acces';
 
 const ETAPES = [
     {
         titre: 'Créez votre compte Zayado',
-        points: ["Un seul compte pour la marketplace et l'application Zayado.", "L'inscription est gratuite."],
+        points: ["Un seul compte Zayado pour la Marketplace et l'application (e-mail, Google ou Facebook).", "L'inscription est gratuite."],
         image: '/static/img/vendor/milestone-1.png',
     },
     {
         titre: "Demandez l'ouverture de votre boutique",
         points: [
-            `Écrivez-nous à ${EMAIL_CONTACT} avec l'adresse e-mail de votre compte et une présentation de vos produits.`,
-            "L'équipe Zayado active votre accès vendeur.",
+            'Présentez votre boutique et vos coordonnées, acceptez le contrat vendeur.',
+            "L'équipe Zayado valide votre boutique ; vous gardez votre accès acheteur.",
         ],
         image: '/static/img/vendor/milestone-2.png',
     },
@@ -56,21 +56,21 @@ const QUESTIONS = [
 ];
 
 export default function VendreSurZayado() {
-    const { isLoggedIn, role } = useSelector(({ user }) => user);
-    const estVendeur = role === 'vendeur' || role === 'admin';
-    const action = estVendeur ? (
-        <a href={LIENS_APP.espaceVendeur} className="ps-btn ps-btn--lg">
-            Ouvrir mon espace vendeur
-        </a>
-    ) : isLoggedIn ? (
-        <a href={`mailto:${EMAIL_CONTACT}?subject=${encodeURIComponent('Ouverture de ma boutique sur Zayado')}`} className="ps-btn ps-btn--lg">
-            Demander l'ouverture de ma boutique
-        </a>
-    ) : (
-        <Link href="/account/register?next=%2Fvendor%2Fbecome-a-vendor" className="ps-btn ps-btn--lg">
-            Créer mon compte
-        </Link>
-    );
+    const { isLoggedIn, vendeurStatut } = useProfils();
+    const action =
+        vendeurStatut === 'actif' ? (
+            <BoutonEspace espace="app" chemin="/espace-vendeur" className="ps-btn ps-btn--lg">
+                Ouvrir mon espace vendeur
+            </BoutonEspace>
+        ) : isLoggedIn ? (
+            <Link href="/vendor/onboarding" className="ps-btn ps-btn--lg" data-testid="mp-devenir-vendeur">
+                {vendeurStatut === 'aucun' ? "Demander l'ouverture de ma boutique" : 'Suivre ma demande'}
+            </Link>
+        ) : (
+            <Link href="/account/register?profil=vendeur" className="ps-btn ps-btn--lg">
+                Créer mon compte vendeur
+            </Link>
+        );
 
     return (
         <>

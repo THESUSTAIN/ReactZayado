@@ -1,14 +1,11 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { useSelector } from 'react-redux';
 import EspaceCompte from '~/zayado/EspaceCompte';
-import { LIENS_APP, URL_APP } from '~/zayado/config';
-
-const ROLES = { client: 'Client', vendeur: 'Vendeur', admin: 'Administrateur' };
+import { BoutonEspace, STATUTS_VENDEUR, useProfils } from '~/zayado/acces';
 
 export default function UserInformation() {
-    const { email, role } = useSelector(({ user }) => user);
+    const { email, profils, vendeurStatut, adminMarketplace } = useProfils();
     return (
         <EspaceCompte>
             <div className="ps-section--account-setting">
@@ -23,25 +20,35 @@ export default function UserInformation() {
                                 <td>{email}</td>
                             </tr>
                             <tr>
-                                <th scope="row">Type de compte</th>
-                                <td>{ROLES[role] || role}</td>
+                                <th scope="row">Profils Marketplace</th>
+                                <td data-testid="mp-profils">
+                                    {[profils.client && 'Client', vendeurStatut !== 'aucun' && `Vendeur (${STATUTS_VENDEUR[vendeurStatut].toLowerCase()})`,
+                                        adminMarketplace && 'Administrateur Marketplace']
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </td>
                             </tr>
                         </tbody>
                     </table>
                     <p>
-                        Votre compte est commun à la marketplace et à l'application Zayado. Pour modifier votre profil
-                        ou votre mot de passe, rendez-vous dans{' '}
-                        <a href={URL_APP}>l'application Zayado</a>.
+                        Votre identité Zayado est commune à la Marketplace, à l'application, à l'espace Entreprise et à
+                        l'administration. Vos profils et vos droits restent propres à chaque application. Pour modifier
+                        votre profil, votre mot de passe ou vos connexions Google / Facebook, ouvrez l'application Zayado.
                     </p>
-                    {role === 'vendeur' || role === 'admin' ? (
-                        <a className="ps-btn" href={LIENS_APP.espaceVendeur}>
-                            Gérer ma boutique
-                        </a>
-                    ) : (
-                        <Link className="ps-btn ps-btn--outline" href="/vendor/become-a-vendor">
-                            Vendre sur Zayado
-                        </Link>
-                    )}
+                    <div className="zy-onboarding__actions">
+                        <BoutonEspace espace="app" chemin="/compte" className="ps-btn" testid="mp-compte-vers-app">
+                            Accéder à Zayado App
+                        </BoutonEspace>
+                        {vendeurStatut === 'actif' ? (
+                            <BoutonEspace espace="app" chemin="/espace-vendeur" className="ps-btn ps-btn--outline">
+                                Gérer ma boutique
+                            </BoutonEspace>
+                        ) : (
+                            <Link className="ps-btn ps-btn--outline" href="/vendor/onboarding">
+                                {vendeurStatut === 'aucun' ? 'Devenir vendeur' : 'Ma demande vendeur'}
+                            </Link>
+                        )}
+                    </div>
                 </div>
             </div>
         </EspaceCompte>

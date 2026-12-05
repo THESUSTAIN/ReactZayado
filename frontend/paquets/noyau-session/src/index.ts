@@ -10,7 +10,7 @@
  */
 import { BASE_API, authHeaders, ecrireJeton, type Stockage } from "../../noyau-api/src/index.ts";
 
-export type Espace = "app" | "admin" | "entreprise";
+export type Espace = "app" | "admin" | "entreprise" | "marketplace";
 
 export interface Config {
   /** Origine du tableau de bord standard, qui porte la page de connexion commune (ex. https://app.zayado.net). */

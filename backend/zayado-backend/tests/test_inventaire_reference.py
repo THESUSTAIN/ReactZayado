@@ -18,9 +18,11 @@ def test_inventaire_identique_au_referentiel():
     actuel = inventaire.construire()
     # 653 routes d'origine + 5 routes de session entre domaines (2026-11-19, docs/architecture/SEPARATION-FRONTENDS.md)
     # + 6 routes de paiement : configuration des paiements (5) et webhook Stripe (2026-11-20)
-    assert len(actuel["routes"]) == 677
+    # + 16 routes : profils Marketplace (7) et connexion Google/Facebook (9) (2026-12-05)
+    assert len(actuel["routes"]) == 693
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
-    assert len(actuel["tables"]) == 113
+    # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
+    assert len(actuel["tables"]) == 118
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

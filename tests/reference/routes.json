@@ -587,14 +587,51 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/administrateurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/administrateurs/{uid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/commandes",
   "methodes": [
    "GET"
   ],
-  "module": "marketplace_commandes_ext",
-  "roles": [
-   "admin"
-  ]
+  "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/journal",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/vendeurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/vendeurs/{uid}/decision",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_acces_ext"
  },
  {
   "acces": "connecte",
@@ -3897,6 +3934,78 @@
   "module": "server"
  },
  {
+  "acces": "public",
+  "chemin": "/api/identite/en-attente",
+  "methodes": [
+   "POST"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/identite/en-attente/creer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/identite/en-attente/lier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/identite/fournisseurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/identite/liaisons",
+  "methodes": [
+   "GET"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/identite/liaisons/{fournisseur}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/identite/oauth/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/identite/oauth/{fournisseur}/debut",
+  "methodes": [
+   "POST"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/identite/oauth/{fournisseur}/retour",
+  "methodes": [
+   "GET"
+  ],
+  "module": "identite_federee_ext"
+ },
+ {
   "acces": "connecte",
   "chemin": "/api/integrations/save",
   "methodes": [
@@ -3951,6 +4060,22 @@
    "POST"
   ],
   "module": "marketplace_commandes_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/moi",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/vendeur/demande",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_acces_ext"
  },
  {
   "acces": "public",

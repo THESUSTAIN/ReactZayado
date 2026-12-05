@@ -36,6 +36,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import new_uuid, utcnow
+from marketplace_acces_ext import vendeur_actif
 
 log = logging.getLogger("kairos.part2")
 
@@ -420,7 +421,8 @@ def install_part2(g: dict) -> None:
         if uid == DEMO_USER_ID:
             return False
         u = await db.get(User, uid)
-        return bool(u and u.role in ("vendeur", "admin"))
+        # Ancien rôle (inchangé) OU profil vendeur Marketplace validé par un administrateur Marketplace.
+        return await vendeur_actif(db, u)
 
     async def _exiger_vendeur(db: AsyncSession):
         # Corrigé : les routes /vendeur/produits n'exigeaient qu'un compte

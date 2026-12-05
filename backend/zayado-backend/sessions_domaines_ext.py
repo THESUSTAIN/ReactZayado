@@ -12,7 +12,8 @@ d'un domaine à l'autre sans se reconnecter :
   3. POST /api/auth/deconnexion-globale            (connecté) → incrémente la version de session du compte :
      tous ses jetons, sur les trois domaines et tous les appareils, sont refusés dès la requête suivante.
 
-Domaines : URL_ESPACE_APP (défaut PUBLIC_FRONTEND_URL), URL_ESPACE_ADMIN, URL_ESPACE_ENTREPRISE.
+Domaines : URL_ESPACE_APP (défaut PUBLIC_FRONTEND_URL), URL_ESPACE_ADMIN, URL_ESPACE_ENTREPRISE,
+URL_ESPACE_MARKETPLACE (défaut MARKETPLACE_URL) — la Marketplace est ouverte à tout compte non suspendu.
 Un espace sans adresse configurée est inactif : sans ces variables, rien ne change pour l'application actuelle.
 Bascule : BASCULE_ESPACES (ex. « admin ») — les anciennes adresses du tableau de bord (/admin) renvoient alors
 vers le domaine dédié. Une adresse configurée SANS bascule permet de tester le nouveau domaine sans rien changer
@@ -40,7 +41,7 @@ log = logging.getLogger("zayado.sessions")
 
 DUREE_CODE_S = 60
 RAFRAICHISSEMENT_S = 15
-ESPACES = ("app", "admin", "entreprise")
+ESPACES = ("app", "admin", "entreprise", "marketplace")
 
 # Versions de session > 0 (comptes passés par une déconnexion globale), relues toutes les 15 s.
 _VERSIONS: dict = {"t": 0.0, "v": {}}
@@ -77,7 +78,9 @@ def origine(url: str) -> Optional[str]:
 def origines_espaces() -> dict:
     brut = {"app": os.environ.get("URL_ESPACE_APP") or os.environ.get("PUBLIC_FRONTEND_URL") or "",
             "admin": os.environ.get("URL_ESPACE_ADMIN") or "",
-            "entreprise": os.environ.get("URL_ESPACE_ENTREPRISE") or ""}
+            "entreprise": os.environ.get("URL_ESPACE_ENTREPRISE") or "",
+            # Vitrine Marketplace (Next.js) : même identité, profils propres (marketplace_acces_ext).
+            "marketplace": os.environ.get("URL_ESPACE_MARKETPLACE") or os.environ.get("MARKETPLACE_URL") or ""}
     return {k: origine(v) for k, v in brut.items()}
 
 
@@ -85,7 +88,7 @@ def espaces_bascules() -> list:
     """Espaces dont l'ancienne adresse sur app.zayado.net renvoie vers leur domaine (seulement s'ils sont configurés)."""
     urls = origines_espaces()
     demandes = {x.strip().lower() for x in (os.environ.get("BASCULE_ESPACES") or "").split(",") if x.strip()}
-    return [e for e in ESPACES if e != "app" and e in demandes and urls[e]]
+    return [e for e in ESPACES if e not in ("app", "marketplace") and e in demandes and urls[e]]
 
 
 def empreinte(code: str) -> str:
@@ -98,6 +101,21 @@ def chemin_sur(chemin: Optional[str]) -> str:
     if not c.startswith("/") or c.startswith("//") or "\\" in c or any(ord(x) < 32 for x in c):
         return "/"
     return c[:500]
+
+
+async def creer_code_transfert(db: AsyncSession, user_id: str, espace: str, chemin: Optional[str]) -> str:
+    """Code à usage unique (60 s) vers un espace configuré ; renvoie l'adresse de retour (code dans le fragment).
+    L'appelant a déjà vérifié le compte et ses droits ; commit inclus."""
+    cible = origines_espaces().get(espace)
+    if not cible:
+        raise HTTPException(404, "Cet espace n'est pas encore ouvert.")
+    maintenant = int(time.time())
+    await db.execute(delete(TransfertSession).where(TransfertSession.expire_ts < maintenant - 86400))
+    code = secrets.token_urlsafe(32)
+    db.add(TransfertSession(code_hash=empreinte(code), user_id=user_id, espace=espace, origine=cible,
+                            expire_ts=maintenant + DUREE_CODE_S, cree_ts=maintenant))
+    await db.commit()
+    return f"{cible}/auth/retour#code={code}&suite={chemin_sur(chemin)}"
 
 
 async def rafraichir_versions(force: bool = False) -> None:
@@ -182,13 +200,7 @@ def install_sessions_domaines(g: dict) -> None:
         u = await _compte(db, _uid())
         if not _autorise(u, body.espace):
             raise HTTPException(403, "Accès réservé.")
-        maintenant = int(time.time())
-        await db.execute(delete(TransfertSession).where(TransfertSession.expire_ts < maintenant - 86400))
-        code = secrets.token_urlsafe(32)
-        db.add(TransfertSession(code_hash=empreinte(code), user_id=u.id, espace=body.espace, origine=cible,
-                                expire_ts=maintenant + DUREE_CODE_S, cree_ts=maintenant))
-        await db.commit()
-        return {"url": f"{cible}/auth/retour#code={code}&suite={chemin_sur(body.chemin)}", "expire_dans": DUREE_CODE_S}
+        return {"url": await creer_code_transfert(db, u.id, body.espace, body.chemin), "expire_dans": DUREE_CODE_S}
 
     @api.post("/auth/transfert/echange", tags=["auth"])
     async def echanger_transfert(body: EchangeIn, request: Request, db: AsyncSession = Depends(get_db)):

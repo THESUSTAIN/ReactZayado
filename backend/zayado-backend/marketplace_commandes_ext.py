@@ -37,6 +37,7 @@ from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
 
+from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, assurer_profil, vendeur_actif
 from marketplace_ext import prix_numerique, slug_boutique
 
 log = logging.getLogger("zayado.marketplace")
@@ -192,10 +193,12 @@ def install_marketplace_commandes(g: dict) -> None:
         rows = (await db.execute(select(VendorProfile.id, VendorProfile.user_id, VendorProfile.data, User.bloque)
                                  .join(User, User.id == VendorProfile.user_id)
                                  .where(VendorProfile.user_id.in_(vendeur_ids)))).all()
+        suspendus = set((await db.execute(select(MarketplaceProfil.user_id).where(
+            MarketplaceProfil.user_id.in_(vendeur_ids), MarketplaceProfil.vendeur_statut == "suspendu"))).scalars())
         res = {}
         for pid, uid, data, bloque in rows:
             nom = ((data or {}).get("nom_boutique") or "").strip()
-            if nom and not bloque:
+            if nom and not bloque and uid not in suspendus:
                 res[uid] = {"nom": nom, "slug": slug_boutique(nom, pid), "email": (data or {}).get("email_contact") or ""}
         return res
 
@@ -277,6 +280,9 @@ def install_marketplace_commandes(g: dict) -> None:
         u = await _compte(db)
         if not body.cgv_acceptees:
             raise HTTPException(422, "Vous devez accepter les conditions générales de vente.")
+        profil = await assurer_profil(db, u)   # profil CLIENT créé à la première commande s'il n'existe pas encore
+        if not profil.client_actif:
+            raise HTTPException(403, "Votre profil client Marketplace est désactivé.")
         quantites: dict = {}
         for l in body.lignes:
             quantites[l.produit_id] = min(QUANTITE_MAX, quantites.get(l.produit_id, 0) + l.quantite)
@@ -389,7 +395,7 @@ def install_marketplace_commandes(g: dict) -> None:
     # ══════════ Vendeur ══════════
     async def _vendeur(db):
         u = await _compte(db)
-        if u.role not in ("vendeur", "admin"):
+        if not await vendeur_actif(db, u):
             raise HTTPException(403, "Réservé aux comptes vendeur.")
         return u
 
@@ -447,8 +453,10 @@ def install_marketplace_commandes(g: dict) -> None:
 
     # ══════════ Administration ══════════
     @api.get("/admin/marketplace/commandes")
-    async def admin_commandes_marketplace(statut: str = "", db: AsyncSession = Depends(get_db),
-                                          _role=Depends(g["exiger_role"]("admin"))):
+    async def admin_commandes_marketplace(statut: str = "", db: AsyncSession = Depends(get_db)):
+        # Administrateur Marketplace : administrateur central ET autorisation Marketplace explicite.
+        if not await admin_marketplace(db, await _compte(db)):
+            raise HTTPException(403, "Réservé aux administrateurs de la Marketplace.")
         q = select(CommerceOrder).where(CommerceOrder.kind == KIND)
         if statut:
             q = q.where(CommerceOrder.status == statut)

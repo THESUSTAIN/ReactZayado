@@ -50,6 +50,9 @@ function Shell({ children, menu }) {
       <header className="entete-navy sticky top-0 z-20 hidden items-center gap-3 lg:flex border-b border-white/5 px-4 py-3 backdrop-blur-xl sm:px-6" style={{ background: "rgba(11,26,61,0.6)" }}>
         <Store size={18} className="text-gold" />
         <h1 className="font-display text-lg font-bold text-offwhite sm:text-xl">Espace Vendeur</h1>
+        <a href="/auth/vers/marketplace" className="ml-auto rounded-full bg-[#294174] px-4 py-1.5 text-xs font-semibold text-white" data-testid="vendeur-acces-marketplace">
+          Accéder à la Marketplace
+        </a>
       </header>
       <main className="mx-auto max-w-4xl space-y-4 px-4 pb-24 pt-5 sm:px-6">{children}</main>
     </div>

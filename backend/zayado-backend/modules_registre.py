@@ -94,6 +94,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     # Espace vendeur façon Dokan : tableau de bord, commission, suivi, reversements
     ModuleMetier("vendeur_dokan_ext", "install_vendeur_dokan", "marketplace"),
     # Catalogue public de la vitrine Martfury (frontend/zayado-marketplace) : produits en ligne, rayons, boutiques
+    # Profils de la Marketplace (CLIENT / VENDEUR / ADMIN) sur l'identité Zayado unique, sans toucher users.role
+    ModuleMetier("marketplace_acces_ext", "install_marketplace_acces", "marketplace"),
     ModuleMetier("marketplace_ext", "install_marketplace", "marketplace"),
     # Commandes de la marketplace : panier multi-vendeurs, paiement (fournisseur actif), suivi, ventes des vendeurs
     ModuleMetier("marketplace_commandes_ext", "install_marketplace_commandes", "marketplace"),
@@ -171,6 +173,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("entreprise_ext", "install_entreprise", "organisation_entreprise"),
     ModuleMetier("comptes_admin_ext", "install_comptes_admin", "identite_acces"),
     ModuleMetier("sessions_domaines_ext", "install_sessions_domaines", "identite_acces"),
+    # Connexion Google / Facebook (OIDC, PKCE) rattachée à l'identité unique, sans fusion automatique risquée
+    ModuleMetier("identite_federee_ext", "install_identite_federee", "identite_acces"),
     ModuleMetier("agents_perso_ext", "install_agents_perso", "agents_ia"),
     ModuleMetier("agent_missions_ext", "install_agent_missions", "agents_ia"),
     ModuleMetier("cession_ext", "install_cession", "reprise_cession"),

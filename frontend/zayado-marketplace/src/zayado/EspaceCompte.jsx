@@ -13,6 +13,7 @@ const LIENS = [
     { text: 'Mon panier', url: '/account/shopping-cart', icon: 'icon-bag2' },
     { text: 'Mes favoris', url: '/account/wishlist', icon: 'icon-heart' },
     { text: 'Comparateur', url: '/account/compare', icon: 'icon-chart-bars' },
+    { text: 'Ma boutique', url: '/vendor/onboarding', icon: 'icon-store' },
 ];
 
 /** Cadre des pages « Mon compte » (barre latérale Martfury) ; exige une session valide. */

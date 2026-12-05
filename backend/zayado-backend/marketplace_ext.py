@@ -31,6 +31,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from services_partages.socle.db import get_db
 
+from marketplace_acces_ext import MarketplaceProfil
+
 TAILLE_DEFAUT = 12
 TAILLE_MAX = 48
 IDS_MAX = 100
@@ -77,6 +79,9 @@ def install_marketplace(g: dict) -> None:
             select(VendorProfile.id, VendorProfile.user_id, VendorProfile.data)
             .join(User, User.id == VendorProfile.user_id)
             .where((User.bloque.is_(None)) | (User.bloque.is_(False)))
+            # Boutique suspendue par un administrateur Marketplace : retirée de la vitrine (l'App n'est pas touchée).
+            .where(VendorProfile.user_id.not_in(select(MarketplaceProfil.user_id)
+                                                .where(MarketplaceProfil.vendeur_statut == "suspendu")))
         )).all()
         res = {}
         for pid, uid, data in lignes:

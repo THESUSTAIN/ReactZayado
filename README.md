@@ -2030,10 +2030,10 @@ Versions lues dans les fichiers du dossier. **Exacte** = version figée (`==` ou
 - **trois interfaces web statiques** (React + Vite) servies par nginx, qui relaient `/api` vers l'API
   privée : les navigateurs ne parlent qu'à leur propre domaine ;
 - un **service WhatsApp** Node indépendant, joint par l'API sur le réseau privé ;
-- une **base MariaDB / MySQL** unique (113 tables d'après l'inventaire de référence).
+- une **base MariaDB / MySQL** unique (118 tables d'après l'inventaire de référence).
 
 Inventaire de référence (`tests/reference/`, vérifié par `python tests/reference/inventaire.py --verifier`) :
-**677 routes HTTP, 113 tables, 62 modules métier**, 161 variables d'environnement lues par le
+**693 routes HTTP, 118 tables, 64 modules métier**, 164 variables d'environnement lues par le
 backend, 7 par le frontend principal, 8 par le service WhatsApp.
 
 ### 3.2 Diagramme (architecture constatée dans les fichiers)
@@ -2054,7 +2054,7 @@ flowchart LR
     API["zayado-api<br/>FastAPI · RUN_CRONS=0"]
     WK["zayado-worker<br/>même image · RUN_CRONS=1"]
     WA["whatsapp<br/>Node + Chromium<br/>volume /data"]
-    DB[("MariaDB / MySQL<br/>113 tables")]
+    DB[("MariaDB / MySQL<br/>118 tables")]
     BK["sauvegardes<br/>mariadb-dump → disque / S3"]
   end
 
