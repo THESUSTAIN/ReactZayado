@@ -1218,6 +1218,38 @@
    "ix_documents_coll_user"
   ]
  },
+ "email_config": {
+  "application": "services_partages",
+  "colonnes": {
+   "champs_publics": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "cle": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "secrets_chiffres": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "notifications",
+  "index": []
+ },
  "emails_ia_brouillons": {
   "application": "zayado",
   "colonnes": {

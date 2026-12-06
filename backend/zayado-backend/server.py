@@ -152,6 +152,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 # Support juridique du Copilote (détection, sources officielles, prompt, repli)
 import sso_config_ext as _sso  # noqa: E402 — méthodes de connexion et identifiants OAuth (Admin › Configuration des SSO)
+import email_config_ext as _email_conf  # noqa: E402 — fournisseur d'e-mails global (Admin › Configuration des SSO)
+# Le lien magique (App et Marketplace) est opérationnel seulement si un e-mail peut partir.
+_sso._ENVOI_EMAIL["possible"] = _email_conf.operationnel
 from juridique_ext import est_question_juridique, sources_pour, prompt_juridique, repli_juridique, suit_un_sujet_juridique
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
@@ -487,8 +490,17 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
     une fois ce relais coupé, les invitations partaient « dans le vide » sans que l'admin le sache.
     """
     _assert_safe_email(subject, html)
-    brevo_key = os.environ.get("BREVO_API_KEY", "")
     erreurs = []
+    nom = _marque_val("nom_expediteur") or EMAIL_FROM_NAME
+    # Fournisseur choisi dans Admin › Configuration des SSO › Fournisseur d'e-mails ; sinon comportement historique.
+    try:
+        choisi = await _email_conf.envoyer(a=to, sujet=subject, html=html, nom_defaut=nom)
+    except _email_conf.EnvoiImpossible as e:
+        logger.error("E-mail : %s", e)
+        choisi, erreurs = None, [str(e)]
+    if choisi is not None and choisi != _email_conf.AUTOMATIQUE:
+        return choisi
+    brevo_key = os.environ.get("BREVO_API_KEY", "") if choisi == _email_conf.AUTOMATIQUE else ""
     if brevo_key:
         payload = {
             "sender": {"email": os.environ.get("BREVO_SENDER_EMAIL", "noreply@zayado.net"), "name": _marque_val("nom_expediteur") or EMAIL_FROM_NAME},
@@ -3050,7 +3062,11 @@ async def connexion_oauth_start(provider: str, redirect_uri: Optional[str] = Non
         etat_stockage = _pyjwt.encode({"uid": uid_stockage, "p": provider, "exp": int(time.time()) + 900},
                                       JWT_SECRET, algorithm=JWT_ALGO)
     # Stockage (Drive/OneDrive) : retour sur le backend, qui garde les jetons.
-    ru = _oauth_callback_url(provider, request) if (storage or not redirect_uri) else redirect_uri
+    # Adresses de retour : celles saisies dans Admin › Configuration des SSO (ou leurs variables), sinon calculées.
+    if storage:
+        ru = _sso.retour(provider, "retour_stockage", request)
+    else:
+        ru = _sso.valeur(provider, "retour_app") or redirect_uri or _sso.retour(provider, "retour_stockage", request)
     if provider == "google":
         params = {"client_id": cid, "redirect_uri": ru, "response_type": "code",
                   "scope": "openid email profile" + (" https://www.googleapis.com/auth/drive.file" if storage else ""),
@@ -3076,18 +3092,6 @@ async def connexion_oauth_start(provider: str, redirect_uri: Optional[str] = Non
         base = f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize"
     from urllib.parse import urlencode
     return {"configured": True, "authorization_url": f"{base}?{urlencode(params)}"}
-
-
-def _oauth_callback_url(provider: str, request: Request = None) -> str:
-    """URL de retour OAuth côté backend. BACKEND_PUBLIC_URL si défini, sinon
-    déduite de la requête (Host transmis par nginx) — en https hors localhost,
-    car Railway termine le TLS avant nginx (qui verrait sinon « http »)."""
-    base = os.environ.get("BACKEND_PUBLIC_URL", "").rstrip("/")
-    if not base and request is not None:
-        host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
-        proto = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
-        base = f"{proto}://{host}" if host else ""
-    return f"{base}/api/connexion/oauth/{provider}/callback"
 
 
 def _frontend_url() -> str:
@@ -3186,7 +3190,7 @@ async def connexion_oauth_callback(provider: str, code: Optional[str] = None, st
         if not uid_stockage:
             return RedirectResponse(f"{frontend}/parametres?cloud_erreur=expire#connexions")
     try:
-        email, token_data, access_token = await _oauth_echange(provider, code, _oauth_callback_url(provider, request))
+        email, token_data, access_token = await _oauth_echange(provider, code, _sso.retour(provider, "retour_stockage", request))
         if storage:
             provider_key = f"{provider}_drive"
             conn = await _get_connection(db, provider_key, uid=uid_stockage)
@@ -3235,16 +3239,16 @@ async def connexion_oauth_config(request: Request):
             "google": {
                 "configured": _cfg("google"),
                 "redirect_uris": {
-                    "login_sso": f"{frontend}/login",
-                    "storage_drive": _oauth_callback_url("google", request),
+                    "login_sso": _sso.retour("google", "retour_app", request),
+                    "storage_drive": _sso.retour("google", "retour_stockage", request),
                 },
             },
             "microsoft": {
                 "configured": _cfg("microsoft"),
                 "tenant": _sso.valeur("microsoft", "tenant", "common"),
                 "redirect_uris": {
-                    "login_sso": f"{frontend}/login",
-                    "storage_onedrive": _oauth_callback_url("microsoft", request),
+                    "login_sso": _sso.retour("microsoft", "retour_app", request),
+                    "storage_onedrive": _sso.retour("microsoft", "retour_stockage", request),
                 },
             },
         },
@@ -3271,7 +3275,8 @@ async def connexion_oauth_echange(provider: str, body: OAuthEchangeIn, db: Async
         raise HTTPException(400, "Flux de stockage : utiliser le retour backend.")
     await _sso.exiger(db, provider, "app")
     try:
-        email, token_data, _ = await _oauth_echange(provider, body.code, body.redirect_uri)
+        # Même adresse qu'à l'autorisation : celle configurée si elle existe, sinon celle de la page.
+        email, token_data, _ = await _oauth_echange(provider, body.code, _sso.valeur(provider, "retour_app") or body.redirect_uri)
     except HTTPException:
         raise
     except Exception as e:  # noqa: BLE001
@@ -3307,7 +3312,7 @@ async def connexion_lien(body: LienIn, request: Request = None, db: AsyncSession
         from urllib.parse import quote
         lien += f"&next={quote(suite, safe='')}"
     envoye = False
-    if lien and (EMAIL_KEY or os.environ.get("BREVO_API_KEY")):
+    if lien and _email_conf.operationnel():
         html = _email_wrap(
             '<p>Bonjour,</p>'
             '<p>Voici ton lien de connexion à Zayado. Il est valable 15 minutes et ne fonctionne qu\'une fois.</p>'

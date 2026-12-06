@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { KeyRound, Server, Database, ShieldCheck, ShieldAlert, Loader2, Pencil, X, Copy, Trash2, CheckCircle2, CircleDashed, AlertTriangle, Info } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiGet, apiPut, errorMessage } from "@/lib/api";
+import AdminEmailFournisseur from "./AdminEmailFournisseur";
 
 // Admin › Paramètres › Configuration des SSO.
 // Le serveur décide de tout : source des identifiants (USER_BD_SSO_KEYS, jamais modifiable ici), états, refus des
@@ -110,8 +111,11 @@ function Copier({ texte }) {
   );
 }
 
+/** Valeurs de départ du formulaire : champs publics préremplis, secrets toujours vides. */
+const valeursInitiales = (methode) => Object.fromEntries(methode.champs.filter((c) => !c.secret).map((c) => [c.id, c.valeur || ""]));
+
 function Edition({ methode, config, onFermer, onMaj }) {
-  const [valeurs, setValeurs] = useState({});
+  const [valeurs, setValeurs] = useState(() => valeursInitiales(methode));
   const [envoi, setEnvoi] = useState(false);
   const premier = useRef(null);
   const base = config.source === "base";
@@ -126,12 +130,17 @@ function Edition({ methode, config, onFermer, onMaj }) {
 
   async function enregistrer(e) {
     e.preventDefault();
-    const envoyees = Object.fromEntries(Object.entries(valeurs).filter(([, v]) => v.trim()));
+    // Secret : envoyé seulement s'il est saisi. Champ public : envoyé s'il a changé (vidé = retour à la valeur par défaut).
+    const envoyees = Object.fromEntries(methode.champs
+      .filter((c) => (c.secret ? (valeurs[c.id] || "").trim() : (valeurs[c.id] ?? "").trim() !== (c.valeur || "")))
+      .map((c) => [c.id, (valeurs[c.id] || "").trim()]));
     if (!Object.keys(envoyees).length) { toast.message("Aucune modification à enregistrer."); return; }
     setEnvoi(true);
     try {
-      onMaj(await apiPut(`/admin/sso/${methode.id}/identifiants`, { valeurs: envoyees }));
-      setValeurs({});   // jamais de secret gardé dans le formulaire
+      const maj = await apiPut(`/admin/sso/${methode.id}/identifiants`, { valeurs: envoyees });
+      onMaj(maj);
+      const nouvelle = maj.methodes?.find((m) => m.id === methode.id);
+      setValeurs(nouvelle ? valeursInitiales(nouvelle) : {});   // jamais de secret gardé dans le formulaire
       toast.success("Identifiants enregistrés (secrets chiffrés côté serveur).");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -153,7 +162,49 @@ function Edition({ methode, config, onFermer, onMaj }) {
     }
   }
 
-  const adresses = Object.entries(methode.adresses_retour || {});
+  const identifiantsChamps = methode.champs.filter((c) => c.groupe !== "retour");
+  const retours = methode.champs.filter((c) => c.groupe === "retour");
+  const champ = (c, i) => (
+    <div key={c.id}>
+      <label htmlFor={`sso-${methode.id}-${c.id}`} className="flex items-center justify-between gap-2 text-xs font-medium text-offwhite/80">
+        <span>{c.libelle}{c.requis ? "" : " (facultatif)"}</span>
+        <Pastille ton={c.configure ? "ok" : "neutre"}>{c.configure ? (c.secret ? "Secret enregistré" : "Renseigné") : "Absent"}</Pastille>
+      </label>
+      {saisie ? (
+        <input id={`sso-${methode.id}-${c.id}`} ref={i === 0 ? premier : undefined} className={`${CHAMP} mt-1`}
+               type={c.secret ? "password" : "text"} autoComplete={c.secret ? "new-password" : "off"} spellCheck={false}
+               value={valeurs[c.id] ?? ""} onChange={(e) => setValeurs((v) => ({ ...v, [c.id]: e.target.value }))}
+               placeholder={c.secret ? (c.configure ? "•••••••• enregistré — laisser vide pour conserver" : "Saisir le secret") : ""}
+               data-testid={`sso-champ-${methode.id}-${c.id}`} />
+      ) : (
+        <p className="mt-1 break-all rounded-lg border border-white/5 bg-white/5 px-3 py-2 font-mono text-xs text-offwhite/70">
+          {c.secret ? (c.configure ? "••••••••" : "—") : (c.valeur || "—")}
+          {c.variable ? <span className="ml-2 font-sans text-offwhite/45">({c.variable})</span> : null}
+        </p>
+      )}
+    </div>
+  );
+  const retour = (c) => {
+    const effective = (saisie ? (valeurs[c.id] || "").trim() : c.valeur) || c.defaut || "";
+    return (
+      <div key={c.id} className="rounded-lg bg-white/5 p-3" data-testid={`sso-retour-${methode.id}-${c.id}`}>
+        <label htmlFor={`sso-${methode.id}-${c.id}`} className="flex items-center justify-between gap-2 text-xs font-medium text-offwhite/80">
+          <span><span className="mr-1 text-offwhite/50">{c.application === "app" ? "Zayado App" : "Marketplace"} ·</span>{c.libelle.replace("Adresse de retour — ", "")}</span>
+          <Pastille ton={c.configure ? "ok" : "neutre"}>{c.configure ? "Personnalisée" : "Par défaut"}</Pastille>
+        </label>
+        {saisie ? (
+          <input id={`sso-${methode.id}-${c.id}`} className={`${CHAMP} mt-1 font-mono text-xs`} type="url" inputMode="url" autoComplete="off" spellCheck={false}
+                 value={valeurs[c.id] ?? ""} onChange={(e) => setValeurs((v) => ({ ...v, [c.id]: e.target.value }))}
+                 placeholder={c.defaut ? `Par défaut : ${c.defaut}` : "https://…"} data-testid={`sso-champ-${methode.id}-${c.id}`} />
+        ) : null}
+        <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+          <code className="min-w-0 break-all text-offwhite/70">{effective || "— adresse publique inconnue : à saisir"}</code>
+          {effective ? <Copier texte={effective} /> : null}
+        </div>
+        {c.variable ? <p className="mt-1 text-[11px] text-offwhite/45">Variable : {c.variable}{c.configure ? "" : " (absente : adresse calculée)"}</p> : null}
+      </div>
+    );
+  };
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onMouseDown={(e) => { if (e.target === e.currentTarget) onFermer(); }}>
       <aside role="dialog" aria-modal="true" aria-labelledby="sso-edition-titre" data-testid={`sso-edition-${methode.id}`}
@@ -183,11 +234,18 @@ function Edition({ methode, config, onFermer, onMaj }) {
           })}
         </div>
 
+        {methode.id === "lien_magique" ? (
+          <button type="button" data-testid="sso-vers-email"
+                  onClick={() => { onFermer(); setTimeout(() => document.getElementById("email-fournisseur")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
+                  className={`${BOUTON} mt-5 w-full justify-center bg-[#DEC2A3] text-[#11223f]`}>
+            Configurer le fournisseur d'e-mails (SMTP ou API)
+          </button>
+        ) : null}
         {!methode.identifiants_requis ? (
           <p className="mt-5 flex items-start gap-2 rounded-lg bg-white/5 p-3 text-sm text-offwhite/75">
             <Info size={16} className="mt-0.5 shrink-0" />
             Cette méthode n'utilise pas d'identifiants OAuth : elle s'active ou se désactive par application avec les interrupteurs.
-            {methode.id === "lien_magique" ? " Elle a besoin d'un service d'envoi d'e-mails configuré sur le serveur." : ""}
+            {methode.id === "lien_magique" ? " Elle utilise le fournisseur d'e-mails commun aux deux applications." : ""}
           </p>
         ) : (
           <form className="mt-5 space-y-4" onSubmit={enregistrer} data-testid={`sso-formulaire-${methode.id}`}>
@@ -199,26 +257,17 @@ function Edition({ methode, config, onFermer, onMaj }) {
             ) : !config.chiffrement.operationnel ? (
               <p className="rounded-lg bg-red-500/10 p-3 text-xs text-red-300">Saisie bloquée : {config.chiffrement.message}</p>
             ) : null}
-            {methode.champs.map((c, i) => (
-              <div key={c.id}>
-                <label htmlFor={`sso-${methode.id}-${c.id}`} className="flex items-center justify-between gap-2 text-xs font-medium text-offwhite/80">
-                  <span>{c.libelle}{c.requis ? "" : " (facultatif)"}</span>
-                  <Pastille ton={c.configure ? "ok" : "neutre"}>{c.configure ? (c.secret ? "Secret enregistré" : "Renseigné") : "Absent"}</Pastille>
-                </label>
-                {saisie ? (
-                  <input id={`sso-${methode.id}-${c.id}`} ref={i === 0 ? premier : undefined} className={`${CHAMP} mt-1`}
-                         type={c.secret ? "password" : "text"} autoComplete={c.secret ? "new-password" : "off"} spellCheck={false}
-                         value={valeurs[c.id] ?? ""} onChange={(e) => setValeurs((v) => ({ ...v, [c.id]: e.target.value }))}
-                         placeholder={c.secret ? (c.configure ? "•••••••• enregistré — laisser vide pour conserver" : "Saisir le secret") : (c.valeur || "")}
-                         data-testid={`sso-champ-${methode.id}-${c.id}`} />
-                ) : (
-                  <p className="mt-1 break-all rounded-lg border border-white/5 bg-white/5 px-3 py-2 font-mono text-xs text-offwhite/70">
-                    {c.secret ? (c.configure ? "••••••••" : "—") : (c.valeur || "—")}
-                    {c.variable ? <span className="ml-2 font-sans text-offwhite/45">({c.variable})</span> : null}
-                  </p>
-                )}
+            {identifiantsChamps.map(champ)}
+            {retours.length ? (
+              <div className="space-y-2 pt-2" data-testid={`sso-retours-${methode.id}`}>
+                <p className="text-xs font-semibold text-offwhite/80">Adresses de retour à déclarer chez le fournisseur</p>
+                <p className="text-[11px] text-offwhite/55">
+                  {saisie ? "Modifiables : laissez vide pour l'adresse calculée. Le serveur utilise exactement l'adresse affichée, à l'autorisation comme à l'échange du code."
+                          : "Modifiables dans les variables indiquées (mode variables d'environnement)."}
+                </p>
+                {retours.map(retour)}
               </div>
-            ))}
+            ) : null}
             {saisie ? (
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button type="submit" disabled={envoi} className={`${BOUTON} bg-[#DEC2A3] text-[#11223f]`} data-testid={`sso-enregistrer-${methode.id}`}>
@@ -232,19 +281,6 @@ function Edition({ methode, config, onFermer, onMaj }) {
           </form>
         )}
 
-        {adresses.length ? (
-          <div className="mt-6">
-            <p className="text-xs font-semibold text-offwhite/80">Adresses de retour à déclarer chez le fournisseur</p>
-            <ul className="mt-2 space-y-1.5">
-              {adresses.flatMap(([a, urls]) => urls.map((u) => (
-                <li key={u} className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs">
-                  <span className="min-w-0 break-all"><span className="mr-2 text-offwhite/50">{a === "app" ? "Zayado App" : "Marketplace"}</span><code>{u}</code></span>
-                  <Copier texte={u} />
-                </li>
-              )))}
-            </ul>
-          </div>
-        ) : null}
       </aside>
     </div>
   );
@@ -260,6 +296,12 @@ export default function AdminSso() {
   const charger = useCallback(() => apiGet("/admin/sso/config").then((c) => { setConfig(c); setErreur(""); })
     .catch((e) => setErreur(errorMessage(e))), []);
   useEffect(() => { charger(); }, [charger]);
+  // Le fournisseur d'e-mails change l'état « opérationnel » du lien magique : on relit les SSO (sans boucle au 1er chargement).
+  const premierChargementEmail = useRef(true);
+  const rechargerSso = useCallback(() => {
+    if (premierChargementEmail.current) { premierChargementEmail.current = false; return; }
+    charger();
+  }, [charger]);
 
   async function basculer(m, application) {
     const actif = !m.applications[application].active;
@@ -332,6 +374,9 @@ export default function AdminSso() {
         <p className="mt-4 text-xs text-offwhite/50">
           Zayado Admin et Zayado Entreprise utilisent l'écran de connexion de Zayado App. Une application garde toujours au moins une méthode opérationnelle.
         </p>
+      </Carte>
+      <Carte id="email-fournisseur" className="scroll-mt-6">
+        <AdminEmailFournisseur onChange={rechargerSso} />
       </Carte>
       {enEdition ? <Edition methode={enEdition} config={config} onFermer={fermer} onMaj={setConfig} /> : null}
     </div>

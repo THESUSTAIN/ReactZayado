@@ -68,14 +68,36 @@ METHODES = {
         ("scope", "Portée (scope) — « openid email profile » par défaut", False, False))},
     "lien_magique": {"libelle": "Lien magique par e-mail", "champs": ()},
 }
+# Adresses de retour (redirect URI) déclarées chez le fournisseur : facultatives, non secrètes, éditables.
+# Vides : adresse calculée (FRONTEND_PUBLIC_URL, BACKEND_PUBLIC_URL, URL_ESPACE_MARKETPLACE), comme avant.
+#   retour_app         connexion de Zayado App (écran /login, qui renvoie le code au serveur) ;
+#   retour_stockage    branchement Google Drive / OneDrive (retour sur le serveur, qui garde les jetons) ;
+#   retour_marketplace connexion de la Marketplace (retour sur le serveur via l'adresse de la Marketplace).
+RETOURS = {
+    "google": (("retour_app", "Connexion Zayado App", "app"), ("retour_stockage", "Google Drive (dépôt de documents)", "app"),
+               ("retour_marketplace", "Connexion Marketplace", "marketplace")),
+    "microsoft": (("retour_app", "Connexion Zayado App", "app"), ("retour_stockage", "OneDrive / SharePoint (dépôt de documents)", "app"),
+                  ("retour_marketplace", "Connexion Marketplace", "marketplace")),
+    "facebook": (("retour_marketplace", "Connexion Marketplace", "marketplace"),),
+    "thesustain": (("retour_app", "Connexion Zayado App", "app"), ("retour_marketplace", "Connexion Marketplace", "marketplace")),
+}
+for _m, _retours in RETOURS.items():
+    METHODES[_m]["champs"] += tuple((c, f"Adresse de retour — {lib}", False, False) for c, lib, _a in _retours)
+CHAMPS_RETOUR = {"retour_app", "retour_stockage", "retour_marketplace"}
 VARIABLES = {
-    "google": {"client_id": "GOOGLE_CLIENT_ID", "client_secret": "GOOGLE_CLIENT_SECRET"},
-    "microsoft": {"client_id": "MICROSOFT_CLIENT_ID", "client_secret": "MICROSOFT_CLIENT_SECRET", "tenant": "MICROSOFT_TENANT"},
-    "facebook": {"client_id": "FACEBOOK_CLIENT_ID", "client_secret": "FACEBOOK_CLIENT_SECRET"},
+    "google": {"client_id": "GOOGLE_CLIENT_ID", "client_secret": "GOOGLE_CLIENT_SECRET",
+               "retour_app": "GOOGLE_LOGIN_REDIRECT_URI", "retour_stockage": "GOOGLE_DRIVE_REDIRECT_URI",
+               "retour_marketplace": "GOOGLE_MARKETPLACE_REDIRECT_URI"},
+    "microsoft": {"client_id": "MICROSOFT_CLIENT_ID", "client_secret": "MICROSOFT_CLIENT_SECRET", "tenant": "MICROSOFT_TENANT",
+                  "retour_app": "MICROSOFT_LOGIN_REDIRECT_URI", "retour_stockage": "MICROSOFT_ONEDRIVE_REDIRECT_URI",
+                  "retour_marketplace": "MICROSOFT_MARKETPLACE_REDIRECT_URI"},
+    "facebook": {"client_id": "FACEBOOK_CLIENT_ID", "client_secret": "FACEBOOK_CLIENT_SECRET",
+                 "retour_marketplace": "FACEBOOK_MARKETPLACE_REDIRECT_URI"},
     "thesustain": {"client_id": "THESUSTAIN_CLIENT_ID", "client_secret": "THESUSTAIN_CLIENT_SECRET",
                    "oidc_issuer": "THESUSTAIN_OIDC_ISSUER", "authorize_url": "THESUSTAIN_OAUTH_AUTHORIZE_URL",
                    "token_url": "THESUSTAIN_OAUTH_TOKEN_URL", "userinfo_url": "THESUSTAIN_OAUTH_USERINFO_URL",
-                   "scope": "THESUSTAIN_OAUTH_SCOPE"},
+                   "scope": "THESUSTAIN_OAUTH_SCOPE",
+                   "retour_app": "THESUSTAIN_LOGIN_REDIRECT_URI", "retour_marketplace": "THESUSTAIN_MARKETPLACE_REDIRECT_URI"},
 }
 # Ce que chaque écran de connexion sait réellement faire aujourd'hui.
 PRISE_EN_CHARGE = {
@@ -174,16 +196,25 @@ def _ligne(methode: str) -> dict:
 def _env(methode: str) -> dict:
     # Lectures littérales, une par variable (l'inventaire de référence les retrouve).
     lues = {
-        "google": lambda: {"client_id": os.environ.get("GOOGLE_CLIENT_ID"), "client_secret": os.environ.get("GOOGLE_CLIENT_SECRET")},
+        "google": lambda: {"client_id": os.environ.get("GOOGLE_CLIENT_ID"), "client_secret": os.environ.get("GOOGLE_CLIENT_SECRET"),
+                           "retour_app": os.environ.get("GOOGLE_LOGIN_REDIRECT_URI"),
+                           "retour_stockage": os.environ.get("GOOGLE_DRIVE_REDIRECT_URI"),
+                           "retour_marketplace": os.environ.get("GOOGLE_MARKETPLACE_REDIRECT_URI")},
         "microsoft": lambda: {"client_id": os.environ.get("MICROSOFT_CLIENT_ID"), "client_secret": os.environ.get("MICROSOFT_CLIENT_SECRET"),
-                              "tenant": os.environ.get("MICROSOFT_TENANT")},
-        "facebook": lambda: {"client_id": os.environ.get("FACEBOOK_CLIENT_ID"), "client_secret": os.environ.get("FACEBOOK_CLIENT_SECRET")},
+                              "tenant": os.environ.get("MICROSOFT_TENANT"),
+                              "retour_app": os.environ.get("MICROSOFT_LOGIN_REDIRECT_URI"),
+                              "retour_stockage": os.environ.get("MICROSOFT_ONEDRIVE_REDIRECT_URI"),
+                              "retour_marketplace": os.environ.get("MICROSOFT_MARKETPLACE_REDIRECT_URI")},
+        "facebook": lambda: {"client_id": os.environ.get("FACEBOOK_CLIENT_ID"), "client_secret": os.environ.get("FACEBOOK_CLIENT_SECRET"),
+                             "retour_marketplace": os.environ.get("FACEBOOK_MARKETPLACE_REDIRECT_URI")},
         "thesustain": lambda: {"client_id": os.environ.get("THESUSTAIN_CLIENT_ID"), "client_secret": os.environ.get("THESUSTAIN_CLIENT_SECRET"),
                                "oidc_issuer": os.environ.get("THESUSTAIN_OIDC_ISSUER"),
                                "authorize_url": os.environ.get("THESUSTAIN_OAUTH_AUTHORIZE_URL"),
                                "token_url": os.environ.get("THESUSTAIN_OAUTH_TOKEN_URL"),
                                "userinfo_url": os.environ.get("THESUSTAIN_OAUTH_USERINFO_URL"),
-                               "scope": os.environ.get("THESUSTAIN_OAUTH_SCOPE")},
+                               "scope": os.environ.get("THESUSTAIN_OAUTH_SCOPE"),
+                               "retour_app": os.environ.get("THESUSTAIN_LOGIN_REDIRECT_URI"),
+                               "retour_marketplace": os.environ.get("THESUSTAIN_MARKETPLACE_REDIRECT_URI")},
     }.get(methode)
     return {c: (v or "").strip() for c, v in (lues() if lues else {}).items()}
 
@@ -208,6 +239,34 @@ def valeur(methode: str, champ: str, defaut: str = "") -> str:
         return identifiants(methode).get(champ) or defaut
     except ChiffrementIndisponible:
         return defaut
+
+
+def _base_front() -> str:
+    return (os.environ.get("FRONTEND_PUBLIC_URL") or os.environ.get("PUBLIC_FRONTEND_URL") or "").rstrip("/")
+
+
+def retour_par_defaut(methode: str, champ: str, request: Optional[Request] = None) -> str:
+    """Adresse de retour calculée (celle d'avant, sans saisie) ; '' si les adresses publiques ne sont pas connues."""
+    if champ == "retour_app":
+        return f"{_base_front()}/login" if _base_front() else ""
+    if champ == "retour_stockage":
+        base = (os.environ.get("BACKEND_PUBLIC_URL") or "").rstrip("/")
+        if not base and request is not None:
+            host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+            proto = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
+            base = f"{proto}://{host}" if host else ""
+        return f"{base}/api/connexion/oauth/{methode}/callback" if base else ""
+    if champ == "retour_marketplace":
+        from sessions_domaines_ext import origines_espaces
+        mp = origines_espaces().get("marketplace")
+        return f"{mp}/api/identite/oauth/{methode}/retour" if mp else ""
+    return ""
+
+
+def retour(methode: str, champ: str, request: Optional[Request] = None) -> str:
+    """Adresse de retour EFFECTIVE : saisie (base) ou variable (env) si présente, sinon calculée.
+    La même valeur sert à l'autorisation et à l'échange du code (le fournisseur exige l'égalité exacte)."""
+    return valeur(methode, champ) or retour_par_defaut(methode, champ, request)
 
 
 def _complet(methode: str, v: dict) -> bool:
@@ -277,6 +336,7 @@ def disponibles(application: str) -> dict:
 # ─────────────── Administration ───────────────
 
 _URL = re.compile(r"^https://[^\s/]+(/[^\s]*)?$")
+_URL_LOCALE = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d+)?(/[^\s]*)?$")
 
 
 def _valider(methode: str, valeurs: dict) -> list:
@@ -291,6 +351,12 @@ def _valider(methode: str, valeurs: dict) -> list:
     for c in ("oidc_issuer", "authorize_url", "token_url", "userinfo_url"):
         if valeurs.get(c) and not _URL.match(valeurs[c]):
             e.append(f"{c} : adresse https:// attendue.")
+    libelles = {c: lib for c, lib, _a in RETOURS.get(methode, ())}
+    for c in CHAMPS_RETOUR:
+        v = valeurs.get(c)
+        if v and not (_URL.match(v) or _URL_LOCALE.match(v)):
+            e.append(f"Adresse de retour « {libelles.get(c, c)} » : adresse https:// complète attendue "
+                     "(http:// accepté seulement pour localhost).")
     if methode == "thesustain" and valeurs.get("authorize_url") and not valeurs.get("oidc_issuer") \
             and not (valeurs.get("token_url") and valeurs.get("userinfo_url")):
         e.append("Sans émetteur OIDC, les trois adresses (autorisation, jeton, userinfo) sont nécessaires.")
@@ -328,8 +394,6 @@ def install_sso_config(g: dict) -> None:
     api = g["api"]
     admin = Depends(g["exiger_role"]("admin"))
     User = g["User"]
-    # Mêmes clés d'envoi que send_email (server.py) : Emergent ou Brevo.
-    _ENVOI_EMAIL["possible"] = lambda: bool(os.environ.get("EMERGENT_EMAIL_KEY") or os.environ.get("BREVO_API_KEY"))
 
     app = g.get("app")
     if app is not None:
@@ -349,23 +413,20 @@ def install_sso_config(g: dict) -> None:
             db.add(l)
         return l
 
-    def _adresses_retour(methode: str) -> dict:
-        from sessions_domaines_ext import origines_espaces
-        urls = origines_espaces()
-        backend = (os.environ.get("BACKEND_PUBLIC_URL") or "").rstrip("/")
-        front = (os.environ.get("FRONTEND_PUBLIC_URL") or os.environ.get("PUBLIC_FRONTEND_URL") or "").rstrip("/")
-        res = {}
-        if methode in ("google", "microsoft", "thesustain") and front:
-            res["app"] = [f"{front}/login"] + ([f"{backend}/api/connexion/oauth/{methode}/callback"] if backend else [])
-        if methode in VARIABLES and urls.get("marketplace"):
-            res["marketplace"] = [f"{urls['marketplace']}/api/identite/oauth/{methode}/retour"]
+    def _adresses_retour(methode: str, request: Optional[Request]) -> dict:
+        """Adresses EFFECTIVES à déclarer chez le fournisseur, par application."""
+        res: dict = {}
+        for c, _lib, a in RETOURS.get(methode, ()):
+            v = retour(methode, c, request)
+            if v:
+                res.setdefault(a, []).append(v)
         return res
 
     async def _email(db, uid) -> Optional[str]:
         u = await db.get(User, uid) if uid else None
         return u.email if u else None
 
-    async def _vue(db: AsyncSession) -> dict:
+    async def _vue(db: AsyncSession, request: Optional[Request] = None) -> dict:
         await rafraichir(db, ttl=0)
         src = source()
         chiffre_ok, chiffre_msg = chiffrement_operationnel()
@@ -378,6 +439,8 @@ def install_sso_config(g: dict) -> None:
                 erreur = str(e)
             l = _ligne(m)
             champs = [{"id": c, "libelle": lib, "secret": sec, "requis": req, "configure": bool(valeurs.get(c)),
+                       **({"groupe": "retour", "defaut": retour_par_defaut(m, c, request),
+                           "application": next(a for cc, _l, a in RETOURS[m] if cc == c)} if c in CHAMPS_RETOUR else {}),
                        # Jamais la valeur d'un secret ; les champs publics (Client ID, tenant, adresses) sont montrés.
                        **({} if sec else {"valeur": valeurs.get(c, "")}),
                        **({"variable": VARIABLES[m][c]} if src == "env" else {})}
@@ -390,7 +453,7 @@ def install_sso_config(g: dict) -> None:
             methodes.append({
                 "id": m, "libelle": d["libelle"], "identifiants_requis": m in VARIABLES,
                 "configure": configure(m), "champs": champs, "erreur": erreur, "applications": applications,
-                "adresses_retour": _adresses_retour(m),
+                "adresses_retour": _adresses_retour(m, request),
                 "saisie_possible": src == "base" and chiffre_ok and m in VARIABLES,
                 "maj_le": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(l["maj_ts"])) if l.get("maj_ts") else None,
                 "maj_par": await _email(db, l.get("maj_par")),
@@ -407,15 +470,15 @@ def install_sso_config(g: dict) -> None:
             raise HTTPException(409, f"Impossible : {APPLICATIONS[application]} n'aurait plus aucune méthode de connexion opérationnelle.")
 
     @api.get("/admin/sso/config")
-    async def sso_config(db: AsyncSession = Depends(get_db), _r=admin):
-        return await _vue(db)
+    async def sso_config(request: Request, db: AsyncSession = Depends(get_db), _r=admin):
+        return await _vue(db, request)
 
     class ActivationIn(BaseModel):
         application: str = Field(pattern="^(app|marketplace)$")
         actif: bool
 
     @api.put("/admin/sso/{methode}/activation")
-    async def sso_activation(methode: str, body: ActivationIn, db: AsyncSession = Depends(get_db), _r=admin):
+    async def sso_activation(methode: str, body: ActivationIn, request: Request, db: AsyncSession = Depends(get_db), _r=admin):
         _connue(methode)
         await rafraichir(db, ttl=0)
         if not body.actif:
@@ -428,13 +491,13 @@ def install_sso_config(g: dict) -> None:
         l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
         await db.commit()
         log.info("SSO : %s %s pour %s.", methode, "activée" if body.actif else "désactivée", body.application)
-        return await _vue(db)
+        return await _vue(db, request)
 
     class IdentifiantsIn(BaseModel):
         valeurs: dict[str, str] = Field(default_factory=dict)
 
     @api.put("/admin/sso/{methode}/identifiants")
-    async def sso_identifiants(methode: str, body: IdentifiantsIn, db: AsyncSession = Depends(get_db), _r=admin):
+    async def sso_identifiants(methode: str, body: IdentifiantsIn, request: Request, db: AsyncSession = Depends(get_db), _r=admin):
         _connue(methode)
         if methode not in VARIABLES:
             raise HTTPException(422, "Cette méthode n'utilise pas d'identifiants OAuth.")
@@ -453,8 +516,12 @@ def install_sso_config(g: dict) -> None:
             actuelles = _en_base(methode)
         except ChiffrementIndisponible as e:
             raise HTTPException(503, str(e)) from None
-        # Champ vide = inchangé (un secret enregistré n'est jamais renvoyé, donc jamais ressaisi par erreur).
+        # Secret vide = inchangé (un secret enregistré n'est jamais renvoyé, donc jamais ressaisi par erreur).
+        # Champ public vidé = effacé (une adresse de retour revient alors à l'adresse calculée).
         fusion = {**actuelles, **{c: v.strip() for c, v in body.valeurs.items() if isinstance(v, str) and v.strip()}}
+        for c, v in body.valeurs.items():
+            if not connus[c] and isinstance(v, str) and not v.strip():
+                fusion.pop(c, None)
         erreurs = _valider(methode, fusion)
         if erreurs:
             raise HTTPException(422, " ".join(erreurs))
@@ -465,10 +532,10 @@ def install_sso_config(g: dict) -> None:
         l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
         await db.commit()
         log.info("SSO : identifiants %s enregistrés (secrets chiffrés) par %s.", methode, _uid())
-        return await _vue(db)
+        return await _vue(db, request)
 
     @api.delete("/admin/sso/{methode}/identifiants")
-    async def sso_effacer(methode: str, db: AsyncSession = Depends(get_db), _r=admin):
+    async def sso_effacer(methode: str, request: Request, db: AsyncSession = Depends(get_db), _r=admin):
         _connue(methode)
         if source() != "base":
             raise HTTPException(409, "Source « variables d'environnement » : rien n'est enregistré en base.")
@@ -483,4 +550,4 @@ def install_sso_config(g: dict) -> None:
         l.champs_publics, l.secrets_chiffres = None, None
         l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
         await db.commit()
-        return await _vue(db)
+        return await _vue(db, request)

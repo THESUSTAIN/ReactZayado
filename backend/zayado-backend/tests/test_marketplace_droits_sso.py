@@ -214,6 +214,57 @@ def test_journal_admin_sans_secret_sso(client, compte, env, sso_propre):
 
 
 
+def test_adresses_de_retour_editables_et_utilisees(client, compte, env, sso_propre, monkeypatch):
+    """Adresses de retour : calculées par défaut, saisissables en base, lues dans leurs variables en mode env,
+    et utilisées à l'identique pour l'autorisation et l'échange du code (App, Drive, Marketplace)."""
+    import identite_federee_ext as I
+    from tests.test_marketplace_identite import _debut, _params
+    _, h = compte(role="admin")
+    env(URL_ESPACE_MARKETPLACE=MP, FRONTEND_PUBLIC_URL="https://app.exemple.test", BACKEND_PUBLIC_URL="https://api.exemple.test",
+        GOOGLE_CLIENT_ID="cid.apps", GOOGLE_CLIENT_SECRET="sec")
+    g = lambda vue: next(x for x in vue["methodes"] if x["id"] == "google")  # noqa: E731
+    vue = g(client.get("/api/admin/sso/config", headers=h).json())
+    retours = {c["id"]: c for c in vue["champs"] if c.get("groupe") == "retour"}
+    assert set(retours) == {"retour_app", "retour_stockage", "retour_marketplace"}
+    assert retours["retour_stockage"]["variable"] == "GOOGLE_DRIVE_REDIRECT_URI"
+    assert retours["retour_stockage"]["defaut"] == "https://api.exemple.test/api/connexion/oauth/google/callback"
+    assert vue["adresses_retour"]["marketplace"] == [f"{MP}/api/identite/oauth/google/retour"]
+
+    # Mode env : GOOGLE_DRIVE_REDIRECT_URI est utilisée pour le Drive.
+    env(GOOGLE_DRIVE_REDIRECT_URI="https://api.exemple.test/drive/retour")
+    assert S.retour("google", "retour_stockage") == "https://api.exemple.test/drive/retour"
+    env(GOOGLE_DRIVE_REDIRECT_URI="")
+
+    # Mode base : saisie, validation, utilisation, puis retour à l'adresse calculée en vidant le champ.
+    env(USER_BD_SSO_KEYS="true", FERNET_KEY=Fernet.generate_key().decode())
+    url = "/api/admin/sso/google/identifiants"
+    assert client.put(url, headers=h, json={"valeurs": {"client_id": "cid.apps", "client_secret": "sec",
+                                                        "retour_marketplace": "ftp://mauvais"}}).status_code == 422
+    r = client.put(url, headers=h, json={"valeurs": {
+        "client_id": "cid.apps", "client_secret": "sec", "retour_app": "https://autre.exemple.test/login",
+        "retour_stockage": "https://api.exemple.test/drive/retour", "retour_marketplace": f"{MP}/api/identite/oauth/google/retour?v=2"}})
+    assert r.status_code == 200, r.text
+    assert g(r.json())["adresses_retour"]["app"] == ["https://autre.exemple.test/login", "https://api.exemple.test/drive/retour"]
+    # Marketplace : même adresse à l'autorisation et à l'échange.
+    assert _params(_debut(client, "google").json()["url"])["redirect_uri"] == f"{MP}/api/identite/oauth/google/retour?v=2"
+    assert I.adresse_retour("marketplace", "google") == f"{MP}/api/identite/oauth/google/retour?v=2"
+    # App : l'adresse configurée l'emporte sur celle envoyée par la page.
+    vus = {}
+
+    async def faux_echange(provider, code, redirect_uri):
+        vus["ru"] = redirect_uri
+        return None, {}, ""
+    monkeypatch.setattr(server, "_oauth_echange", faux_echange)
+    client.post("/api/connexion/oauth/google/echange", json={"code": "code-1234", "redirect_uri": "https://page.exemple.test/login"})
+    assert vus["ru"] == "https://autre.exemple.test/login"
+    debut_app = client.get("/api/connexion/oauth/google/start", params={"redirect_uri": "https://page.exemple.test/login"}).json()
+    assert "redirect_uri=https%3A%2F%2Fautre.exemple.test%2Flogin" in debut_app["authorization_url"]
+    # Vider le champ public = revenir à l'adresse calculée (le secret, lui, reste).
+    r = client.put(url, headers=h, json={"valeurs": {"retour_app": "", "retour_stockage": ""}})
+    assert g(r.json())["adresses_retour"]["app"] == ["https://app.exemple.test/login", "https://api.exemple.test/api/connexion/oauth/google/callback"]
+    assert S.identifiants("google")["client_secret"] == "sec"
+
+
 # ══════════ Microsoft et TheSustain sur la Marketplace ══════════
 def test_microsoft_marketplace_pkce_et_jamais_de_fusion_automatique(client, compte, env, monkeypatch):
     import identite_federee_ext as I

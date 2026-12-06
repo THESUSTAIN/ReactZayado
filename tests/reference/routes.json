@@ -400,11 +400,66 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/email/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/selection",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/email/test",
   "methodes": [
    "POST"
   ],
   "module": "espace_pro_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/{fournisseur}/identifiants",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/{fournisseur}/identifiants",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "email_config_ext",
   "roles": [
    "admin"
   ]

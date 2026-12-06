@@ -22,12 +22,14 @@ def test_inventaire_identique_au_referentiel():
     # + 3 routes : vérification de l'adresse e-mail (état, renvoi, confirmation) (2026-12-05)
     # + 2 routes : accès CLIENT Marketplace (liste, retrait / rétablissement) (2026-12-05)
     # + 6 routes : configuration des SSO (4) et utilisateurs Marketplace (2) (2026-12-06)
-    assert len(actuel["routes"]) == 704
+    # + 5 routes : fournisseur d'e-mails global (config, choix, identifiants ×2, essai) (2026-12-06)
+    assert len(actuel["routes"]) == 709
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
     # + verifications_email (2026-12-05, vérification de l'adresse e-mail)
     # + sso_methodes (2026-12-06, configuration des SSO)
-    assert len(actuel["tables"]) == 120
+    # + email_config (2026-12-06, fournisseur d'e-mails)
+    assert len(actuel["tables"]) == 121
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

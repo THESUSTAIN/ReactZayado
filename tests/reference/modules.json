@@ -166,6 +166,11 @@
    "ranger_document_drive"
   ]
  },
+ "email_config_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": []
+ },
  "emails_ia_ext": {
   "application": "zayado",
   "contexte": "acquisition_marketing",

@@ -222,3 +222,20 @@ Module : `paiements_ext.py` (contexte `offres_facturation`). Aucune route ni tab
 | variables `USER_BD_SSO_KEYS`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | — | lues par `sso_config_ext.py` uniquement |
 
 Module : `sso_config_ext.py` (contexte `identite_acces`). Aucune route ni table existante supprimée.
+
+## P. Fournisseur d'e-mails global et adresses de retour SSO éditables (2026-12-06)
+
+Écart voulu au référentiel, uniquement des **ajouts** :
+
+| Ajout | Accès | Rôle |
+|---|---|---|
+| `GET /api/admin/email/config` | admin | fournisseurs (9), modes SMTP / API, état, sans aucune valeur secrète |
+| `PUT /api/admin/email/selection` | admin | choisit le service qui envoie tous les e-mails (refusé s'il est incomplet) |
+| `PUT /api/admin/email/{fournisseur}/identifiants` | admin | identifiants chiffrés (FERNET_KEY), uniquement si `USER_BD_EMAIL_KEYS=true` (false si absente ou vide) |
+| `DELETE /api/admin/email/{fournisseur}/identifiants` | admin | efface les identifiants d'un fournisseur non utilisé |
+| `POST /api/admin/email/tester` | admin | e-mail d'essai vers l'administrateur connecté |
+| table `email_config` | — | choix du fournisseur et identifiants par fournisseur |
+| champs `retour_app`, `retour_stockage`, `retour_marketplace` de `sso_methodes` | — | adresses de retour OAuth éditables (dans `champs_publics`, aucune colonne ajoutée) |
+
+Module : `email_config_ext.py` (contexte `notifications`). `send_email` passe par le fournisseur choisi ;
+sans choix, comportement historique (Brevo puis relais Emergent). Aucune route ni table existante supprimée.

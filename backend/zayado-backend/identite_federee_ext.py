@@ -164,6 +164,8 @@ def tenant_microsoft() -> str:
 
 
 def adresse_retour(espace: str, fournisseur: str) -> Optional[str]:
+    if espace == "marketplace":   # adresse saisie dans Admin › Configuration des SSO, sinon calculée
+        return _sso.retour(fournisseur, "retour_marketplace") or None
     base = origines_espaces().get(espace)
     return f"{base}/api/identite/oauth/{fournisseur}/retour" if base else None
 
