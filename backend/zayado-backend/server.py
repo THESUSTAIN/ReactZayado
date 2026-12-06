@@ -13,6 +13,7 @@ import math
 import os
 import hashlib
 import re
+import secrets
 import ipaddress
 import time
 import uuid
@@ -155,6 +156,7 @@ import sso_config_ext as _sso  # noqa: E402 — méthodes de connexion et identi
 import email_config_ext as _email_conf  # noqa: E402 — fournisseur d'e-mails global (Admin › Configuration des SSO)
 # Le lien magique (App et Marketplace) est opérationnel seulement si un e-mail peut partir.
 _sso._ENVOI_EMAIL["possible"] = _email_conf.operationnel
+import email_modeles_ext as _email_modeles  # noqa: E402 — paramètres, templates et journal des e-mails par application
 from juridique_ext import est_question_juridique, sources_pour, prompt_juridique, repli_juridique, suit_un_sujet_juridique
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
@@ -483,18 +485,39 @@ def _email_wrap(inner_html: str, *, logo_url: str = "") -> str:
     )
 
 
-async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
-    """Envoie un e-mail : Brevo en priorité (fournisseur de production), relais Emergent en secours.
+async def send_email(*, to: str, subject: str, html: str, texte: str = "", application: str = "app",
+                     type_email: str = "autre", expediteur: Optional[dict] = None) -> Optional[str]:
+    """Envoie un e-mail et l'inscrit au journal des envois (Admin › Paramètres › E-mails).
+
+    `application` / `type_email` : origine de l'e-mail (journal) ; `expediteur` : {nom, adresse, repondre_a}
+    propres à l'application (Marketplace ou Zayado App), sinon ceux du fournisseur. Jamais de secret au journal.
+    """
+    etat = {"fournisseur": _email_conf.libelle_actif()}
+    try:
+        mid = await _send_email_brut(to=to, subject=subject, html=html, texte=texte, expediteur=expediteur or {}, etat=etat)
+    except Exception as e:  # noqa: BLE001 — journalisé puis relancé tel quel
+        detail = e.detail if isinstance(e, HTTPException) else (str(e) if isinstance(e, ValueError) else type(e).__name__)
+        await _email_modeles.journaliser(application=application, type_email=type_email, destinataire=to,
+                                         fournisseur=etat["fournisseur"], statut="echec", erreur=str(detail))
+        raise
+    await _email_modeles.journaliser(application=application, type_email=type_email, destinataire=to,
+                                     fournisseur=etat["fournisseur"], statut="envoye", message_id=mid)
+    return mid
+
+
+async def _send_email_brut(*, to: str, subject: str, html: str, texte: str, expediteur: dict, etat: dict) -> Optional[str]:
+    """Fournisseur choisi (Admin › Paramètres › E-mails) ; sinon Brevo (variables) puis relais Emergent en secours.
 
     Avant : le relais Emergent passait en premier dès que EMERGENT_EMAIL_KEY existait ;
     une fois ce relais coupé, les invitations partaient « dans le vide » sans que l'admin le sache.
     """
     _assert_safe_email(subject, html)
     erreurs = []
-    nom = _marque_val("nom_expediteur") or EMAIL_FROM_NAME
-    # Fournisseur choisi dans Admin › Configuration des SSO › Fournisseur d'e-mails ; sinon comportement historique.
+    nom = expediteur.get("nom") or _marque_val("nom_expediteur") or EMAIL_FROM_NAME
     try:
-        choisi = await _email_conf.envoyer(a=to, sujet=subject, html=html, nom_defaut=nom)
+        choisi = await _email_conf.envoyer(a=to, sujet=subject, html=html, nom_defaut=nom, texte=texte,
+                                           de=expediteur.get("adresse") or "", nom=expediteur.get("nom") or "",
+                                           repondre_a=expediteur.get("repondre_a") or "")
     except _email_conf.EnvoiImpossible as e:
         logger.error("E-mail : %s", e)
         choisi, erreurs = None, [str(e)]
@@ -502,10 +525,15 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
         return choisi
     brevo_key = os.environ.get("BREVO_API_KEY", "") if choisi == _email_conf.AUTOMATIQUE else ""
     if brevo_key:
+        etat["fournisseur"] = "Brevo (variables du serveur)"
         payload = {
-            "sender": {"email": os.environ.get("BREVO_SENDER_EMAIL", "noreply@zayado.net"), "name": _marque_val("nom_expediteur") or EMAIL_FROM_NAME},
+            "sender": {"email": expediteur.get("adresse") or os.environ.get("BREVO_SENDER_EMAIL", "noreply@zayado.net"), "name": nom},
             "to": [{"email": to}], "subject": subject, "htmlContent": html,
         }
+        if texte:
+            payload["textContent"] = texte
+        if expediteur.get("repondre_a"):
+            payload["replyTo"] = {"email": expediteur["repondre_a"]}
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
                 r = await client.post("https://api.brevo.com/v3/smtp/email", json=payload,
@@ -518,7 +546,8 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
             logger.error("Brevo send error: %s", e)
             erreurs.append("Brevo injoignable")
     if EMAIL_KEY:
-        payload = {"to": [to], "subject": subject, "html": html, "from_name": _marque_val("nom_expediteur") or EMAIL_FROM_NAME}
+        etat["fournisseur"] = "Relais Emergent (secours)"
+        payload = {"to": [to], "subject": subject, "html": html, "from_name": nom}
         try:
             async with httpx.AsyncClient(timeout=30) as client:
                 resp = await client.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
@@ -530,6 +559,9 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
     if not erreurs:
         raise HTTPException(status_code=500, detail="E-mail non configuré (ajoute BREVO_API_KEY et BREVO_SENDER_EMAIL).")
     raise HTTPException(status_code=502, detail="Échec de l'envoi de l'e-mail (" + ", ".join(erreurs) + ").")
+
+
+_email_modeles._SERVEUR.update(envelopper=_email_wrap, verifier=_assert_safe_email, envoyer=send_email)
 
 
 from services_partages.socle.db import engine, async_session  # noqa: E402
@@ -3293,6 +3325,7 @@ async def connexion_oauth_echange(provider: str, body: OAuthEchangeIn, db: Async
 class LienIn(BaseModel):
     email: str
     origin: Optional[str] = None
+    langue: Optional[str] = None  # langue du template (sinon langue par défaut de l'application)
     suite: Optional[str] = None   # page où aller après connexion (ex. invitation d'équipe) ; chemin interne uniquement
 
 
@@ -3302,8 +3335,10 @@ async def connexion_lien(body: LienIn, request: Request = None, db: AsyncSession
     email = body.email.strip().lower()
     if "@" not in email:
         raise HTTPException(400, "Adresse email invalide.")
-    jeton = uuid.uuid4().hex
-    db.add(LoginToken(token=jeton, email=email, expires_at=datetime.now(timezone.utc) + timedelta(minutes=15)))
+    application = _sso.application_de(request)
+    duree = await _email_modeles.duree_lien_magique(application)  # propre à chaque application (Admin › E-mails)
+    jeton = secrets.token_urlsafe(32)  # 256 bits, usage unique
+    db.add(LoginToken(token=jeton, email=email, expires_at=datetime.now(timezone.utc) + timedelta(minutes=duree)))
     await db.commit()
     base = (body.origin or "").rstrip("/")
     lien = f"{base}/login?token={jeton}" if base.startswith("https://") else None
@@ -3313,19 +3348,15 @@ async def connexion_lien(body: LienIn, request: Request = None, db: AsyncSession
         lien += f"&next={quote(suite, safe='')}"
     envoye = False
     if lien and _email_conf.operationnel():
-        html = _email_wrap(
-            '<p>Bonjour,</p>'
-            '<p>Voici ton lien de connexion à Zayado. Il est valable 15 minutes et ne fonctionne qu\'une fois.</p>'
-            f'<p style="margin:22px 0"><a href="{escape(lien, quote=True)}" style="background:#DEC2A3;color:#0B1F3A;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Me connecter</a></p>'
-            '<p style="font-size:12px;color:#888">Tu n\'as pas demandé ce lien ? Ignore cet e-mail.</p>',
-            logo_url=f"{base}/logo-zayado-bleu.png",
-        )
         try:
-            await send_email(to=email, subject="Ton lien de connexion Zayado", html=html)
+            # Template « lien_magique » publié de CETTE application (sinon texte d'origine), jamais celui de l'autre.
+            await _email_modeles.envoyer_modele(application, "lien_magique", email,
+                                                {"lien": lien, "duree_minutes": str(duree)}, langue=body.langue,
+                                                logo_defaut=f"{base}/logo-zayado-bleu.png")
             envoye = True
         except Exception as e:  # noqa: BLE001
             logger.warning("Lien magique non envoyé : %s", e)
-    reponse = {"envoye": envoye}
+    reponse = {"envoye": envoye, "duree_minutes": duree}
     if not envoye and lien and not _en_prod(request):
         reponse["lien_direct"] = lien  # repli préproduction uniquement
     return reponse
@@ -3368,7 +3399,7 @@ def _naive_utc(dt: datetime) -> datetime:
 
 @api.post("/connexion/verifier")
 async def connexion_verifier(body: VerifierIn, request: Request = None, db: AsyncSession = Depends(get_db)):
-    """Consomme le jeton envoyé par email — usage unique, 15 minutes."""
+    """Consomme le jeton envoyé par email — usage unique, durée fixée par application (Admin › E-mails, 15 min par défaut)."""
     await _sso.exiger(db, "lien_magique", _sso.application_de(request))
     row = (await db.execute(select(LoginToken).where(LoginToken.token == body.token))).scalar_one_or_none()
     if not row or row.used or _naive_utc(row.expires_at) < _naive_utc(datetime.now(timezone.utc)):

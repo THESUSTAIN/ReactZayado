@@ -40,6 +40,7 @@ export default function Login() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [lienDirect, setLienDirect] = useState(null);
+  const [dureeLien, setDureeLien] = useState(15);
   const [erreurs, setErreurs] = useState({});
   const [options, setOptions] = useState({ thesustain: false });
   const [, setVerification] = useState(false);   // retour Google / Microsoft ou lien magique en cours de vérification
@@ -177,6 +178,7 @@ export default function Login() {
       const suite = nx && nx.startsWith("/") && !nx.startsWith("//") ? nx : (lireInvitation() ? urlRejoindre(lireInvitation()) : undefined);
       const r = await demanderLien(email, window.location.origin, suite);
       setSent(true);
+      if (r.duree_minutes) setDureeLien(r.duree_minutes);
       if (r.lien_direct) setLienDirect(r.lien_direct);
     } catch {
       setErreurs({ general: "Impossible d'envoyer le lien pour le moment. Veuillez réessayer." });
@@ -207,7 +209,7 @@ export default function Login() {
       </h1>
       <p className="mt-2 text-[15px] leading-relaxed text-offwhite/65">
         {mode === "lien"
-          ? "Nous vous envoyons un lien sécurisé, valable 15 minutes, pour vous connecter sans mot de passe."
+          ? "Nous vous envoyons un lien sécurisé, à usage unique, pour vous connecter sans mot de passe."
           : "Heureux de vous revoir. Saisissez vos identifiants pour continuer."}
       </p>
       {DANS_TEAMS && mode === "mdp" ? (
@@ -257,7 +259,7 @@ export default function Login() {
           <div className="space-y-5" data-testid="login-sent">
             <div className="flex gap-3 rounded-xl border border-gold/25 bg-gold/[0.07] px-4 py-4 text-[14px] leading-relaxed text-offwhite/85">
               <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <p>Si un compte est associé à <span className="font-semibold text-offwhite">{email}</span>, un lien de connexion vient de lui être envoyé. Il expire dans 15 minutes.</p>
+              <p>Si un compte est associé à <span className="font-semibold text-offwhite">{email}</span>, un lien de connexion vient de lui être envoyé. Il expire dans {dureeLien} minutes.</p>
             </div>
             {lienDirect ? <a href={lienDirect} className={BOUTON_SECONDAIRE} data-testid="login-lien-direct">Ouvrir le lien de connexion</a> : null}
             <button type="button" onClick={() => setSent(false)} className={`text-[13.5px] ${LIEN}`} data-testid="login-resend-btn">

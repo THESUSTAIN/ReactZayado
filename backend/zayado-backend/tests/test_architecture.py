@@ -255,6 +255,7 @@ LECTURES_G_MAX = {
     "identite_federee_ext": 4,        # api, User, _creer_token, _trouver_ou_creer_compte (2026-12-05, Google/Facebook OIDC)
     "verification_email_ext": 5,      # api, User, send_email, _email_wrap, _hash_mdp (2026-12-05, vérification d'e-mail)
     "email_config_ext": 5,            # api, app, exiger_role, User, send_email (2026-12-06, fournisseur d'e-mails)
+    "email_modeles_ext": 3,           # api, exiger_role, User (2026-12-06, e-mails par application ; envoi via hooks posés par server)
     "sso_config_ext": 4,              # api, app, exiger_role, User (2026-12-06, Admin › Configuration des SSO)
     "marketplace_commandes_ext": 10,  # api, User, VendorProduct, VendorProfile, CommerceOrder, traiter_paiement, _creer_paiement_commande, _taux_commission_vendeur, notifier, send_email (2026-12-05 : exiger_role remplacé par le profil admin Marketplace)
     "agents_perso_ext": 15,

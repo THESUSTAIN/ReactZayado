@@ -28,6 +28,7 @@ import re
 import smtplib
 import ssl
 import time
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, make_msgid
 from typing import Optional
@@ -382,31 +383,40 @@ def _expediteur(fournisseur: str, v: dict, nom_defaut: str) -> tuple[str, str]:
     return adresse, (v.get("nom") or nom_defaut or "Zayado")
 
 
-def _mime(de: str, nom: str, a: str, sujet: str, html: str) -> MIMEText:
-    msg = MIMEText(html, "html", "utf-8")
+def _mime(de: str, nom: str, a: str, sujet: str, html: str, texte: str = "", repondre_a: str = ""):
+    if texte:
+        msg = MIMEMultipart("alternative")
+        msg.attach(MIMEText(texte, "plain", "utf-8"))
+        msg.attach(MIMEText(html, "html", "utf-8"))
+    else:
+        msg = MIMEText(html, "html", "utf-8")
     msg["Subject"], msg["From"], msg["To"] = sujet, formataddr((nom, de)), a
+    if repondre_a:
+        msg["Reply-To"] = repondre_a
     msg["Message-ID"] = make_msgid(domain=(de.split("@", 1)[-1] or None))
     return msg
 
 
-def _smtp_envoyer(hote: str, port: int, securite: str, utilisateur: str, mdp: str, msg: MIMEText) -> str:
+def _smtp_connexion(hote: str, port: int, securite: str, utilisateur: str, mdp: str):
+    """Ouvre, sécurise et authentifie une connexion SMTP (l'appelant la ferme)."""
     ctx = ssl.create_default_context()
-    if securite == "ssl":
-        serveur = smtplib.SMTP_SSL(hote, port, timeout=20, context=ctx)
-    else:
-        serveur = smtplib.SMTP(hote, port, timeout=20)
-    with serveur:
+    serveur = smtplib.SMTP_SSL(hote, port, timeout=20, context=ctx) if securite == "ssl" else smtplib.SMTP(hote, port, timeout=20)
+    serveur.ehlo()
+    if securite == "starttls":
+        serveur.starttls(context=ctx)
         serveur.ehlo()
-        if securite == "starttls":
-            serveur.starttls(context=ctx)
-            serveur.ehlo()
-        if utilisateur:
-            serveur.login(utilisateur, mdp)
+    if utilisateur:
+        serveur.login(utilisateur, mdp)
+    return serveur
+
+
+def _smtp_envoyer(hote: str, port: int, securite: str, utilisateur: str, mdp: str, msg) -> str:
+    with _smtp_connexion(hote, port, securite, utilisateur, mdp) as serveur:
         serveur.send_message(msg)
     return msg["Message-ID"]
 
 
-async def _via_smtp(f: str, v: dict, msg: MIMEText) -> str:
+def _smtp_parametres(f: str, v: dict) -> tuple:
     if f == "smtp_perso":
         hote, port, securite = v["hote"], int(v.get("port") or 587), (v.get("securite") or "starttls").lower()
         utilisateur, mdp = v.get("utilisateur", ""), v.get("mot_de_passe", "")
@@ -417,33 +427,50 @@ async def _via_smtp(f: str, v: dict, msg: MIMEText) -> str:
         hote, port, securite = SMTP_FIXE[f]
         utilisateur = {"resend": "resend"}.get(f, v.get("utilisateur", ""))
         mdp = v.get("api_key") if f in ("resend", "mailchimp") else v.get("mot_de_passe", "")
-    return await asyncio.to_thread(_smtp_envoyer, hote, port, securite, utilisateur, mdp, msg)
+    return hote, port, securite, utilisateur, mdp
 
 
-async def _via_api(f: str, v: dict, de: str, nom: str, a: str, sujet: str, html: str) -> str:
+async def _via_smtp(f: str, v: dict, msg) -> str:
+    return await asyncio.to_thread(_smtp_envoyer, *_smtp_parametres(f, v), msg)
+
+
+async def _via_api(f: str, v: dict, de: str, nom: str, a: str, sujet: str, html: str, texte: str = "", repondre_a: str = "") -> str:
     async with httpx.AsyncClient(timeout=20) as c:
         if f == "brevo":
-            r = await c.post("https://api.brevo.com/v3/smtp/email", headers={"api-key": v["api_key"]},
-                             json={"sender": {"email": de, "name": nom}, "to": [{"email": a}], "subject": sujet, "htmlContent": html})
+            corps = {"sender": {"email": de, "name": nom}, "to": [{"email": a}], "subject": sujet, "htmlContent": html}
+            if texte:
+                corps["textContent"] = texte
+            if repondre_a:
+                corps["replyTo"] = {"email": repondre_a}
+            r = await c.post("https://api.brevo.com/v3/smtp/email", headers={"api-key": v["api_key"]}, json=corps)
             r.raise_for_status()
             return r.json().get("messageId", "")
         if f == "resend":
-            r = await c.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {v['api_key']}"},
-                             json={"from": formataddr((nom, de)), "to": [a], "subject": sujet, "html": html})
+            corps = {"from": formataddr((nom, de)), "to": [a], "subject": sujet, "html": html}
+            if texte:
+                corps["text"] = texte
+            if repondre_a:
+                corps["reply_to"] = repondre_a
+            r = await c.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {v['api_key']}"}, json=corps)
             r.raise_for_status()
             return r.json().get("id", "")
         if f == "mailchimp":
-            r = await c.post("https://mandrillapp.com/api/1.0/messages/send",
-                             json={"key": v["api_key"], "message": {"html": html, "subject": sujet, "from_email": de,
-                                                                     "from_name": nom, "to": [{"email": a, "type": "to"}]}})
+            message = {"html": html, "subject": sujet, "from_email": de, "from_name": nom, "to": [{"email": a, "type": "to"}]}
+            if texte:
+                message["text"] = texte
+            if repondre_a:
+                message["headers"] = {"Reply-To": repondre_a}
+            r = await c.post("https://mandrillapp.com/api/1.0/messages/send", json={"key": v["api_key"], "message": message})
             r.raise_for_status()
             res = r.json()
             if isinstance(res, list) and res and res[0].get("status") in ("rejected", "invalid"):
                 raise EnvoiImpossible(f"Mailchimp a refusé l'e-mail ({res[0].get('reject_reason') or res[0].get('status')}).")
             return (res[0].get("_id", "") if isinstance(res, list) and res else "")
         if f == "sendernet":
-            r = await c.post("https://api.sender.net/v2/message/send", headers={"Authorization": f"Bearer {v['api_key']}"},
-                             json={"from": {"email": de, "name": nom}, "to": {"email": a}, "subject": sujet, "html": html})
+            corps = {"from": {"email": de, "name": nom}, "to": {"email": a}, "subject": sujet, "html": html}
+            if texte:
+                corps["text"] = texte
+            r = await c.post("https://api.sender.net/v2/message/send", headers={"Authorization": f"Bearer {v['api_key']}"}, json=corps)
             r.raise_for_status()
             return str((r.json() or {}).get("emailId") or "")
         if f == "microsoft365":
@@ -451,11 +478,14 @@ async def _via_api(f: str, v: dict, de: str, nom: str, a: str, sujet: str, html:
                               data={"client_id": v["client_id"], "client_secret": v["client_secret"],
                                     "scope": "https://graph.microsoft.com/.default", "grant_type": "client_credentials"})
             jt.raise_for_status()
+            message = {"subject": sujet, "body": {"contentType": "HTML", "content": html},
+                       "from": {"emailAddress": {"address": de, "name": nom}},
+                       "toRecipients": [{"emailAddress": {"address": a}}]}
+            if repondre_a:
+                message["replyTo"] = [{"emailAddress": {"address": repondre_a}}]
             r = await c.post(f"https://graph.microsoft.com/v1.0/users/{de}/sendMail",
                              headers={"Authorization": f"Bearer {jt.json()['access_token']}"},
-                             json={"message": {"subject": sujet, "body": {"contentType": "HTML", "content": html},
-                                               "from": {"emailAddress": {"address": de, "name": nom}},
-                                               "toRecipients": [{"emailAddress": {"address": a}}]}, "saveToSentItems": False})
+                             json={"message": message, "saveToSentItems": False})
             r.raise_for_status()
             return ""
         if f == "gmail_api":
@@ -463,7 +493,7 @@ async def _via_api(f: str, v: dict, de: str, nom: str, a: str, sujet: str, html:
                               data={"client_id": v["client_id"], "client_secret": v["client_secret"],
                                     "refresh_token": v["refresh_token"], "grant_type": "refresh_token"})
             jt.raise_for_status()
-            brut = base64.urlsafe_b64encode(_mime(de, nom, a, sujet, html).as_bytes()).decode()
+            brut = base64.urlsafe_b64encode(_mime(de, nom, a, sujet, html, texte, repondre_a).as_bytes()).decode()
             r = await c.post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
                              headers={"Authorization": f"Bearer {jt.json()['access_token']}"}, json={"raw": brut})
             r.raise_for_status()
@@ -473,15 +503,25 @@ async def _via_api(f: str, v: dict, de: str, nom: str, a: str, sujet: str, html:
             import boto3
             client = boto3.client("sesv2", region_name=v["region"], aws_access_key_id=v["access_key"],
                                   aws_secret_access_key=v["secret_key"])
+            corps = {"Html": {"Data": html, "Charset": "UTF-8"}}
+            if texte:
+                corps["Text"] = {"Data": texte, "Charset": "UTF-8"}
+            extra = {"ReplyToAddresses": [repondre_a]} if repondre_a else {}
             rep = client.send_email(FromEmailAddress=formataddr((nom, de)), Destination={"ToAddresses": [a]},
-                                    Content={"Simple": {"Subject": {"Data": sujet, "Charset": "UTF-8"},
-                                                        "Body": {"Html": {"Data": html, "Charset": "UTF-8"}}}})
+                                    Content={"Simple": {"Subject": {"Data": sujet, "Charset": "UTF-8"}, "Body": corps}}, **extra)
             return rep.get("MessageId", "")
         return await asyncio.to_thread(_ses)
     raise EnvoiImpossible("Envoi par API non disponible pour ce fournisseur.")
 
 
-async def envoyer(*, a: str, sujet: str, html: str, nom_defaut: str = "Zayado") -> Optional[str]:
+def libelle_actif() -> str:
+    """Nom du fournisseur qui enverra le prochain e-mail (journal des envois)."""
+    f, m = selection()
+    return "Automatique (Brevo, puis relais)" if f == AUTOMATIQUE else f"{FOURNISSEURS[f]['libelle']} ({LIBELLES_MODE[m]})"
+
+
+async def envoyer(*, a: str, sujet: str, html: str, nom_defaut: str = "Zayado", texte: str = "",
+                  de: str = "", nom: str = "", repondre_a: str = "") -> Optional[str]:
     """Envoie par le fournisseur choisi et renvoie l'identifiant du message.
     Renvoie AUTOMATIQUE si aucun fournisseur n'est choisi (send_email garde alors son comportement historique).
     Lève EnvoiImpossible avec un message SANS secret."""
@@ -496,11 +536,13 @@ async def envoyer(*, a: str, sujet: str, html: str, nom_defaut: str = "Zayado") 
         raise EnvoiImpossible(str(e)) from None
     if not _complet(f, mode, v):
         raise EnvoiImpossible(f"{libelle} : identifiants incomplets.")
-    de, nom = _expediteur(f, v, nom_defaut)
+    de_f, nom_f = _expediteur(f, v, nom_defaut)
+    # Les paramètres d'expédition d'une application (nom, adresse) priment ; sinon ceux du fournisseur.
+    de, nom = (de or de_f), (nom or nom_f)
     try:
         if mode == "smtp":
-            return await _via_smtp(f, v, _mime(de, nom, a, sujet, html))
-        return await _via_api(f, v, de, nom, a, sujet, html)
+            return await _via_smtp(f, v, _mime(de, nom, a, sujet, html, texte, repondre_a))
+        return await _via_api(f, v, de, nom, a, sujet, html, texte, repondre_a)
     except EnvoiImpossible:
         raise
     except httpx.HTTPStatusError as e:
@@ -510,6 +552,59 @@ async def envoyer(*, a: str, sujet: str, html: str, nom_defaut: str = "Zayado") 
         raise EnvoiImpossible(f"{libelle} : authentification SMTP refusée (identifiant ou mot de passe).") from None
     except Exception as e:  # noqa: BLE001 — jamais le détail brut (il peut contenir une adresse de serveur, pas un secret)
         log.error("E-mail %s en échec : %s", libelle, type(e).__name__)
+        raise EnvoiImpossible(f"{libelle} injoignable ou en erreur ({type(e).__name__}).") from None
+
+
+async def verifier_connexion(f: str, mode: str) -> str:
+    """Vérifie la connexion au fournisseur SANS envoyer d'e-mail. Renvoie un message ; lève EnvoiImpossible (sans secret)."""
+    libelle = f"{FOURNISSEURS[f]['libelle']} ({LIBELLES_MODE[mode]})"
+    try:
+        v = identifiants(f)
+    except ChiffrementIndisponible as e:
+        raise EnvoiImpossible(str(e)) from None
+    if not _complet(f, mode, v):
+        raise EnvoiImpossible(f"{libelle} : identifiants incomplets.")
+    try:
+        if mode == "smtp":
+            def _essai():
+                with _smtp_connexion(*_smtp_parametres(f, v)) as s:
+                    s.noop()
+            await asyncio.to_thread(_essai)
+            return f"{libelle} : connexion et authentification SMTP réussies."
+        async with httpx.AsyncClient(timeout=20) as c:
+            if f == "brevo":
+                (await c.get("https://api.brevo.com/v3/account", headers={"api-key": v["api_key"]})).raise_for_status()
+            elif f == "resend":
+                (await c.get("https://api.resend.com/domains", headers={"Authorization": f"Bearer {v['api_key']}"})).raise_for_status()
+            elif f == "mailchimp":
+                (await c.post("https://mandrillapp.com/api/1.0/users/ping2", json={"key": v["api_key"]})).raise_for_status()
+            elif f == "sendernet":
+                (await c.get("https://api.sender.net/v2/groups", headers={"Authorization": f"Bearer {v['api_key']}"})).raise_for_status()
+            elif f == "microsoft365":
+                (await c.post(f"https://login.microsoftonline.com/{v['tenant']}/oauth2/v2.0/token",
+                              data={"client_id": v["client_id"], "client_secret": v["client_secret"],
+                                    "scope": "https://graph.microsoft.com/.default", "grant_type": "client_credentials"})).raise_for_status()
+            elif f == "gmail_api":
+                (await c.post("https://oauth2.googleapis.com/token",
+                              data={"client_id": v["client_id"], "client_secret": v["client_secret"],
+                                    "refresh_token": v["refresh_token"], "grant_type": "refresh_token"})).raise_for_status()
+            elif f == "amazon_ses":
+                def _ses():
+                    import boto3
+                    boto3.client("sesv2", region_name=v["region"], aws_access_key_id=v["access_key"],
+                                 aws_secret_access_key=v["secret_key"]).get_account()
+                await asyncio.to_thread(_ses)
+            else:
+                raise EnvoiImpossible("Vérification par API non disponible pour ce fournisseur.")
+        return f"{libelle} : clé acceptée par le fournisseur."
+    except EnvoiImpossible:
+        raise
+    except httpx.HTTPStatusError as e:
+        raise EnvoiImpossible(f"{libelle} a refusé les identifiants (HTTP {e.response.status_code}).") from None
+    except smtplib.SMTPAuthenticationError:
+        raise EnvoiImpossible(f"{libelle} : authentification SMTP refusée (identifiant ou mot de passe).") from None
+    except Exception as e:  # noqa: BLE001
+        log.error("Vérification e-mail %s en échec : %s", libelle, type(e).__name__)
         raise EnvoiImpossible(f"{libelle} injoignable ou en erreur ({type(e).__name__}).") from None
 
 
@@ -562,6 +657,13 @@ def install_email_config(g: dict) -> None:
             db.add(l)
         return l
 
+    async def _oublier_verifications(db: AsyncSession, f: str) -> None:
+        """Identifiants changés : le dernier statut de connexion ne vaut plus."""
+        for m in FOURNISSEURS[f]["modes"]:
+            l = await db.get(EmailConfig, f"statut:{f}:{m}")
+            if l is not None:
+                l.champs_publics = None
+
     async def _email(db, uid) -> Optional[str]:
         u = await db.get(User, uid) if uid else None
         return u.email if u else None
@@ -580,8 +682,10 @@ def install_email_config(g: dict) -> None:
                 erreur = str(e)
             modes = {}
             for m, champs in d["modes"].items():
+                verif = _ligne(f"statut:{f}:{m}").get("publics") or {}
                 modes[m] = {
                     "libelle": LIBELLES_MODE[m], "configure": _complet(f, m, v) and not erreur,
+                    "verification": verif or None,
                     "serveur": (f"email-smtp.<région>.amazonaws.com:587" if f == "amazon_ses" and m == "smtp"
                                 else (f"{SMTP_FIXE[f][0]}:{SMTP_FIXE[f][1]}" if m == "smtp" and f in SMTP_FIXE else None)),
                     "champs": [{"id": c, "libelle": lib, "secret": sec, "requis": req, "configure": bool(v.get(c)),
@@ -676,6 +780,7 @@ def install_email_config(g: dict) -> None:
         l.champs_publics = json.dumps({c: v for c, v in fusion.items() if not connus[c]})
         l.secrets_chiffres = json.dumps({c: fer.encrypt(v.encode()).decode() for c, v in fusion.items() if connus[c]})
         l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
+        await _oublier_verifications(db, f)
         await db.commit()
         log.info("E-mails : identifiants %s enregistrés (secrets chiffrés) par %s.", f, _uid())
         return await _vue(db)
@@ -691,8 +796,31 @@ def install_email_config(g: dict) -> None:
         l = await _ligne_db(db, f)
         l.champs_publics, l.secrets_chiffres = None, None
         l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
+        await _oublier_verifications(db, f)
         await db.commit()
         return await _vue(db)
+
+    class VerifierIn(BaseModel):
+        fournisseur: str = Field(max_length=30)
+        mode: str = Field(max_length=10)
+
+    @api.post("/admin/email/verifier")
+    async def email_verifier(body: VerifierIn, db: AsyncSession = Depends(get_db), _r=admin):
+        """Teste la connexion au fournisseur (sans envoyer d'e-mail) et mémorise le résultat (statut affiché)."""
+        f = _connu(body.fournisseur)
+        if body.mode not in FOURNISSEURS[f]["modes"]:
+            raise HTTPException(422, "Mode de connexion non proposé par ce fournisseur.")
+        await rafraichir(db, ttl=0)
+        try:
+            ok, message = True, await verifier_connexion(f, body.mode)
+        except EnvoiImpossible as e:
+            ok, message = False, str(e)
+        l = await _ligne_db(db, f"statut:{f}:{body.mode}")
+        l.champs_publics = json.dumps({"ok": ok, "message": message, "le": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        l.maj_ts, l.maj_par = int(time.time()), _uid() or ""
+        await db.commit()
+        await rafraichir(db, ttl=0)
+        return {"ok": ok, "message": message, "config": await _vue(db)}
 
     @api.post("/admin/email/tester")
     async def email_tester(db: AsyncSession = Depends(get_db), _r=admin):

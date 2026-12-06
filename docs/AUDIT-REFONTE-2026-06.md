@@ -239,3 +239,26 @@ Module : `sso_config_ext.py` (contexte `identite_acces`). Aucune route ni table 
 
 Module : `email_config_ext.py` (contexte `notifications`). `send_email` passe par le fournisseur choisi ;
 sans choix, comportement historique (Brevo puis relais Emergent). Aucune route ni table existante supprimée.
+
+## Q. E-mails par application : paramètres, templates versionnés, journal (2026-12-06)
+
+Admin › Paramètres › **Configuration des e-mails** : quatre onglets — Fournisseur (global), Marketplace Email Settings,
+Zayado App Email Settings (chacun : Paramètres + Email Templates), Journal des envois.
+
+- **Fournisseur global** (`email_config_ext`) : identifiants saisis une fois (serveur si `USER_BD_EMAIL_KEYS` est absente,
+  vide ou false ; base chiffrée FERNET si true, pris en compte sans redéploiement). Nouveau : `POST /api/admin/email/verifier`
+  (connexion et authentification sans envoi, statut mémorisé et effacé quand les identifiants changent).
+- **Par application** (`email_modeles_ext`, contexte notifications) : `email_app_parametres` (nom / adresse d'expédition,
+  Reply-To, langue par défaut, durée du lien magique 5–1440 min, logo), `email_modeles` (brouillon, unique par
+  application + identifiant + langue), `email_modele_versions` (publication, restauration), `email_journal`.
+  Toutes les routes portent l'application (`/api/admin/email/apps/{marketplace|app}/…`) et filtrent dessus : un template
+  d'une application renvoie 404 dans l'autre. Duplication uniquement dans la même application (copie ou autre langue).
+- **Contrôles à l'enregistrement** : variables connues seulement, `{{lien}}` obligatoire pour `lien_magique`, et rendu passé
+  au contrôle de sécurité des e-mails existant (`_assert_safe_email` : liens https, pas de formulaire…).
+- **Lien magique** : template publié de l'application d'origine (sinon texte d'origine du code, inchangé), durée propre
+  à chaque application (15 min par défaut), jeton `secrets.token_urlsafe(32)` à usage unique. Les interrupteurs
+  Marketplace / Zayado App restent dans la Configuration des SSO, sans changement.
+- **Journal** : chaque appel de `send_email` (tous modules) est journalisé (application, type, destinataire, fournisseur,
+  statut, identifiant du message, erreur) ; les liens sont masqués dans les erreurs ; aucun secret ni jeton.
+- SQL Hostinger : `bases_de_donnees/schemas/migrations_manuelles/2026-12-06_emails_par_application.sql` (4 tables, après
+  `2026-12-06_fournisseur_emails.sql`).

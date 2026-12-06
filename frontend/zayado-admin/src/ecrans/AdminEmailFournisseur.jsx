@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Mail, Server, Database, ShieldCheck, ShieldAlert, Loader2, Send, Trash2, CheckCircle2, AlertTriangle, Save } from "lucide-react";
+import { Mail, Server, Database, ShieldCheck, ShieldAlert, Loader2, Send, Trash2, CheckCircle2, AlertTriangle, Save, PlugZap } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiGet, apiPost, apiPut, errorMessage } from "@/lib/api";
 
-// Admin › Paramètres › Configuration des SSO › Fournisseur d'e-mails.
+// Admin › Paramètres › E-mails › Fournisseur (global).
 // UNE configuration globale du serveur, utilisée par Zayado App ET la Marketplace (liens magiques, vérification
-// d'adresse, invitations…). Les interrupteurs « Lien magique » restent par application, dans le tableau des SSO.
+// d'adresse, invitations…). Les interrupteurs « Lien magique » restent par application (Configuration des SSO) ;
+// paramètres d'expédition et templates sont propres à chaque application (onglets Marketplace / Zayado App).
 // Aucun secret n'est jamais affiché : seulement « renseigné / absent ». Source : USER_BD_EMAIL_KEYS (serveur, false par défaut).
 
 const CHAMP = "w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-offwhite placeholder:text-offwhite/35 focus:border-[#DEC2A3]/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
@@ -64,7 +65,7 @@ export default function AdminEmailFournisseur({ onChange }) {
       toast.success(typeof succes === "function" ? succes(r) : succes);
       return r;
     } catch (e) {
-      toast.error(errorMessage(e));
+      toast.error(e instanceof Error && !e.response ? e.message : errorMessage(e));
       return null;
     } finally {
       setEnvoi("");
@@ -83,6 +84,11 @@ export default function AdminEmailFournisseur({ onChange }) {
 
   const utiliser = () => action("utiliser", () => apiPut("/admin/email/selection", { fournisseur, mode: fournisseur === AUTO ? "" : modeActuel }),
     "Fournisseur d'e-mails appliqué à Zayado App et à la Marketplace.");
+  const verifier = () => action("verifier", () => apiPost("/admin/email/verifier", { fournisseur, mode: modeActuel }).then((r) => {
+    appliquer(r.config, true);
+    if (!r.ok) throw new Error(r.message);
+    return r;
+  }), (r) => r.message);
   const tester = () => action("tester", () => apiPost("/admin/email/tester"), (r) => `E-mail d'essai envoyé à ${r.destinataire}.`);
   const effacer = () => window.confirm(`Effacer les identifiants enregistrés pour ${f.libelle} ?`)
     && action("effacer", () => apiDelete(`/admin/email/${fournisseur}/identifiants`), "Identifiants effacés.");
@@ -150,6 +156,12 @@ export default function AdminEmailFournisseur({ onChange }) {
               <p className="text-xs font-semibold">{modeActuel === "api" ? "Configuration API" : "Paramètres SMTP"} — {f.libelle}</p>
               <Pastille ok={m.configure}>{m.configure ? "Configuré" : "Non configuré"}</Pastille>
             </div>
+            {m.verification ? (
+              <p className={`flex items-start gap-2 rounded-lg p-2 text-xs ${m.verification.ok ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}`} data-testid="email-statut-connexion">
+                {m.verification.ok ? <CheckCircle2 size={14} className="shrink-0" /> : <AlertTriangle size={14} className="shrink-0" />}
+                <span>Statut de connexion : {m.verification.message} <span className="opacity-70">({dateFr(m.verification.le)})</span></span>
+              </p>
+            ) : (m.configure ? <p className="text-[11px] text-offwhite/50">Connexion pas encore vérifiée : utilisez « Vérifier la connexion ».</p> : null)}
             {m.serveur ? <p className="text-[11px] text-offwhite/55">Serveur SMTP du fournisseur : <code>{m.serveur}</code> (fixé, rien à saisir)</p> : null}
             {f.erreur ? <p className="rounded-lg bg-red-500/10 p-2 text-xs text-red-300">{f.erreur}</p> : null}
             {m.champs.map((c) => (
@@ -188,6 +200,12 @@ export default function AdminEmailFournisseur({ onChange }) {
             {envoi === "utiliser" ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
             {actif ? "Fournisseur utilisé" : "Utiliser ce fournisseur"}
           </button>
+          {f ? (
+            <button type="button" onClick={verifier} disabled={!!envoi || !m?.configure} className={`${BOUTON} bg-white/10 text-offwhite`} data-testid="email-verifier"
+                    title="Teste la connexion et les identifiants, sans envoyer d'e-mail.">
+              {envoi === "verifier" ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}Vérifier la connexion
+            </button>
+          ) : null}
           <button type="button" onClick={tester} disabled={!!envoi || !config.operationnel} className={`${BOUTON} bg-white/10 text-offwhite`} data-testid="email-tester">
             {envoi === "tester" ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}Envoyer un e-mail d'essai
           </button>
@@ -196,7 +214,7 @@ export default function AdminEmailFournisseur({ onChange }) {
           ) : null}
         </div>
         <p className="text-[11px] text-offwhite/50">
-          L'e-mail d'essai part vers votre adresse d'administrateur avec le service actif. Les liens magiques s'activent séparément pour la Marketplace et pour Zayado App dans le tableau ci-dessus.
+          L'e-mail d'essai part vers votre adresse d'administrateur avec le service actif. Les liens magiques s'activent séparément pour la Marketplace et pour Zayado App (Configuration des SSO) ; chaque application a ses propres paramètres d'expédition et templates.
           {config.selection.maj_le ? ` Service choisi le ${dateFr(config.selection.maj_le)}${config.selection.maj_par ? ` par ${config.selection.maj_par}` : ""}.` : ""}
         </p>
       </form>

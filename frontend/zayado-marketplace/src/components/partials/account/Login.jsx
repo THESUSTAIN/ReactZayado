@@ -23,7 +23,7 @@ export default function Login() {
     const suite = retourInterne(params.get('next'));
     // Méthodes activées dans Zayado Admin › Configuration des SSO (le serveur refuse les autres de toute façon).
     const [methodes, setMethodes] = useState({});
-    const [lien, setLien] = useState({ ouvert: false, email: '', envoi: false, envoye: false });
+    const [lien, setLien] = useState({ ouvert: false, email: '', envoi: false, envoye: false, duree: 15 });
     useEffect(() => {
         let actif = true;
         fournisseursSso().then((d) => actif && setMethodes(d));
@@ -42,8 +42,8 @@ export default function Login() {
         setErreur('');
         setLien((l) => ({ ...l, envoi: true }));
         try {
-            await demanderLienMagique(lien.email, suite);
-            setLien((l) => ({ ...l, envoi: false, envoye: true }));
+            const r = await demanderLienMagique(lien.email, suite);
+            setLien((l) => ({ ...l, envoi: false, envoye: true, duree: (r && r.duree_minutes) || l.duree }));
         } catch (err) {
             setLien((l) => ({ ...l, envoi: false }));
             setErreur(messageErreur(err, "Impossible d'envoyer le lien pour le moment. Réessayez."));
@@ -114,7 +114,7 @@ export default function Login() {
                                         className="mb-3"
                                         data-testid="mp-lien-envoye"
                                         message="Vérifiez votre boîte de réception"
-                                        description={`Si un compte est associé à ${lien.email.trim()}, un lien de connexion valable 15 minutes vient de lui être envoyé.`}
+                                        description={`Si un compte est associé à ${lien.email.trim()}, un lien de connexion valable ${lien.duree} minutes vient de lui être envoyé.`}
                                     />
                                 ) : lien.ouvert ? (
                                     <div className="zy-lien-magique" data-testid="mp-lien-magique">

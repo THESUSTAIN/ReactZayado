@@ -1218,6 +1218,58 @@
    "ix_documents_coll_user"
   ]
  },
+ "email_app_parametres": {
+  "application": "services_partages",
+  "colonnes": {
+   "application": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "expediteur_email": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "expediteur_nom": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "langue_defaut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(8)"
+   },
+   "lien_magique_minutes": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "logo_url": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   },
+   "repondre_a": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   }
+  },
+  "contexte": "notifications",
+  "index": []
+ },
  "email_config": {
   "application": "services_partages",
   "colonnes": {
@@ -1249,6 +1301,205 @@
   },
   "contexte": "notifications",
   "index": []
+ },
+ "email_journal": {
+  "application": "services_partages",
+  "colonnes": {
+   "application": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "destinataire": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "erreur": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(500)"
+   },
+   "fournisseur": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(120)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "message_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "type_email": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_email_journal_application",
+   "ix_email_journal_ts"
+  ]
+ },
+ "email_modele_versions": {
+  "application": "services_partages",
+  "colonnes": {
+   "application": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "envelopper": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "html": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "modele_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(255)"
+   },
+   "numero": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "publie_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "publie_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   },
+   "sujet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_email_modele_versions_application",
+   "ix_email_modele_versions_modele_id"
+  ]
+ },
+ "email_modeles": {
+  "application": "services_partages",
+  "colonnes": {
+   "application": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "cree_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   },
+   "editeur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "envelopper": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "html": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "langue": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(8)"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": true,
+    "type": "BIGINT"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "sujet": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "texte": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "version_publiee": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   }
+  },
+  "contexte": "notifications",
+  "index": [
+   "ix_email_modeles_application"
+  ]
  },
  "emails_ia_brouillons": {
   "application": "zayado",

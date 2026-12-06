@@ -24,6 +24,7 @@ import AdminPrix from "@/ecrans/AdminPrix";
 import AdminPaiements from "@/ecrans/AdminPaiements";
 import AdminMarketplace from "@/ecrans/AdminMarketplace";
 import AdminSso from "@/ecrans/AdminSso";
+import AdminEmails from "@/ecrans/AdminEmails";
 import AdminArticles from "@/ecrans/AdminArticles";
 import AdminTemoignages from "@/ecrans/AdminTemoignages";
 import AdminConnexions from "@/ecrans/AdminConnexions";
@@ -71,6 +72,7 @@ const ONGLETS = [
   { key: "marque", label: "Marque & entreprise", groupe: "Contenus" },
   { key: "paiements", label: "Configuration des paiements", groupe: "Paramètres" },
   { key: "sso", label: "Configuration des SSO", groupe: "Paramètres" },
+  { key: "emails", label: "Configuration des e-mails", groupe: "Paramètres" },
   { key: "branchements", label: "Branchements & clés", groupe: "Technique" },
   { key: "logs", label: "Logs applicatifs", groupe: "Technique" },
   // Compte démo : désactivé en production côté serveur → onglet visible seulement en local.
@@ -120,7 +122,7 @@ export default function Admin() {
     parrainage: <Gift size={16} />, "codes-promo": <Ticket size={16} />, commerce: <ShoppingBag size={16} />, catalogue: <Store size={16} />, "comptes-vendeurs": <Users size={16} />, deploiement: <Store size={16} />, "videos-ia": <Video size={16} />,
     "emails-ia": <Mail size={16} />, "articles-seo": <Newspaper size={16} />, notifications: <Bell size={16} />, carrousel: <Images size={16} />,
     demandes: <Inbox size={16} />, "compte-demo": <UserCog size={16} />, newsletters: <Newspaper size={16} />, connexions: <Link2 size={16} />, logs: <ScrollText size={16} />, marque: <Palette size={16} />,
-    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, sso: <KeyRound size={16} />, marketplace: <ShoppingBag size={16} />,
+    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, sso: <KeyRound size={16} />, emails: <Mail size={16} />, marketplace: <ShoppingBag size={16} />,
   };
   const menuItems = ONGLETS.map((o) => ({ key: o.key, label: o.label, groupe: o.groupe, icon: ICONS[o.key] }));
 
@@ -151,7 +153,8 @@ export default function Admin() {
         {onglet === "vendeurs" && <ModerationVendeurs />}
         {onglet === "prix" && <AdminPrix />}
         {onglet === "paiements" && <AdminPaiements />}
-        {onglet === "sso" && <AdminSso />}
+        {onglet === "sso" && <AdminSso allerA={setOnglet} />}
+        {onglet === "emails" && <AdminEmails allerA={setOnglet} />}
         {onglet === "marketplace" && <AdminMarketplace />}
         {onglet === "commerce" && <CommandesMollie />}
         {onglet === "catalogue" && <CatalogueAdmin />}

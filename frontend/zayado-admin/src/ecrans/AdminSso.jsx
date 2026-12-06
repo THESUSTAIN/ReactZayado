@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { KeyRound, Server, Database, ShieldCheck, ShieldAlert, Loader2, Pencil, X, Copy, Trash2, CheckCircle2, CircleDashed, AlertTriangle, Info } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiGet, apiPut, errorMessage } from "@/lib/api";
-import AdminEmailFournisseur from "./AdminEmailFournisseur";
 
 // Admin › Paramètres › Configuration des SSO.
 // Le serveur décide de tout : source des identifiants (USER_BD_SSO_KEYS, jamais modifiable ici), états, refus des
@@ -114,7 +113,7 @@ function Copier({ texte }) {
 /** Valeurs de départ du formulaire : champs publics préremplis, secrets toujours vides. */
 const valeursInitiales = (methode) => Object.fromEntries(methode.champs.filter((c) => !c.secret).map((c) => [c.id, c.valeur || ""]));
 
-function Edition({ methode, config, onFermer, onMaj }) {
+function Edition({ methode, config, onFermer, onMaj, allerEmails }) {
   const [valeurs, setValeurs] = useState(() => valeursInitiales(methode));
   const [envoi, setEnvoi] = useState(false);
   const premier = useRef(null);
@@ -236,9 +235,9 @@ function Edition({ methode, config, onFermer, onMaj }) {
 
         {methode.id === "lien_magique" ? (
           <button type="button" data-testid="sso-vers-email"
-                  onClick={() => { onFermer(); setTimeout(() => document.getElementById("email-fournisseur")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
+                  onClick={() => { onFermer(); allerEmails?.(); }}
                   className={`${BOUTON} mt-5 w-full justify-center bg-[#DEC2A3] text-[#11223f]`}>
-            Configurer le fournisseur d'e-mails (SMTP ou API)
+            Configurer les e-mails (fournisseur, templates, durée du lien)
           </button>
         ) : null}
         {!methode.identifiants_requis ? (
@@ -286,7 +285,7 @@ function Edition({ methode, config, onFermer, onMaj }) {
   );
 }
 
-export default function AdminSso() {
+export default function AdminSso({ allerA }) {
   const [config, setConfig] = useState(null);
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState("");
@@ -296,12 +295,7 @@ export default function AdminSso() {
   const charger = useCallback(() => apiGet("/admin/sso/config").then((c) => { setConfig(c); setErreur(""); })
     .catch((e) => setErreur(errorMessage(e))), []);
   useEffect(() => { charger(); }, [charger]);
-  // Le fournisseur d'e-mails change l'état « opérationnel » du lien magique : on relit les SSO (sans boucle au 1er chargement).
-  const premierChargementEmail = useRef(true);
-  const rechargerSso = useCallback(() => {
-    if (premierChargementEmail.current) { premierChargementEmail.current = false; return; }
-    charger();
-  }, [charger]);
+  const allerEmails = useCallback(() => allerA?.("emails"), [allerA]);
 
   async function basculer(m, application) {
     const actif = !m.applications[application].active;
@@ -375,10 +369,14 @@ export default function AdminSso() {
           Zayado Admin et Zayado Entreprise utilisent l'écran de connexion de Zayado App. Une application garde toujours au moins une méthode opérationnelle.
         </p>
       </Carte>
-      <Carte id="email-fournisseur" className="scroll-mt-6">
-        <AdminEmailFournisseur onChange={rechargerSso} />
+      <Carte id="email-fournisseur" className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold">Fournisseur d'e-mails et templates</p>
+          <p className="mt-1 text-xs text-offwhite/55">Le lien magique utilise le fournisseur commun et le template propre à chaque application : Admin › Paramètres › Configuration des e-mails.</p>
+        </div>
+        <button type="button" onClick={allerEmails} className={`${BOUTON} bg-[#DEC2A3] text-[#11223f]`} data-testid="sso-ouvrir-emails">Ouvrir la configuration des e-mails</button>
       </Carte>
-      {enEdition ? <Edition methode={enEdition} config={config} onFermer={fermer} onMaj={setConfig} /> : null}
+      {enEdition ? <Edition methode={enEdition} config={config} onFermer={fermer} onMaj={setConfig} allerEmails={allerEmails} /> : null}
     </div>
   );
 }

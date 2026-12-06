@@ -400,11 +400,154 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/apercu",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}/dupliquer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}/publier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}/restaurer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/modeles/{mid}/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/parametres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/apps/{application}/parametres",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "email_modeles_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/email/config",
   "methodes": [
    "GET"
   ],
   "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/journal",
+  "methodes": [
+   "GET"
+  ],
+  "module": "email_modeles_ext",
   "roles": [
    "admin"
   ]
@@ -434,6 +577,17 @@
  {
   "acces": "connecte",
   "chemin": "/api/admin/email/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "email_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/email/verifier",
   "methodes": [
    "POST"
   ],

@@ -171,6 +171,11 @@
   "contexte": "notifications",
   "publie": []
  },
+ "email_modeles_ext": {
+  "application": "services_partages",
+  "contexte": "notifications",
+  "publie": []
+ },
  "emails_ia_ext": {
   "application": "zayado",
   "contexte": "acquisition_marketing",
