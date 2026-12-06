@@ -458,6 +458,43 @@ button.ps-btn {
         }
     }
 }
+// Les menus déroulants (compte, panier, rayons, sous-menus) ont un fond blanc :
+// le texte blanc du bandeau bleu ne doit jamais y descendre.
+.header--1 .header__top,
+.header--standard .header__top,
+.header--mobile,
+.navigation,
+.navigation--sticky,
+.header {
+    .ps-block--user-account .ps-block__content,
+    .ps-cart--mini .ps-cart__content,
+    .menu--product-categories .menu__content,
+    .menu--dropdown,
+    .sub-menu,
+    .mega-menu {
+        color: $zy-nuit;
+        a:not(.ps-btn),
+        span,
+        p,
+        h4,
+        h5,
+        li,
+        i,
+        strong,
+        small {
+            color: $zy-nuit;
+        }
+        a:not(.ps-btn):hover,
+        a:not(.ps-btn):hover span,
+        li.active > a {
+            color: $zy-bleu;
+        }
+        .ps-btn,
+        .ps-btn span {
+            color: #fff;
+        }
+    }
+}
 .header .header__extra span,
 .ps-cart--mobile .header__extra span {
     background-color: $zy-champagne;
