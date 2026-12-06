@@ -1,11 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Form, Input, Alert, Checkbox, Radio } from 'antd';
 import { useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { compteCharge } from '~/redux/features/userSlide';
-import { inscription, messageErreur } from '~/zayado/compte';
+import { fournisseursSso, inscription, messageErreur } from '~/zayado/compte';
 import { LIENS_APP } from '~/zayado/config';
 import { retourInterne } from '~/components/partials/account/Login';
 import SsoBoutons from '~/components/partials/account/SsoBoutons';
@@ -20,6 +20,16 @@ export default function Register() {
     const [form] = Form.useForm();
     const profil = Form.useWatch('profil', form) || (params.get('profil') === 'vendeur' ? 'vendeur' : 'client');
     const consentement = Boolean(Form.useWatch('consentement', form));
+    // Méthodes activées dans Zayado Admin › Configuration des SSO (le serveur refuse les autres de toute façon).
+    const [methodes, setMethodes] = useState({});
+    useEffect(() => {
+        let actif = true;
+        fournisseursSso().then((d) => actif && setMethodes(d));
+        return () => {
+            actif = false;
+        };
+    }, []);
+    const mdp = methodes.mot_de_passe !== false;
 
     async function onFinish({ email, password, profil: choix }) {
         setEnvoi(true);
@@ -78,6 +88,8 @@ export default function Register() {
                                     validation par l'équipe Zayado ; vous pouvez acheter en attendant.
                                 </p>
                             )}
+                            {mdp && (
+                                <>
                             <div className="form-group">
                                 <Form.Item
                                     name="email"
@@ -117,6 +129,8 @@ export default function Register() {
                                     <Input.Password className="form-control" autoComplete="new-password" placeholder="Confirmation du mot de passe" aria-label="Confirmation du mot de passe" />
                                 </Form.Item>
                             </div>
+                                </>
+                            )}
                             <Form.Item
                                 name="consentement"
                                 valuePropName="checked"
@@ -133,12 +147,18 @@ export default function Register() {
                                     <a href={LIENS_APP.conditions} target="_blank" rel="noreferrer">conditions d'utilisation</a>.
                                 </Checkbox>
                             </Form.Item>
-                            <div className="form-group submit">
-                                <button type="submit" className="ps-btn ps-btn--fullwidth" disabled={envoi}>
-                                    {envoi ? 'Création du compte…' : 'Créer mon compte'}
-                                </button>
-                            </div>
-                            <SsoBoutons suite={profil === 'vendeur' ? '/vendor/onboarding' : suite} profil={profil} consentement={consentement} />
+                            {mdp ? (
+                                <div className="form-group submit">
+                                    <button type="submit" className="ps-btn ps-btn--fullwidth" disabled={envoi}>
+                                        {envoi ? 'Création du compte…' : 'Créer mon compte'}
+                                    </button>
+                                </div>
+                            ) : (
+                                <p className="zy-note mb-3" data-testid="mp-register-sans-mdp">
+                                    L'inscription par e-mail et mot de passe n'est pas proposée pour le moment : choisissez un moyen ci-dessous.
+                                </p>
+                            )}
+                            <SsoBoutons suite={profil === 'vendeur' ? '/vendor/onboarding' : suite} profil={profil} consentement={consentement} dispo={methodes} />
                         </div>
                         <div className="ps-form__footer">
                             <p>

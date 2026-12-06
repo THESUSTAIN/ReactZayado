@@ -11,6 +11,7 @@ const initialState = {
     permissions: [],
     vendeur: {},
     boutique: {},
+    tableauxDeBord: [], // profils activés et leur tableau de bord (bascule CLIENT / VENDEUR / ADMIN)
 };
 
 export const user = createSlice({
@@ -29,6 +30,7 @@ export const user = createSlice({
             permissions: action.payload?.permissions || [],
             vendeur: action.payload?.vendeur || {},
             boutique: action.payload?.boutique || {},
+            tableauxDeBord: action.payload?.tableauxDeBord || [],
         }),
     },
 });

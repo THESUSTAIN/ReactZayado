@@ -254,6 +254,7 @@ LECTURES_G_MAX = {
     "marketplace_acces_ext": 3,       # api, User, VendorProfile (2026-12-05, profils CLIENT/VENDEUR/ADMIN)
     "identite_federee_ext": 4,        # api, User, _creer_token, _trouver_ou_creer_compte (2026-12-05, Google/Facebook OIDC)
     "verification_email_ext": 5,      # api, User, send_email, _email_wrap, _hash_mdp (2026-12-05, vérification d'e-mail)
+    "sso_config_ext": 4,              # api, app, exiger_role, User (2026-12-06, Admin › Configuration des SSO)
     "marketplace_commandes_ext": 10,  # api, User, VendorProduct, VendorProfile, CommerceOrder, traiter_paiement, _creer_paiement_commande, _taux_commission_vendeur, notifier, send_email (2026-12-05 : exiger_role remplacé par le profil admin Marketplace)
     "agents_perso_ext": 15,
     "agent_missions_ext": 17,

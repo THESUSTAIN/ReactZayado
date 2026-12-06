@@ -1,11 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Form, Input, Alert } from 'antd';
 import { useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { compteCharge } from '~/redux/features/userSlide';
-import { connexion, messageErreur } from '~/zayado/compte';
+import { connexion, demanderLienMagique, fournisseursSso, messageErreur } from '~/zayado/compte';
 import { LIENS_APP } from '~/zayado/config';
 import SsoBoutons from '~/components/partials/account/SsoBoutons';
 
@@ -21,6 +21,34 @@ export default function Login() {
     const [envoi, setEnvoi] = useState(false);
     const [erreur, setErreur] = useState('');
     const suite = retourInterne(params.get('next'));
+    // Méthodes activées dans Zayado Admin › Configuration des SSO (le serveur refuse les autres de toute façon).
+    const [methodes, setMethodes] = useState({});
+    const [lien, setLien] = useState({ ouvert: false, email: '', envoi: false, envoye: false });
+    useEffect(() => {
+        let actif = true;
+        fournisseursSso().then((d) => actif && setMethodes(d));
+        return () => {
+            actif = false;
+        };
+    }, []);
+    const mdp = methodes.mot_de_passe !== false;
+
+    async function envoyerLien(e) {
+        e.preventDefault();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lien.email.trim())) {
+            setErreur('Saisissez une adresse e-mail valide.');
+            return;
+        }
+        setErreur('');
+        setLien((l) => ({ ...l, envoi: true }));
+        try {
+            await demanderLienMagique(lien.email, suite);
+            setLien((l) => ({ ...l, envoi: false, envoye: true }));
+        } catch (err) {
+            setLien((l) => ({ ...l, envoi: false }));
+            setErreur(messageErreur(err, "Impossible d'envoyer le lien pour le moment. Réessayez."));
+        }
+    }
 
     async function onFinish({ email, password }) {
         setEnvoi(true);
@@ -53,6 +81,8 @@ export default function Login() {
                         <div className="ps-form__content">
                             <h5>Connectez-vous à votre compte Zayado</h5>
                             {erreur && <Alert type="error" showIcon message={erreur} className="mb-4" role="alert" />}
+                            {mdp && (
+                                <>
                             <div className="form-group">
                                 <Form.Item
                                     name="email"
@@ -74,7 +104,44 @@ export default function Login() {
                                     {envoi ? 'Connexion…' : 'Se connecter'}
                                 </button>
                             </div>
-                            <SsoBoutons suite={suite} />
+                                </>
+                            )}
+                            {methodes.lien_magique &&
+                                (lien.envoye ? (
+                                    <Alert
+                                        type="success"
+                                        showIcon
+                                        className="mb-3"
+                                        data-testid="mp-lien-envoye"
+                                        message="Vérifiez votre boîte de réception"
+                                        description={`Si un compte est associé à ${lien.email.trim()}, un lien de connexion valable 15 minutes vient de lui être envoyé.`}
+                                    />
+                                ) : lien.ouvert ? (
+                                    <div className="zy-lien-magique" data-testid="mp-lien-magique">
+                                        <label htmlFor="mp-lien-email" className="zy-note">Recevoir un lien de connexion par e-mail</label>
+                                        <input
+                                            id="mp-lien-email"
+                                            className="form-control"
+                                            type="email"
+                                            autoComplete="email"
+                                            placeholder="Adresse e-mail"
+                                            value={lien.email}
+                                            onChange={(e) => setLien((l) => ({ ...l, email: e.target.value }))}
+                                        />
+                                        <button type="button" className="ps-btn ps-btn--outline ps-btn--fullwidth mt-2" onClick={envoyerLien} disabled={lien.envoi}>
+                                            {lien.envoi ? 'Envoi…' : 'Envoyer le lien'}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="ps-btn ps-btn--outline ps-btn--fullwidth"
+                                        onClick={() => setLien((l) => ({ ...l, ouvert: true }))}
+                                        data-testid="mp-lien-ouvrir">
+                                        Recevoir un lien de connexion par e-mail
+                                    </button>
+                                ))}
+                            <SsoBoutons suite={suite} dispo={methodes} />
                         </div>
                         <div className="ps-form__footer">
                             <p>

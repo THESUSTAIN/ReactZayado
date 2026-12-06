@@ -8,6 +8,7 @@ import os
 from services_externes.paiement import paiements
 from fastapi import HTTPException
 from services_partages.socle.contexte import role_courant as _role_courant
+import sso_config_ext as _sso
 
 
 def install_diagnostics(g: dict) -> None:
@@ -91,9 +92,9 @@ def install_diagnostics(g: dict) -> None:
                       + (f" Dernière erreur : {erreur_shopify}" if erreur_shopify else "")},
             {"cle": "fernet", "nom": "Chiffrement des clés (FERNET_KEY)", "ok": fernet_ok, "variables": ["FERNET_KEY"], "critique": False,
              "effet": "Les clés d'intégration des clients sont stockées en clair."},
-            {"cle": "google", "nom": "Connexion Google", "ok": _env("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+            {"cle": "google", "nom": "Connexion Google", "ok": _sso.configure("google"),
              "variables": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], "critique": False, "effet": "Bouton Google indisponible (e-mail OK)."},
-            {"cle": "microsoft", "nom": "Connexion Microsoft", "ok": _env("MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"),
+            {"cle": "microsoft", "nom": "Connexion Microsoft", "ok": _sso.configure("microsoft"),
              "variables": ["MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"], "critique": False, "effet": "Bouton Microsoft indisponible (e-mail OK)."},
             {"cle": "whatsapp", "nom": "Alertes WhatsApp", "ok": cles["whatsapp"], "variables": ["WA_SERVICE_SECRET"], "critique": False,
              "effet": "Pas d'alertes WhatsApp (offre Pro)."},

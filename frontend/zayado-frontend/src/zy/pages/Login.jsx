@@ -45,6 +45,15 @@ export default function Login() {
   const [, setVerification] = useState(false);   // retour Google / Microsoft ou lien magique en cours de vérification
   const champEmail = useRef(null);
 
+  // Méthodes activées pour Zayado App dans Admin › Configuration des SSO (le serveur refuse les autres).
+  // Tant que la réponse n'est pas arrivée, rien n'est masqué.
+  const methodes = options.methodes || {};
+  const propose = (m) => methodes[m] !== false;
+  const sociaux = ["google", "microsoft", "thesustain"].filter((m) => (m === "thesustain" ? options.thesustain : propose(m)));
+  useEffect(() => {
+    if (options.methodes && !propose("mot_de_passe") && propose("lien_magique")) setMode("lien");
+  }, [options.methodes]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const enter = useEntrer();
   const { redirecting, doOauth } = useConnexionSociale({ exigerConsent: SANS_CONSENTEMENT, enter, vous: true });
 
@@ -208,7 +217,11 @@ export default function Login() {
       ) : null}
 
       <div className="mt-8" data-testid="login-card">
-        {mode === "mdp" ? (
+        {mode === "mdp" && !propose("mot_de_passe") ? (
+          <p className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[14px] text-offwhite/75" data-testid="login-mdp-indisponible">
+            La connexion par mot de passe n'est pas proposée pour le moment. Utilisez un des moyens ci-dessous.
+          </p>
+        ) : mode === "mdp" ? (
           /* 4-6. Formulaire principal : e-mail + mot de passe */
           <form onSubmit={seConnecter} noValidate className="space-y-5" data-testid="login-mdp-form">
             {champEmailJsx("login-mdp-email")}
@@ -226,11 +239,13 @@ export default function Login() {
                 </button>
               </div>
               <Erreur id="login-mdp-erreur">{erreurs.mdp}</Erreur>
-              <div className="mt-2 text-right">
-                <button type="button" onClick={() => changerMode("lien")} className={`text-[13px] ${LIEN}`} data-testid="login-mdp-oublie">
-                  Mot de passe oublié ?
-                </button>
-              </div>
+              {propose("lien_magique") ? (
+                <div className="mt-2 text-right">
+                  <button type="button" onClick={() => changerMode("lien")} className={`text-[13px] ${LIEN}`} data-testid="login-mdp-oublie">
+                    Mot de passe oublié ?
+                  </button>
+                </div>
+              ) : null}
             </div>
             {erreurs.general ? <div role="alert" className={ALERTE} data-testid="login-erreur">{erreurs.general}</div> : null}
             <button type="submit" disabled={sending} aria-busy={sending} className={BOUTON_PRINCIPAL} data-testid="login-mdp-submit">
@@ -260,7 +275,7 @@ export default function Login() {
           </form>
         )}
 
-        {mode === "lien" ? (
+        {mode === "lien" && propose("mot_de_passe") ? (
           <button type="button" onClick={() => changerMode("mdp")} className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] text-offwhite/70 transition-colors hover:text-offwhite" data-testid="login-mode-mdp">
             <ArrowLeft className="h-4 w-4" /> Se connecter avec un mot de passe
           </button>
@@ -270,22 +285,30 @@ export default function Login() {
             <div className="my-7 flex items-center gap-3 text-[13px] text-offwhite/45" aria-hidden>
               <span className="h-px flex-1 bg-white/10" /> Ou continuer avec <span className="h-px flex-1 bg-white/10" />
             </div>
-            <div className={`grid gap-3 ${options.thesustain ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2"}`}>
+            {sociaux.length ? (
+            <div className={`grid gap-3 ${sociaux.length === 3 ? "grid-cols-1 sm:grid-cols-3" : sociaux.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+              {propose("google") ? (
               <button type="button" onClick={() => doOauth("google", "Google")} className={BOUTON_SECONDAIRE} data-testid="login-google-btn">
                 <GoogleIcon /> <span>Google</span>
               </button>
+              ) : null}
+              {propose("microsoft") ? (
               <button type="button" onClick={() => doOauth("microsoft", "Microsoft")} className={BOUTON_SECONDAIRE} data-testid="login-microsoft-btn">
                 <MicrosoftIcon /> <span>Microsoft</span>
               </button>
+              ) : null}
               {options.thesustain ? (
                 <button type="button" onClick={() => doOauth("thesustain", "TheSustain")} className={BOUTON_SECONDAIRE} data-testid="login-thesustain-btn">
                   <HeartHandshake className="h-[18px] w-[18px] text-gold" /> <span>TheSustain</span>
                 </button>
               ) : null}
             </div>
+            ) : null}
+            {propose("lien_magique") && mode !== "lien" ? (
             <button type="button" onClick={() => changerMode("lien")} className={`${BOUTON_SECONDAIRE} mt-3 text-offwhite/85`} data-testid="login-mode-lien">
               <Mail className="h-[18px] w-[18px] text-gold" /> Recevoir un lien de connexion par e-mail
             </button>
+            ) : null}
           </>
         )}
 

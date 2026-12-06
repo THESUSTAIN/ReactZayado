@@ -618,3 +618,43 @@ button.ps-btn {
         margin-top: 4px;
     }
 }
+
+// ── Connexion : TheSustain (initiales), lien de connexion par e-mail ──
+.zy-sso__initiale {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: #2f6b4f;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+.zy-lien-magique {
+    margin-top: 6px;
+    label {
+        display: block;
+        margin-bottom: 6px;
+    }
+}
+
+// ── Bascule entre les profils du compte (CLIENT / VENDEUR / ADMIN) ──
+.zy-profils {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e5e5;
+}
+.zy-profils__titre {
+    margin: 0 0 6px;
+    padding: 0 20px;
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.zy-profil__courant {
+    color: #666;
+    font-weight: 400;
+}

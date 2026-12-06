@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Spin } from 'antd';
 import { reset } from '~/redux/features/userSlide';
 import { deconnexion } from '~/zayado/compte';
+import { SelecteurProfil } from '~/zayado/acces';
 
 const LIENS = [
     { text: 'Mon compte', url: '/account/user-information', icon: 'icon-user' },
@@ -75,6 +76,7 @@ export default function EspaceCompte({ children }) {
                                             </a>
                                         </li>
                                     </ul>
+                                    <SelecteurProfil actuel="client" />
                                 </div>
                             </aside>
                         </div>

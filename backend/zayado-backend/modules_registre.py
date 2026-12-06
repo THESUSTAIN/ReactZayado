@@ -135,6 +135,7 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("teams_ext", "install_teams", "integrations"),
     # ── « Se connecter avec Zayado » pour les applications séparées (app RH entreprise…) ──
     ModuleMetier("sso_ext", "install_sso", "identite_acces"),
+    ModuleMetier("sso_config_ext", "install_sso_config", "identite_acces"),   # Admin › Configuration des SSO
     # ── Modules livrés sans branchement (Lot 4) : newsletters, coffre de connexions, logs applicatifs ──
     ModuleMetier("newsletters_ext", "install_newsletters", "acquisition_marketing"),
     ModuleMetier("connexions_vault_ext", "install_connexions_vault", "integrations"),

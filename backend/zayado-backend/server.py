@@ -151,6 +151,7 @@ import bcrypt as _bcrypt
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # Support juridique du Copilote (détection, sources officielles, prompt, repli)
+import sso_config_ext as _sso  # noqa: E402 — méthodes de connexion et identifiants OAuth (Admin › Configuration des SSO)
 from juridique_ext import est_question_juridique, sources_pour, prompt_juridique, repli_juridique, suit_un_sujet_juridique
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
@@ -1072,6 +1073,7 @@ async def _activer_parrainage(db: AsyncSession, user) -> None:
 
 @api.post("/auth/register")
 async def register(body: AuthIn, request: Request = None, db: AsyncSession = Depends(get_db)):
+    await _sso.exiger(db, "mot_de_passe", _sso.application_de(request))
     email = body.email.strip().lower()
     existe = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if existe:
@@ -1127,11 +1129,12 @@ def _reinitialiser_limite_login(email: str):
 
 
 @api.post("/auth/login")
-async def login(body: AuthIn, db: AsyncSession = Depends(get_db)):
+async def login(body: AuthIn, request: Request = None, db: AsyncSession = Depends(get_db)):
     # Corrigé : aucune protection anti-brute-force n'existait — un
     # attaquant pouvait essayer des mots de passe sans limite sur
     # n'importe quel compte. Limiteur simple en mémoire : 5 essais
     # par email sur 15 minutes glissantes.
+    await _sso.exiger(db, "mot_de_passe", _sso.application_de(request))
     email = body.email.strip().lower()
     _verifier_limite_login(email)
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
@@ -2947,37 +2950,13 @@ def _en_prod(request) -> bool:
 # Dans les deux cas : THESUSTAIN_CLIENT_ID + THESUSTAIN_CLIENT_SECRET.
 # URI de retour à déclarer chez TheSustain : {FRONTEND}/login (flux page) et
 # {BACKEND}/api/connexion/oauth/thesustain/callback (flux serveur).
-_THESUSTAIN_OIDC_CACHE: dict = {}
-
-
 async def _thesustain_conf() -> dict:
-    conf = {
-        "authorize": os.environ.get("THESUSTAIN_OAUTH_AUTHORIZE_URL", "").strip(),
-        "token": os.environ.get("THESUSTAIN_OAUTH_TOKEN_URL", "").strip(),
-        "userinfo": os.environ.get("THESUSTAIN_OAUTH_USERINFO_URL", "").strip(),
-    }
-    issuer = os.environ.get("THESUSTAIN_OIDC_ISSUER", "").strip().rstrip("/")
-    if issuer and not all(conf.values()):
-        doc = _THESUSTAIN_OIDC_CACHE.get(issuer)
-        if doc is None or time.time() - doc.get("_t", 0) > 3600:
-            try:
-                async with httpx.AsyncClient(timeout=8) as client:
-                    r = await client.get(f"{issuer}/.well-known/openid-configuration")
-                    r.raise_for_status()
-                    doc = {**r.json(), "_t": time.time()}
-                    _THESUSTAIN_OIDC_CACHE[issuer] = doc
-            except Exception as e:  # noqa: BLE001
-                logger.warning("SSO TheSustain : découverte OIDC impossible (%s)", e)
-                doc = {}
-        conf["authorize"] = conf["authorize"] or doc.get("authorization_endpoint", "")
-        conf["token"] = conf["token"] or doc.get("token_endpoint", "")
-        conf["userinfo"] = conf["userinfo"] or doc.get("userinfo_endpoint", "")
-    return conf
+    # Identifiants et adresses : variables serveur ou base, selon USER_BD_SSO_KEYS (sso_config_ext).
+    return await _sso.adresses_thesustain()
 
 
 def _thesustain_configure() -> bool:
-    return bool(os.environ.get("THESUSTAIN_CLIENT_ID") and os.environ.get("THESUSTAIN_CLIENT_SECRET")
-                and (os.environ.get("THESUSTAIN_OAUTH_AUTHORIZE_URL") or os.environ.get("THESUSTAIN_OIDC_ISSUER")))
+    return _sso.configure("thesustain")
 
 
 async def _marquer_membre_thesustain(db: AsyncSession, user, infos: Optional[dict]) -> None:
@@ -2998,15 +2977,28 @@ async def _marquer_membre_thesustain(db: AsyncSession, user, infos: Optional[dic
         await db.rollback()
 
 
+async def _thesustain_connexion_marketplace(db=None, user=None, infos=None, **_):
+    # Connexion TheSustain depuis la Marketplace (identite_federee_ext) : même marquage « membre » que l'App.
+    if db is not None and user is not None:
+        await _marquer_membre_thesustain(db, user, infos)
+
+
+_evenements.abonner("identite.thesustain", _thesustain_connexion_marketplace)
+
+
 @api.get("/connexion/options")
-async def connexion_options(request: Request = None):
+async def connexion_options(request: Request = None, db: AsyncSession = Depends(get_db)):
+    # Méthodes proposées par l'écran de connexion de l'App : configurées ET activées dans
+    # Admin › Paramètres › Configuration des SSO (sso_config_ext). Le serveur refuse aussi les autres.
+    await _sso.rafraichir(db)
+    methodes = _sso.disponibles("app")
     return {"nom_appli": "Zayado",
             "apercu_actif": bool(os.environ.get("APERCU_CODE")) and not _en_prod(request),
-            "google": bool(os.environ.get("GOOGLE_CLIENT_ID") and os.environ.get("GOOGLE_CLIENT_SECRET")),
-            "microsoft": bool(os.environ.get("MICROSOFT_CLIENT_ID") and os.environ.get("MICROSOFT_CLIENT_SECRET")),
-            # SSO TheSustain (partenaire) : prêt côté code, actif dès que les
-            # accès OAuth sont fournis (variables THESUSTAIN_* dans l'environnement).
-            "thesustain": _thesustain_configure()}
+            "google": methodes["google"],
+            "microsoft": methodes["microsoft"],
+            # SSO TheSustain (partenaire) : actif dès que les accès OAuth sont fournis et la méthode activée.
+            "thesustain": methodes["thesustain"],
+            "methodes": methodes}
 
 
 class DemoIn(BaseModel):
@@ -3039,12 +3031,14 @@ async def connexion_oauth_start(provider: str, redirect_uri: Optional[str] = Non
     provider = provider.lower()
     if provider not in ("google", "microsoft", "thesustain"):
         raise HTTPException(status_code=404, detail="Fournisseur inconnu.")
-    cid = os.environ.get(f"{provider.upper()}_CLIENT_ID")
-    csecret = os.environ.get(f"{provider.upper()}_CLIENT_SECRET")
+    storage = purpose == "storage"
+    if not storage:   # connexion (pas le branchement Drive / OneDrive) : méthode activée pour l'App ?
+        await _sso.exiger(None, provider, "app")
+    cid = _sso.valeur(provider, "client_id")
+    csecret = _sso.valeur(provider, "client_secret")
     if not (cid and csecret):
         return {"configured": False}
     # Clés présentes : construction de l'URL d'autorisation (flux code).
-    storage = purpose == "storage"
     # Stockage : le Drive est rattaché au compte CONNECTÉ (état signé), jamais au compte
     # qui porte l'e-mail Google/Microsoft (avant : on basculait sur un autre compte Zayado
     # si l'adresse du Drive différait).
@@ -3072,10 +3066,10 @@ async def connexion_oauth_start(provider: str, redirect_uri: Optional[str] = Non
         if not base:
             return {"configured": False}
         params = {"client_id": cid, "redirect_uri": ru, "response_type": "code",
-                  "scope": os.environ.get("THESUSTAIN_OAUTH_SCOPE", "openid email profile"),
+                  "scope": _sso.valeur("thesustain", "scope", "openid email profile"),
                   "state": f"thesustain_{uuid.uuid4().hex}"}
     else:
-        tenant = os.environ.get("MICROSOFT_TENANT", "common")
+        tenant = _sso.valeur("microsoft", "tenant", "common")
         params = {"client_id": cid, "redirect_uri": ru, "response_type": "code",
                   "scope": "openid profile email" + (" User.Read Files.ReadWrite offline_access" if storage else ""),
                   "state": f"storage|microsoft|{etat_stockage}" if storage else f"microsoft_{uuid.uuid4().hex}"}
@@ -3103,8 +3097,8 @@ def _frontend_url() -> str:
 async def _oauth_echange(provider: str, code: str, redirect_uri: str):
     """Échange le code contre un jeton et récupère l'e-mail. Renvoie (email, token_data, access_token).
     redirect_uri doit être EXACTEMENT celle utilisée pour l'autorisation."""
-    cid = os.environ.get(f"{provider.upper()}_CLIENT_ID")
-    csecret = os.environ.get(f"{provider.upper()}_CLIENT_SECRET")
+    cid = _sso.valeur(provider, "client_id")
+    csecret = _sso.valeur(provider, "client_secret")
     if not (cid and csecret):
         raise HTTPException(503, "OAuth non configuré.")
     async with httpx.AsyncClient(timeout=10) as client:
@@ -3143,7 +3137,7 @@ async def _oauth_echange(provider: str, code: str, redirect_uri: str):
             info.raise_for_status()
             email = info.json().get("email")
         else:
-            tenant = os.environ.get("MICROSOFT_TENANT", "common")
+            tenant = _sso.valeur("microsoft", "tenant", "common")
             tok = await client.post(f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", data={
                 "code": code, "client_id": cid, "client_secret": csecret,
                 "redirect_uri": redirect_uri, "grant_type": "authorization_code",
@@ -3175,7 +3169,10 @@ async def connexion_oauth_callback(provider: str, code: Optional[str] = None, st
         if storage:
             return RedirectResponse(f"{frontend}/parametres?cloud_erreur=refuse#connexions")
         return RedirectResponse(f"{frontend}/login?erreur=oauth_refuse")
-    if not (os.environ.get(f"{provider.upper()}_CLIENT_ID") and os.environ.get(f"{provider.upper()}_CLIENT_SECRET")):
+    await _sso.rafraichir(db)
+    if not storage and provider in _sso.METHODES and not _sso.active(provider, "app"):
+        return RedirectResponse(f"{frontend}/login?erreur=methode_desactivee")
+    if not (_sso.valeur(provider, "client_id") and _sso.valeur(provider, "client_secret")):
         if storage:
             return RedirectResponse(f"{frontend}/parametres?cloud_erreur=non_configure#connexions")
         return RedirectResponse(f"{frontend}/login?erreur=oauth_non_configure")
@@ -3228,7 +3225,7 @@ async def connexion_oauth_config(request: Request):
     frontend = _frontend_url()
 
     def _cfg(p: str) -> bool:
-        return bool(os.environ.get(f"{p.upper()}_CLIENT_ID") and os.environ.get(f"{p.upper()}_CLIENT_SECRET"))
+        return _sso.configure(p)
 
     return {
         "frontend_url": frontend,
@@ -3244,7 +3241,7 @@ async def connexion_oauth_config(request: Request):
             },
             "microsoft": {
                 "configured": _cfg("microsoft"),
-                "tenant": os.environ.get("MICROSOFT_TENANT", "common"),
+                "tenant": _sso.valeur("microsoft", "tenant", "common"),
                 "redirect_uris": {
                     "login_sso": f"{frontend}/login",
                     "storage_onedrive": _oauth_callback_url("microsoft", request),
@@ -3272,6 +3269,7 @@ async def connexion_oauth_echange(provider: str, body: OAuthEchangeIn, db: Async
         raise HTTPException(404, "Fournisseur inconnu.")
     if body.state and body.state.startswith("storage|"):
         raise HTTPException(400, "Flux de stockage : utiliser le retour backend.")
+    await _sso.exiger(db, provider, "app")
     try:
         email, token_data, _ = await _oauth_echange(provider, body.code, body.redirect_uri)
     except HTTPException:
@@ -3295,6 +3293,7 @@ class LienIn(BaseModel):
 
 @api.post("/connexion/lien")
 async def connexion_lien(body: LienIn, request: Request = None, db: AsyncSession = Depends(get_db)):
+    await _sso.exiger(db, "lien_magique", _sso.application_de(request))
     email = body.email.strip().lower()
     if "@" not in email:
         raise HTTPException(400, "Adresse email invalide.")
@@ -3363,8 +3362,9 @@ def _naive_utc(dt: datetime) -> datetime:
 
 
 @api.post("/connexion/verifier")
-async def connexion_verifier(body: VerifierIn, db: AsyncSession = Depends(get_db)):
+async def connexion_verifier(body: VerifierIn, request: Request = None, db: AsyncSession = Depends(get_db)):
     """Consomme le jeton envoyé par email — usage unique, 15 minutes."""
+    await _sso.exiger(db, "lien_magique", _sso.application_de(request))
     row = (await db.execute(select(LoginToken).where(LoginToken.token == body.token))).scalar_one_or_none()
     if not row or row.used or _naive_utc(row.expires_at) < _naive_utc(datetime.now(timezone.utc)):
         raise HTTPException(400, "Lien invalide ou expiré. Demande un nouveau lien.")
@@ -6198,8 +6198,9 @@ async def _cloud_token(db: AsyncSession, provider: str) -> tuple[str, UserConnec
         # Jeton expiré et impossible à renouveler : il faut relier le cloud (plutôt qu'un 401 Google opaque).
         raise HTTPException(409, "cloud_not_connected")
     if credentials.get("expires_at", 0) <= time.time() and credentials.get("refresh_token"):
-        cid = os.environ.get(f"{provider.upper()}_CLIENT_ID")
-        csecret = os.environ.get(f"{provider.upper()}_CLIENT_SECRET")
+        await _sso.rafraichir(db)
+        cid = _sso.valeur(provider, "client_id")
+        csecret = _sso.valeur(provider, "client_secret")
         if not cid or not csecret:
             raise HTTPException(503, "cloud_refresh_not_configured")
         async with httpx.AsyncClient(timeout=15) as client:
@@ -6209,7 +6210,7 @@ async def _cloud_token(db: AsyncSession, provider: str) -> tuple[str, UserConnec
                     "grant_type": "refresh_token",
                 })
             else:
-                tenant = os.environ.get("MICROSOFT_TENANT", "common")
+                tenant = _sso.valeur("microsoft", "tenant", "common")
                 refreshed = await client.post(f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", data={
                     "client_id": cid, "client_secret": csecret, "refresh_token": credentials["refresh_token"],
                     "grant_type": "refresh_token", "scope": "Files.ReadWrite offline_access",

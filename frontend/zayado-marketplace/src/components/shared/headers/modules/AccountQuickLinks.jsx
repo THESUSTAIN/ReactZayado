@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { reset } from '~/redux/features/userSlide';
 import { deconnexion } from '~/zayado/compte';
-import { BoutonEspace, useProfils } from '~/zayado/acces';
+import { BoutonEspace, SelecteurProfil, useProfils } from '~/zayado/acces';
 
 const liensCompte = [
     { text: 'Mon compte', url: '/account/user-information' },
@@ -17,7 +17,7 @@ const liensCompte = [
 const AccountQuickLinks = () => {
     const dispatch = useDispatch();
     const router = useRouter();
-    const { isLoggedIn, email, vendeurStatut, adminMarketplace } = useProfils();
+    const { isLoggedIn, email, vendeurStatut, tableauxDeBord = [] } = useProfils();
 
     const handleLogout = (e) => {
         e.preventDefault();
@@ -38,16 +38,17 @@ const AccountQuickLinks = () => {
                                 <Link href={item.url}>{item.text}</Link>
                             </li>
                         ))}
-                        <li>
-                            <Link href="/vendor/onboarding">{vendeurStatut === 'aucun' ? 'Vendre sur Zayado' : 'Ma boutique'}</Link>
-                        </li>
-                        {adminMarketplace && (
+                        {vendeurStatut !== 'actif' && (
                             <li>
-                                <BoutonEspace espace="admin" chemin="/?onglet=marketplace" className="">
-                                    Administration Marketplace
-                                </BoutonEspace>
+                                <Link href="/vendor/onboarding">{vendeurStatut === 'aucun' ? 'Vendre sur Zayado' : 'Ma boutique'}</Link>
                             </li>
                         )}
+                        {tableauxDeBord.length > 1 && (
+                            <li className="zy-compte-email" aria-hidden="true">
+                                Changer de profil
+                            </li>
+                        )}
+                        <SelecteurProfil variante="elements" />
                         <li>
                             <BoutonEspace espace="app" chemin="/" className="" testid="mp-vers-app">
                                 Accéder à Zayado App

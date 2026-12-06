@@ -42,6 +42,33 @@ def _role(client, email, role):
     client.portal.call(maj)
 
 
+def _accorder_admin_mp(client, email):
+    """Autorisation ADMIN Marketplace posée directement en base (les règles d'attribution ont leur propre test)."""
+    from marketplace_acces_ext import MarketplaceProfil
+
+    async def maj():
+        async with server.async_session() as db:
+            u = (await db.execute(select(server.User).where(server.User.email == email))).scalar_one()
+            p = await db.get(MarketplaceProfil, u.id)
+            if p is None:
+                p = MarketplaceProfil(user_id=u.id, client_actif=True, vendeur_statut="aucun")
+                db.add(p)
+            p.admin = True
+            await db.commit()
+    client.portal.call(maj)
+
+
+def _aucun_admin_mp(client):
+    from sqlalchemy import update
+    from marketplace_acces_ext import MarketplaceProfil
+
+    async def maj():
+        async with server.async_session() as db:
+            await db.execute(update(MarketplaceProfil).values(admin=False))
+            await db.commit()
+    client.portal.call(maj)
+
+
 def _uid(client, email):
     async def lire():
         async with server.async_session() as db:
@@ -92,22 +119,39 @@ def test_admin_marketplace_jamais_automatique_et_reserve_aux_admins_centraux(cli
     uid_client, uid_admin = _uid(client, email_client), _uid(client, email_admin)
     assert client.put(f"/api/admin/marketplace/administrateurs/{uid_client}", headers=h_client, json={"admin": True}).status_code == 403
     assert client.get("/api/admin/marketplace/administrateurs", headers=h_client).status_code == 403
-    # Un administrateur central ne peut l'accorder qu'à un administrateur central.
+    # Le rôle ne s'accorde qu'à un administrateur central.
     assert client.put(f"/api/admin/marketplace/administrateurs/{uid_client}", headers=h_admin, json={"admin": True}).status_code == 409
+    # Amorçage : sans AUCUN administrateur Marketplace, un administrateur central accorde le premier rôle (journalisé).
+    _aucun_admin_mp(client)
+    assert client.get("/api/admin/marketplace/administrateurs", headers=h_admin).json()["amorcage"] is True
     r = client.put(f"/api/admin/marketplace/administrateurs/{uid_admin}", headers=h_admin, json={"admin": True})
     assert r.status_code == 200 and r.json()["admin_marketplace"] is True
     assert client.get("/api/marketplace/moi", headers=h_admin).json()["profils"]["admin"] is True
     assert client.get("/api/admin/marketplace/commandes", headers=h_admin).status_code == 200
     journal = client.get("/api/admin/marketplace/journal", headers=h_admin).json()["items"]
-    assert journal[0]["action"] == "admin.accorde" and journal[0]["auteur"] == email_admin
+    assert journal[0]["action"] == "admin.amorcage" and journal[0]["auteur"] == email_admin
+    # Ni auto-révocation, ni retrait du dernier administrateur.
+    assert client.put(f"/api/admin/marketplace/administrateurs/{uid_admin}", headers=h_admin, json={"admin": False}).status_code == 409
+    # Un autre administrateur central SANS rôle Marketplace ne peut plus rien accorder (ni à lui-même).
+    email_2, h_2 = compte(role="admin")
+    uid_2 = _uid(client, email_2)
+    assert client.put(f"/api/admin/marketplace/administrateurs/{uid_2}", headers=h_2, json={"admin": True}).status_code == 403
+    # Accordé par un AUTRE administrateur Marketplace, puis retrait croisé : autorisé (il en reste un).
+    assert client.put(f"/api/admin/marketplace/administrateurs/{uid_2}", headers=h_admin, json={"admin": True}).status_code == 200
+    assert client.put(f"/api/admin/marketplace/administrateurs/{uid_2}", headers=h_2, json={"admin": False}).status_code == 409
+    r = client.put(f"/api/admin/marketplace/administrateurs/{uid_admin}", headers=h_2, json={"admin": False})
+    assert r.status_code == 200 and r.json()["admin_marketplace"] is False
+    assert client.put(f"/api/admin/marketplace/administrateurs/{uid_2}", headers=h_admin, json={"admin": False}).status_code == 403
+    actions = [j["action"] for j in client.get("/api/admin/marketplace/journal", headers=h_2).json()["items"]]
+    assert actions[:2] == ["admin.retire", "admin.accorde"]
     # Rétrogradé côté App (plus administrateur central) : l'accès Marketplace tombe aussi, sans autre action.
-    _role(client, email_admin, "client")
-    assert client.get("/api/admin/marketplace/vendeurs", headers=h_admin).status_code == 403
+    _role(client, email_2, "client")
+    assert client.get("/api/admin/marketplace/vendeurs", headers=h_2).status_code == 403
 
 
 def test_validation_suspension_vendeur_par_admin_marketplace(client, compte):
     email_admin, h_admin = compte(role="admin")
-    client.put(f"/api/admin/marketplace/administrateurs/{_uid(client, email_admin)}", headers=h_admin, json={"admin": True})
+    _accorder_admin_mp(client, email_admin)
     email_v, h_v = compte()
     client.post("/api/marketplace/vendeur/demande", headers=h_v, json=DEMANDE)
     uid_v = _uid(client, email_v)
@@ -240,7 +284,8 @@ def test_demarrage_refuse_hors_de_l_espace(client, marketplace):
     assert _debut(client, "google", origine="https://pirate.test").status_code == 403
     assert _debut(client, "inconnu").status_code == 404
     assert client.post("/api/identite/oauth/google/debut", headers={"Origin": MP}, json={"espace": "admin"}).status_code == 422
-    assert client.get("/api/identite/fournisseurs").json() == {"google": True, "facebook": True}
+    fournisseurs = client.get("/api/identite/fournisseurs").json()
+    assert fournisseurs["google"] is True and fournisseurs["facebook"] is True
     assert client.get("/api/identite/oauth/config").json()["google"]["adresses_retour"] == [f"{MP}/api/identite/oauth/google/retour"]
 
 
@@ -359,7 +404,7 @@ def test_finances_vendeurs_reservees_a_l_admin_marketplace_et_vendeurs_marketpla
     assert client.put("/api/admin/vendeurs/commission", headers=h_admin, json={"taux": 12}).status_code == 403
     _, h_client = compte()
     assert client.get("/api/admin/vendeurs/finances", headers=h_client).status_code == 403
-    client.put(f"/api/admin/marketplace/administrateurs/{_uid(client, email_admin)}", headers=h_admin, json={"admin": True})
+    _accorder_admin_mp(client, email_admin)
     # Un vendeur activé sur la Marketplace (rôle App inchangé) apparaît dans les finances.
     email_v, h_v = compte()
     client.post("/api/marketplace/vendeur/demande", headers=h_v, json=DEMANDE)
@@ -372,7 +417,7 @@ def test_finances_vendeurs_reservees_a_l_admin_marketplace_et_vendeurs_marketpla
 
 def test_acces_client_retire_puis_retabli_sans_toucher_l_identite(client, compte):
     email_admin, h_admin = compte(role="admin")
-    client.put(f"/api/admin/marketplace/administrateurs/{_uid(client, email_admin)}", headers=h_admin, json={"admin": True})
+    _accorder_admin_mp(client, email_admin)
     email_c, h_c = compte()
     uid_c = _uid(client, email_c)
     client.get("/api/marketplace/moi", headers=h_c)

@@ -464,6 +464,11 @@
    "shopify_pret"
   ]
  },
+ "sso_config_ext": {
+  "application": "services_partages",
+  "contexte": "identite_acces",
+  "publie": []
+ },
  "sso_ext": {
   "application": "services_partages",
   "contexte": "identite_acces",

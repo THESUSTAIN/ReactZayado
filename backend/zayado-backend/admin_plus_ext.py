@@ -110,7 +110,7 @@ def install_admin_plus(g: dict) -> None:
                 details = {}
                 if request.query_params:
                     details["parametres"] = dict(request.query_params)
-                if corps and "/paiements/" not in path:   # configuration des paiements : corps jamais journalisé
+                if corps and "/paiements/" not in path and "/sso/" not in path:   # paiements et SSO : corps jamais journalisé
                     try:
                         brut = json.loads(corps)
                         if isinstance(brut, dict):

@@ -8,11 +8,14 @@ Principes (séparation identité / profils / permissions) :
                 envoie l'interface.
 
 CLIENT  : créé automatiquement à la première visite connectée (GET /api/marketplace/moi).
-VENDEUR : sur demande (onboarding complet), validé par un administrateur Marketplace. Les comptes déjà vendeurs
-          de l'App (role « vendeur ») reçoivent un profil vendeur actif : rien ne change pour eux.
-ADMIN   : jamais automatique. Accordé explicitement par un administrateur central Zayado, uniquement à un autre
-          administrateur central (ou à lui-même), et journalisé. Il faut les DEUX : administrateur central ET
-          autorisation Marketplace ; retirer l'un retire l'accès.
+VENDEUR : sur demande (onboarding complet), validé par un administrateur Marketplace, ou attribué / révoqué
+          directement par lui (journalisé). Les comptes déjà vendeurs de l'App (role « vendeur ») reçoivent un profil
+          vendeur actif ; une suspension ou une révocation Marketplace s'applique à eux aussi, sans toucher users.role.
+ADMIN   : jamais automatique. Accordé et retiré par un AUTRE administrateur Marketplace, uniquement à un
+          administrateur central, et journalisé. Il faut les DEUX : administrateur central ET autorisation
+          Marketplace ; retirer l'un retire l'accès. Protections : personne ne retire son propre rôle, et le dernier
+          administrateur Marketplace ne peut pas être retiré. Amorçage : tant qu'il n'existe AUCUN administrateur
+          Marketplace, un administrateur central peut accorder le premier rôle (à lui-même ou à un autre).
 """
 
 import logging
@@ -23,7 +26,7 @@ from typing import Optional
 
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, DateTime, String, Text, select
+from sqlalchemy import Boolean, DateTime, String, Text, column, func, or_, select, table
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -36,7 +39,9 @@ from verification_email_ext import email_verifie, exiger_email_verifie
 
 log = logging.getLogger("zayado.marketplace.acces")
 
-STATUTS_VENDEUR = ("aucun", "demande", "actif", "refuse", "suspendu")
+STATUTS_VENDEUR = ("aucun", "demande", "actif", "refuse", "suspendu", "revoque")
+# Décision Marketplace qui l'emporte sur l'ancien rôle « vendeur » de l'App (rôle de l'App inchangé).
+STATUTS_FERMES = ("suspendu", "revoque")
 
 PERMISSIONS_CLIENT = ("catalogue.consulter", "panier.gerer", "commande.passer", "commande.suivre",
                       "favoris.gerer", "compte.gerer")
@@ -116,10 +121,12 @@ async def vendeur_actif(db: AsyncSession, user) -> bool:
     """Accès à l'espace vendeur : ancien rôle (inchangé) OU profil vendeur Marketplace validé."""
     if not user or getattr(user, "bloque", False):
         return False
-    if user.role in ("vendeur", "admin"):
+    if user.role == "admin":   # les administrateurs centraux gardent l'accès à l'espace vendeur (décision 2026-12-05)
         return True
     p = await db.get(MarketplaceProfil, user.id)
-    return bool(p and p.vendeur_statut == "actif")
+    if p and p.vendeur_statut in STATUTS_FERMES:
+        return False
+    return user.role == "vendeur" or bool(p and p.vendeur_statut == "actif")
 
 
 async def admin_marketplace(db: AsyncSession, user) -> bool:
@@ -132,7 +139,8 @@ async def admin_marketplace(db: AsyncSession, user) -> bool:
 
 def permissions(user, p: Optional[MarketplaceProfil], admin_mp: bool) -> list:
     res = list(PERMISSIONS_CLIENT) if (p is None or p.client_actif) else []
-    if user.role in ("vendeur", "admin") or (p and p.vendeur_statut == "actif"):
+    ferme = bool(p and p.vendeur_statut in STATUTS_FERMES)
+    if user.role == "admin" or (p and p.vendeur_statut == "actif") or (user.role == "vendeur" and not ferme):
         res += PERMISSIONS_VENDEUR
     if admin_mp:
         res += PERMISSIONS_ADMIN
@@ -140,14 +148,40 @@ def permissions(user, p: Optional[MarketplaceProfil], admin_mp: bool) -> list:
 
 
 def statut_vendeur(user, p: Optional[MarketplaceProfil]) -> str:
-    if p and p.vendeur_statut in ("suspendu", "refuse", "demande", "actif"):
+    if p and p.vendeur_statut in ("suspendu", "refuse", "demande", "actif", "revoque"):
         return p.vendeur_statut
     return "actif" if user.role in ("vendeur", "admin") else "aucun"
+
+
+async def nombre_admins_marketplace(db: AsyncSession, User) -> int:
+    """Administrateurs Marketplace EFFECTIFS (autorisation + toujours administrateur central, non suspendu)."""
+    rows = (await db.execute(select(MarketplaceProfil, User).join(User, User.id == MarketplaceProfil.user_id)
+                             .where(MarketplaceProfil.admin.is_(True)))).all()
+    return sum(1 for _, u in rows if est_admin_central(u))
+
+
+def tableaux_de_bord(user, p: Optional[MarketplaceProfil], admin_mp: bool) -> list:
+    """Profils activés et leur tableau de bord : la bascule de l'interface ne propose que ceux-là."""
+    res = []
+    if p is None or p.client_actif:
+        res.append({"profil": "client", "libelle": "Client", "espace": "marketplace", "chemin": "/account/user-information"})
+    if statut_vendeur(user, p) == "actif" or user.role == "admin":
+        res.append({"profil": "vendeur", "libelle": "Vendeur", "espace": "app", "chemin": "/espace-vendeur"})
+    if admin_mp:
+        res.append({"profil": "admin", "libelle": "Administrateur", "espace": "admin", "chemin": "/?onglet=marketplace"})
+    return res
 
 
 async def journaliser(db: AsyncSession, auteur_id: str, action: str, cible_id: Optional[str], detail: str = "") -> None:
     db.add(MarketplaceJournal(auteur_id=auteur_id, action=action[:40], cible_id=cible_id, detail=(detail or "")[:2000]))
 
+
+# Lecture seule, pour la vue d'administration : tables d'autres modules désignées par leur nom (aucune dépendance
+# de code vers les commandes, l'espace vendeur ou l'espace Entreprise).
+_LIGNES = table("marketplace_lignes", column("id"), column("commande_id"), column("acheteur_id"), column("vendeur_id"),
+                column("payee_le"))
+_PRODUITS = table("vendor_products", column("id"), column("user_id"))
+_MEMBRES_ENTREPRISE = table("ent_membres", column("id"), column("user_id"), column("statut"))
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -200,6 +234,7 @@ def install_marketplace_acces(g: dict) -> None:
             "vendeur": {"demande_le": p.vendeur_demande_le.isoformat() if p.vendeur_demande_le else None,
                         "motif": p.vendeur_motif if p.vendeur_statut in ("refuse", "suspendu") else None},
             "permissions": permissions(u, p, admin_mp),
+            "tableaux_de_bord": tableaux_de_bord(u, p, admin_mp),
             "boutique": await _boutique(db, u.id),
         }
 
@@ -271,23 +306,30 @@ def install_marketplace_acces(g: dict) -> None:
         decision: str
         motif: str = Field(default="", max_length=500)
 
+    # attribuer / revoquer : décision directe d'un administrateur Marketplace (sans demande préalable du compte).
     TRANSITIONS = {"valider": ({"demande", "refuse"}, "actif"), "refuser": ({"demande"}, "refuse"),
-                   "suspendre": ({"actif"}, "suspendu"), "reactiver": ({"suspendu"}, "actif")}
+                   "suspendre": ({"actif"}, "suspendu"), "reactiver": ({"suspendu"}, "actif"),
+                   "attribuer": ({"aucun", "demande", "refuse", "revoque"}, "actif"),
+                   "revoquer": ({"actif", "suspendu", "demande"}, "revoque")}
+    MOTIF_OBLIGATOIRE = ("refuser", "suspendre", "revoquer")
 
     @api.post("/admin/marketplace/vendeurs/{uid}/decision")
     async def admin_mp_decision(uid: str, body: DecisionIn, db: AsyncSession = Depends(get_db)):
         auteur = await _exiger_admin_mp(db)
         if body.decision not in TRANSITIONS:
             raise HTTPException(422, "Décision inconnue.")
-        if body.decision in ("refuser", "suspendre") and not body.motif.strip():
+        if body.decision in MOTIF_OBLIGATOIRE and not body.motif.strip():
             raise HTTPException(422, "Un motif est obligatoire : il est communiqué au vendeur.")
         cible = await db.get(User, uid)
         if cible is None:
             raise HTTPException(404, "Compte introuvable.")
+        if getattr(cible, "bloque", False) and body.decision in ("valider", "attribuer", "reactiver"):
+            raise HTTPException(409, "Ce compte Zayado est suspendu : rétablissez-le d'abord.")
         p = await assurer_profil(db, cible)
         depuis, vers = TRANSITIONS[body.decision]
-        if p.vendeur_statut not in depuis:
-            raise HTTPException(409, f"Décision impossible depuis le statut « {p.vendeur_statut} ».")
+        actuel = statut_vendeur(cible, p)   # statut effectif (un vendeur de l'App sans décision Marketplace est « actif »)
+        if actuel not in depuis:
+            raise HTTPException(409, f"Décision impossible depuis le statut « {actuel} ».")
         p.vendeur_statut, p.vendeur_decide_le, p.vendeur_decide_par = vers, utcnow(), auteur.id
         p.vendeur_motif, p.maj_le = body.motif.strip() or None, utcnow()
         await journaliser(db, auteur.id, f"vendeur.{body.decision}", uid, body.motif.strip())
@@ -346,15 +388,18 @@ def install_marketplace_acces(g: dict) -> None:
             res.append({"user_id": u.id, "email": u.email, "admin_marketplace": bool(p and p.admin),
                         "accorde_le": p.admin_accorde_le.isoformat() if p and p.admin_accorde_le else None,
                         "moi": u.id == moi.id})
-        return {"items": res}
+        nb = sum(1 for a in res if a["admin_marketplace"])
+        moi_admin = any(a["moi"] and a["admin_marketplace"] for a in res)
+        return {"items": res, "nombre_admins": nb, "amorcage": nb == 0, "je_peux_gerer": moi_admin or nb == 0}
 
     class AdminMpIn(BaseModel):
         admin: bool
 
     @api.put("/admin/marketplace/administrateurs/{uid}")
     async def admin_mp_accorder(uid: str, body: AdminMpIn, db: AsyncSession = Depends(get_db)):
-        """Accorde ou retire le rôle ADMIN Marketplace. Réservé aux administrateurs centraux, et seulement
-        à un administrateur central : un client ou un vendeur ne peut jamais devenir administrateur Marketplace."""
+        """Accorde ou retire le rôle ADMIN Marketplace, par un AUTRE administrateur Marketplace et seulement à un
+        administrateur central. Jamais de retrait de son propre rôle, jamais du dernier administrateur.
+        Amorçage : sans aucun administrateur Marketplace, un administrateur central accorde le premier rôle."""
         auteur = await _exiger_admin_central(db)
         cible = await db.get(User, uid)
         if cible is None:
@@ -365,13 +410,144 @@ def install_marketplace_acces(g: dict) -> None:
         if bool(p.admin) == body.admin:
             await db.commit()
             return {"ok": True, "admin_marketplace": body.admin}
+        nb_admins = await nombre_admins_marketplace(db, User)
+        amorcage = body.admin and nb_admins == 0
+        if not amorcage:
+            if not await admin_marketplace(db, auteur):
+                raise HTTPException(403, "Seul un administrateur de la Marketplace peut attribuer ou retirer ce rôle.")
+            if cible.id == auteur.id:
+                raise HTTPException(409, "Un autre administrateur de la Marketplace doit faire ce changement pour vous.")
+        if not body.admin and est_admin_central(cible) and nb_admins <= 1:
+            raise HTTPException(409, "Impossible de retirer le dernier administrateur de la Marketplace.")
         p.admin = body.admin
         p.admin_accorde_par, p.admin_accorde_le = (auteur.id, utcnow()) if body.admin else (None, None)
         p.maj_le = utcnow()
-        await journaliser(db, auteur.id, "admin.accorde" if body.admin else "admin.retire", uid, cible.email)
+        await journaliser(db, auteur.id, ("admin.amorcage" if amorcage else "admin.accorde") if body.admin else "admin.retire",
+                          uid, cible.email)
         await db.commit()
         log.info("Marketplace : rôle administrateur %s pour %s", "accordé" if body.admin else "retiré", uid)
         return {"ok": True, "admin_marketplace": body.admin}
+
+    # ══════════ Utilisateurs Marketplace : vue unifiée (identité, profils, boutique, activité, droits) ══════════
+    def _iso(d):
+        # Colonnes lues sans type (tables d'autres modules) : SQLite peut renvoyer une chaîne.
+        return d.isoformat() if hasattr(d, "isoformat") else (str(d) if d else None)
+
+    async def _activite(db: AsyncSession, uids: list) -> dict:
+        """Commandes payées (acheteur), ventes payées et produits (vendeur) : compteurs groupés, trois requêtes."""
+        res = {u: {"commandes": 0, "ventes": 0, "produits": 0, "derniere_commande": None} for u in uids}
+        if not uids:
+            return res
+        L, P = _LIGNES.c, _PRODUITS.c
+        achats = select(L.acheteur_id, func.count(func.distinct(L.commande_id)), func.max(L.payee_le)).select_from(_LIGNES)             .where(L.acheteur_id.in_(uids), L.payee_le.is_not(None)).group_by(L.acheteur_id)
+        for acheteur, nb, derniere in (await db.execute(achats)).all():
+            res[acheteur].update(commandes=int(nb or 0), derniere_commande=_iso(derniere))
+        ventes = select(L.vendeur_id, func.count(L.id)).select_from(_LIGNES)             .where(L.vendeur_id.in_(uids), L.payee_le.is_not(None)).group_by(L.vendeur_id)
+        for vendeur, nb in (await db.execute(ventes)).all():
+            res[vendeur]["ventes"] = int(nb or 0)
+        produits = select(P.user_id, func.count(P.id)).select_from(_PRODUITS).where(P.user_id.in_(uids)).group_by(P.user_id)
+        for vendeur, nb in (await db.execute(produits)).all():
+            res[vendeur]["produits"] = int(nb or 0)
+        return res
+
+    def _profils(u, p) -> dict:
+        return {"client": bool(p.client_actif) if p else True, "vendeur": statut_vendeur(u, p),
+                "admin": bool(p and p.admin and est_admin_central(u)), "admin_central": est_admin_central(u),
+                "visite_marketplace": p is not None}
+
+    FILTRES = ("tous", "client", "client_retire", "vendeur", "vendeur_demande", "vendeur_suspendu", "admin")
+
+    @api.get("/admin/marketplace/utilisateurs")
+    async def admin_mp_utilisateurs(q: str = "", profil: str = "tous", page: int = 1, db: AsyncSession = Depends(get_db)):
+        """Utilisateurs de la Marketplace (profil créé) ; une recherche par e-mail trouve aussi les comptes Zayado qui
+        n'y sont pas encore venus (pour leur attribuer un profil VENDEUR, par exemple)."""
+        await _exiger_admin_mp(db)
+        if profil not in FILTRES:
+            raise HTTPException(422, "Filtre inconnu.")
+        terme = q.strip().lower()[:120]
+        req = select(User, MarketplaceProfil).outerjoin(MarketplaceProfil, MarketplaceProfil.user_id == User.id)
+        if terme:
+            req = req.where(User.email.contains(terme))
+        elif profil == "tous":
+            req = req.where(MarketplaceProfil.user_id.is_not(None))
+        vendeur_actif_sql = or_(MarketplaceProfil.vendeur_statut == "actif",
+                                (User.role.in_(("vendeur", "admin"))) & ~func.coalesce(MarketplaceProfil.vendeur_statut, "aucun").in_(STATUTS_FERMES))
+        conditions = {
+            "client": or_(MarketplaceProfil.client_actif.is_(True), MarketplaceProfil.user_id.is_(None)),
+            "client_retire": MarketplaceProfil.client_actif.is_(False),
+            "vendeur": vendeur_actif_sql,
+            "vendeur_demande": MarketplaceProfil.vendeur_statut == "demande",
+            "vendeur_suspendu": MarketplaceProfil.vendeur_statut.in_(STATUTS_FERMES),
+            "admin": MarketplaceProfil.admin.is_(True),
+        }
+        if profil in conditions:
+            req = req.where(conditions[profil])
+        total = (await db.execute(select(func.count()).select_from(req.subquery()))).scalar_one()
+        page = max(1, min(page, 10000))
+        rows = (await db.execute(req.order_by(User.email).offset((page - 1) * 50).limit(50))).all()
+        activite = await _activite(db, [u.id for u, _ in rows])
+        items = []
+        for u, p in rows:
+            boutique = await _boutique(db, u.id)
+            items.append({"user_id": u.id, "email": u.email, "role_app": u.role, "bloque": bool(getattr(u, "bloque", False)),
+                          "cree_le": _iso(u.created_at), "derniere_connexion": _iso(getattr(u, "derniere_connexion", None)),
+                          "profils": _profils(u, p), "origine": p.origine if p else None,
+                          "boutique": boutique.get("nom_boutique") or "", "activite": activite[u.id]})
+        return {"items": items, "total": total, "page": page, "par_page": 50}
+
+    @api.get("/admin/marketplace/utilisateurs/{uid}")
+    async def admin_mp_utilisateur(uid: str, db: AsyncSession = Depends(get_db)):
+        auteur = await _exiger_admin_mp(db)
+        u = await db.get(User, uid)
+        if u is None:
+            raise HTTPException(404, "Compte introuvable.")
+        p = await db.get(MarketplaceProfil, uid)
+        from identite_federee_ext import IdentiteExterne
+        liaisons = (await db.execute(select(IdentiteExterne).where(IdentiteExterne.user_id == uid))).scalars().all()
+        m = _MEMBRES_ENTREPRISE.c
+        entreprise = (await db.execute(select(func.count(m.id)).select_from(_MEMBRES_ENTREPRISE)
+                                       .where(m.user_id == uid, m.statut == "actif"))).scalar_one() > 0
+        emails = {x.id: x.email for x in (await db.execute(select(User).where(User.id.in_(
+            {i for i in (p.vendeur_decide_par if p else None, p.admin_accorde_par if p else None) if i})))).scalars()}
+        journal = (await db.execute(select(MarketplaceJournal).where(MarketplaceJournal.cible_id == uid)
+                                    .order_by(MarketplaceJournal.cree_le.desc()).limit(50))).scalars().all()
+        auteurs = {x.id: x.email for x in (await db.execute(select(User).where(User.id.in_({j.auteur_id for j in journal})))).scalars()} if journal else {}
+        profils = _profils(u, p)
+        statut = profils["vendeur"]
+        nb_admins = await nombre_admins_marketplace(db, User)
+        if profils["admin"]:
+            admin_action = ({"action": None, "raison": "Un autre administrateur de la Marketplace doit retirer votre rôle."} if uid == auteur.id
+                            else {"action": None, "raison": "Dernier administrateur de la Marketplace."} if nb_admins <= 1
+                            else {"action": "retirer", "raison": ""})
+        else:
+            admin_action = ({"action": "accorder", "raison": ""} if profils["admin_central"]
+                            else {"action": None, "raison": "Réservé aux administrateurs Zayado (console Admin)."})
+        return {
+            "identite": {"id": u.id, "email": u.email, "role_app": u.role, "bloque": bool(getattr(u, "bloque", False)),
+                         "bloque_motif": getattr(u, "bloque_motif", None), "cree_le": _iso(u.created_at),
+                         "derniere_connexion": _iso(getattr(u, "derniere_connexion", None)),
+                         "email_verifie": await email_verifie(db, u),
+                         "applications": {"app": True, "admin": est_admin_central(u), "entreprise": bool(entreprise),
+                                          "marketplace": p is not None},
+                         "identites_externes": [{"fournisseur": x.fournisseur, "email": x.email, "depuis": x.cree_ts} for x in liaisons]},
+            "profils": profils,
+            "client": {"depuis": _iso(p.client_depuis) if p else None, "origine": p.origine if p else None},
+            "vendeur": {"statut": statut, "demande_le": _iso(p.vendeur_demande_le) if p else None,
+                        "decide_le": _iso(p.vendeur_decide_le) if p else None,
+                        "decide_par": emails.get(p.vendeur_decide_par) if p else None, "motif": p.vendeur_motif if p else None,
+                        "role_app_vendeur": u.role == "vendeur",
+                        # Décision du 2026-12-05 : les administrateurs Zayado gardent toujours l'accès à l'espace vendeur.
+                        "acces_automatique": u.role == "admin"},
+            "admin": {"accorde_le": _iso(p.admin_accorde_le) if p else None,
+                      "accorde_par": emails.get(p.admin_accorde_par) if p else None},
+            "boutique": await _boutique(db, uid),
+            "activite": (await _activite(db, [uid]))[uid],
+            "actions": {"vendeur": [d for d, (depuis, _) in TRANSITIONS.items() if statut in depuis],
+                        "client": None if uid == auteur.id and profils["client"] else ("retirer" if profils["client"] else "retablir"),
+                        "admin": admin_action},
+            "journal": [{"id": j.id, "action": j.action, "auteur": auteurs.get(j.auteur_id, j.auteur_id), "detail": j.detail,
+                         "le": _iso(j.cree_le)} for j in journal],
+        }
 
     @api.get("/admin/marketplace/journal")
     async def admin_mp_journal(db: AsyncSession = Depends(get_db)):

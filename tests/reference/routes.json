@@ -635,6 +635,22 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/utilisateurs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/utilisateurs/{uid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/vendeurs",
   "methodes": [
    "GET"
@@ -1162,6 +1178,50 @@
    "POST"
   ],
   "module": "shopify_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/sso/config",
+  "methodes": [
+   "GET"
+  ],
+  "module": "sso_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/sso/{methode}/activation",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "sso_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/sso/{methode}/identifiants",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "sso_config_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/sso/{methode}/identifiants",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "sso_config_ext",
   "roles": [
    "admin"
   ]

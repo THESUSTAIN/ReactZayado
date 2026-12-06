@@ -4702,6 +4702,48 @@
    "ix_sso_codes_code_hash"
   ]
  },
+ "sso_methodes": {
+  "application": "services_partages",
+  "colonnes": {
+   "actif_app": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "actif_marketplace": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "champs_publics": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_ts": {
+    "cle": false,
+    "nullable": false,
+    "type": "BIGINT"
+   },
+   "methode": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "secrets_chiffres": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "identite_acces",
+  "index": []
+ },
  "temoignages": {
   "application": "zayado",
   "colonnes": {

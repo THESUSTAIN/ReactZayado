@@ -30,8 +30,10 @@ Déroulé (exemple : la Marketplace) :
        POST /api/identite/en-attente/creer    → création du compte avec consentement + profil choisi ;
        POST /api/identite/en-attente/lier     → (connecté) liaison au compte connecté.
 
-Variables : GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (déjà utilisées par l'App), FACEBOOK_CLIENT_ID /
-FACEBOOK_CLIENT_SECRET. Adresses de retour à déclarer chez le fournisseur : GET /api/identite/oauth/config.
+Fournisseurs : Google, Facebook, Microsoft, TheSustain. Identifiants lus par sso_config_ext (variables serveur
+ou base chiffrée selon USER_BD_SSO_KEYS) ; une méthode désactivée pour l'espace dans Admin › Configuration des
+SSO est refusée ici. Microsoft et Facebook ne garantissent pas l'adresse : jamais de fusion automatique ;
+TheSustain seulement si userinfo affirme email_verified=true. Adresses de retour : GET /api/identite/oauth/config.
 Les rôles ne viennent jamais de l'interface : un compte créé ici est « client » ; le profil VENDEUR choisi
 n'ouvre qu'une demande, validée ensuite par un administrateur Marketplace.
 """
@@ -60,11 +62,12 @@ from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import new_uuid
 
+import sso_config_ext as _sso
 from sessions_domaines_ext import chemin_sur, creer_code_transfert, origine, origines_espaces
 
 log = logging.getLogger("zayado.identite")
 
-FOURNISSEURS = ("google", "facebook")
+FOURNISSEURS = ("google", "facebook", "microsoft", "thesustain")
 ESPACES_SSO = ("marketplace",)          # espaces dont l'interface porte les pages /auth/sso et /auth/retour
 DUREE_ETAT_S = 600
 DUREE_TICKET_S = 900
@@ -78,6 +81,7 @@ FB_AUTH = f"https://www.facebook.com/{FB_VERSION}/dialog/oauth"
 FB_TOKEN = f"https://graph.facebook.com/{FB_VERSION}/oauth/access_token"
 FB_DEBUG = "https://graph.facebook.com/debug_token"
 FB_ME = f"https://graph.facebook.com/{FB_VERSION}/me"
+MS_GRAPH_ME = "https://graph.microsoft.com/v1.0/me"
 
 
 class ErreurSso(Exception):
@@ -148,13 +152,15 @@ def defi_pkce(verifier: str) -> str:
 
 
 def identifiants(fournisseur: str) -> tuple[str, str]:
-    cle = fournisseur.upper()
-    return (os.environ.get(f"{cle}_CLIENT_ID") or "").strip(), (os.environ.get(f"{cle}_CLIENT_SECRET") or "").strip()
+    return _sso.valeur(fournisseur, "client_id"), _sso.valeur(fournisseur, "client_secret")
 
 
 def configure(fournisseur: str) -> bool:
-    cid, sec = identifiants(fournisseur)
-    return bool(cid and sec)
+    return _sso.configure(fournisseur)
+
+
+def tenant_microsoft() -> str:
+    return _sso.valeur("microsoft", "tenant", "common")
 
 
 def adresse_retour(espace: str, fournisseur: str) -> Optional[str]:
@@ -250,7 +256,63 @@ async def echanger_facebook(code: str, verifier: str, redirect_uri: str, nonce: 
             "prenom": (moi.get("first_name") or "")[:80], "email_garanti": False}
 
 
-ECHANGES = {"google": echanger_google, "facebook": echanger_facebook}
+async def echanger_microsoft(code: str, verifier: str, redirect_uri: str, nonce: str) -> dict:  # noqa: ARG001
+    cid, sec = identifiants("microsoft")
+    base = f"https://login.microsoftonline.com/{tenant_microsoft()}/oauth2/v2.0"
+    async with httpx.AsyncClient(timeout=10) as c:
+        r = await c.post(f"{base}/token", data={"client_id": cid, "client_secret": sec, "code": code,
+                                                "redirect_uri": redirect_uri, "grant_type": "authorization_code",
+                                                "code_verifier": verifier, "scope": "openid email profile User.Read"})
+        if r.status_code >= 400:
+            raise ErreurSso("echange_refuse", f"Microsoft token {r.status_code}")
+        jeton = (r.json() or {}).get("access_token")
+        if not jeton:
+            raise ErreurSso("jeton_invalide", "access_token absent")
+        # Jeton obtenu directement de Microsoft (TLS, secret client) : le profil Graph fait foi pour l'identifiant.
+        m = await c.get(MS_GRAPH_ME, headers={"Authorization": f"Bearer {jeton}"})
+    if m.status_code >= 400:
+        raise ErreurSso("echange_refuse", f"Microsoft /me {m.status_code}")
+    moi = m.json() or {}
+    email = (moi.get("mail") or (moi.get("userPrincipalName") if "@" in str(moi.get("userPrincipalName") or "") else "") or "")
+    if not moi.get("id"):
+        raise ErreurSso("jeton_invalide", "identifiant Microsoft absent")
+    if not email:
+        raise ErreurSso("email_absent", "Microsoft n'a pas transmis d'adresse e-mail")
+    # Microsoft ne garantit pas la propriété de l'adresse (comptes d'organisation) : jamais de fusion automatique.
+    return {"sujet": str(moi["id"]), "email": str(email).strip().lower(), "prenom": (moi.get("givenName") or "")[:80],
+            "email_garanti": False}
+
+
+async def echanger_thesustain(code: str, verifier: str, redirect_uri: str, nonce: str) -> dict:  # noqa: ARG001
+    cid, sec = identifiants("thesustain")
+    conf = await _sso.adresses_thesustain()
+    if not conf.get("token") or not conf.get("userinfo"):
+        raise ErreurSso("non_configure", "adresses TheSustain absentes")
+    async with httpx.AsyncClient(timeout=10) as c:
+        r = await c.post(conf["token"], data={"client_id": cid, "client_secret": sec, "code": code,
+                                              "redirect_uri": redirect_uri, "grant_type": "authorization_code",
+                                              "code_verifier": verifier})
+        if r.status_code >= 400:
+            raise ErreurSso("echange_refuse", f"TheSustain token {r.status_code}")
+        jeton = (r.json() or {}).get("access_token")
+        if not jeton:
+            raise ErreurSso("jeton_invalide", "access_token absent")
+        i = await c.get(conf["userinfo"], headers={"Authorization": f"Bearer {jeton}"})
+    if i.status_code >= 400:
+        raise ErreurSso("echange_refuse", f"TheSustain userinfo {i.status_code}")
+    infos = i.json() or {}
+    if infos.get("email_verified") is False:
+        raise ErreurSso("email_non_verifie", "TheSustain : adresse non vérifiée")
+    email = infos.get(os.environ.get("THESUSTAIN_OAUTH_EMAIL_FIELD", "email"))
+    if not infos.get("sub") or not email:
+        raise ErreurSso("email_absent", "TheSustain n'a pas transmis d'identifiant ou d'adresse e-mail")
+    return {"sujet": str(infos["sub"]), "email": str(email).strip().lower(),
+            "prenom": (infos.get("given_name") or "")[:80], "email_garanti": infos.get("email_verified") is True,
+            "infos": {k: infos.get(k) for k in ("given_name", "name") if infos.get(k)}}
+
+
+ECHANGES = {"google": echanger_google, "facebook": echanger_facebook, "microsoft": echanger_microsoft,
+            "thesustain": echanger_thesustain}
 
 
 def install_identite_federee(g: dict) -> None:
@@ -310,8 +372,10 @@ def install_identite_federee(g: dict) -> None:
 
     # ══════════ Informations publiques ══════════
     @api.get("/identite/fournisseurs", tags=["auth"])
-    async def fournisseurs():
-        return {f: configure(f) for f in FOURNISSEURS}
+    async def fournisseurs(db: AsyncSession = Depends(get_db)):
+        """Méthodes proposées par l'écran de connexion de la Marketplace : configurées ET activées (Admin › SSO)."""
+        await _sso.rafraichir(db)
+        return _sso.disponibles("marketplace")
 
     @api.get("/identite/oauth/config", tags=["auth"])
     async def config_oauth():
@@ -331,6 +395,7 @@ def install_identite_federee(g: dict) -> None:
         f = _verifier_fournisseur(fournisseur)
         if body.espace not in ESPACES_SSO:
             raise HTTPException(422, "Espace inconnu.")
+        await _sso.exiger(db, f, body.espace)
         attendu = origines_espaces().get(body.espace)
         if not attendu:
             raise HTTPException(404, "Cet espace n'est pas encore ouvert.")
@@ -352,6 +417,15 @@ def install_identite_federee(g: dict) -> None:
         if f == "google":
             params.update(scope="openid email profile", nonce=nonce, prompt="select_account")
             url = f"{GOOGLE_AUTH}?{urlencode(params)}"
+        elif f == "microsoft":
+            params.update(scope="openid email profile User.Read", nonce=nonce, prompt="select_account")
+            url = f"https://login.microsoftonline.com/{tenant_microsoft()}/oauth2/v2.0/authorize?{urlencode(params)}"
+        elif f == "thesustain":
+            autorisation = (await _sso.adresses_thesustain()).get("authorize")
+            if not autorisation:
+                raise HTTPException(503, "La connexion avec TheSustain n'est pas encore activée.")
+            params.update(scope=_sso.valeur("thesustain", "scope", "openid email profile"), nonce=nonce)
+            url = f"{autorisation}?{urlencode(params)}"
         else:
             params.update(scope="email,public_profile")
             url = f"{FB_AUTH}?{urlencode(params)}"
@@ -387,6 +461,9 @@ def install_identite_federee(g: dict) -> None:
             return _erreur("annule")
         if f not in FOURNISSEURS or not configure(f):
             return _erreur("non_configure")
+        await _sso.rafraichir(db)
+        if not _sso.active(f, etat.espace):
+            return _erreur("methode_desactivee")
         try:
             ident = await ECHANGES[f](code, etat.code_verifier, adresse_retour(etat.espace, f), etat.nonce)
         except ErreurSso as e:
@@ -422,6 +499,8 @@ def install_identite_federee(g: dict) -> None:
             return _erreur("compte_introuvable")
         if getattr(user, "bloque", False):
             return _erreur("compte_suspendu")
+        if f == "thesustain":   # membre TheSustain : même marquage que la connexion de l'App (abonné dans server.py)
+            await evenements.publier("identite.thesustain", db=db, user=user, infos=ident.get("infos"))
         url = await creer_code_transfert(db, user.id, etat.espace, _suite_apres(etat.espace, etat.suite, etat.profil))
         reponse = RedirectResponse(url, status_code=303)
         reponse.delete_cookie(COOKIE, path="/api/identite")
@@ -464,6 +543,7 @@ def install_identite_federee(g: dict) -> None:
         if body.profil not in ("client", "vendeur"):
             raise HTTPException(422, "Profil inconnu.")
         t = await _lire_ticket(db, body.ticket, request)
+        await _sso.exiger(db, t.fournisseur, t.espace)
         if t.nature != "creation":
             raise HTTPException(409, "Un compte existe déjà avec cette adresse : connectez-vous pour le relier.")
         if (await db.execute(select(User).where(User.email == t.email))).scalar_one_or_none() is not None:
@@ -490,6 +570,7 @@ def install_identite_federee(g: dict) -> None:
         if u is None or getattr(u, "bloque", False):
             raise HTTPException(403, "Compte indisponible.")
         t = await _lire_ticket(db, body.ticket, request)
+        await _sso.exiger(db, t.fournisseur, t.espace)
         deja = (await db.execute(select(IdentiteExterne).where(IdentiteExterne.fournisseur == t.fournisseur,
                                                                IdentiteExterne.sujet == t.sujet))).scalar_one_or_none()
         if deja is not None and deja.user_id != u.id:
@@ -509,8 +590,9 @@ def install_identite_federee(g: dict) -> None:
         if not uid or uid == DEMO_USER_ID:
             raise HTTPException(401, "Connexion requise.")
         rows = (await db.execute(select(IdentiteExterne).where(IdentiteExterne.user_id == uid))).scalars().all()
+        await _sso.rafraichir(db)
         return {"items": [{"fournisseur": r.fournisseur, "email": r.email, "depuis": r.cree_ts} for r in rows],
-                "disponibles": {f: configure(f) for f in FOURNISSEURS}}
+                "disponibles": {f: _sso.operationnel(f, "marketplace") for f in FOURNISSEURS}}
 
     @api.delete("/identite/liaisons/{fournisseur}", tags=["auth"])
     async def delier(fournisseur: str, db: AsyncSession = Depends(get_db)):

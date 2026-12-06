@@ -5,23 +5,26 @@ import { demarrerSso, fournisseursSso, messageErreur } from '~/zayado/compte';
 import { urlConnexionZayado } from '~/zayado/acces';
 
 /**
- * Connexion par l'identité Zayado (session de l'App), Google ou Facebook.
- * Google et Facebook n'apparaissent que s'ils sont réellement configurés côté serveur.
+ * Connexion par l'identité Zayado (session de l'App), Google, Microsoft, Facebook ou TheSustain.
+ * Chaque bouton n'apparaît que si la méthode est configurée ET activée pour la Marketplace
+ * (Zayado Admin › Paramètres › Configuration des SSO) ; le serveur refuse de toute façon les autres.
  * `consentement` : l'utilisateur a coché les conditions (inscription) ; sinon le serveur le demandera
  * avant toute création de compte.
  */
-export default function SsoBoutons({ suite = '/', profil = 'client', consentement = false, verifierAvant }) {
-    const [dispo, setDispo] = useState({});
+export default function SsoBoutons({ suite = '/', profil = 'client', consentement = false, verifierAvant, dispo: dispoParent }) {
+    const [dispoLocal, setDispo] = useState({});
+    const dispo = dispoParent || dispoLocal;
     const [envoi, setEnvoi] = useState('');
     const [erreur, setErreur] = useState('');
 
     useEffect(() => {
+        if (dispoParent) return undefined;
         let actif = true;
         fournisseursSso().then((d) => actif && setDispo(d));
         return () => {
             actif = false;
         };
-    }, []);
+    }, [dispoParent]);
 
     async function lancer(fournisseur) {
         if (verifierAvant && !(await verifierAvant())) return;
@@ -54,6 +57,23 @@ export default function SsoBoutons({ suite = '/', profil = 'client', consentemen
                         <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
                     </svg>
                     {envoi === 'google' ? 'Redirection vers Google…' : 'Continuer avec Google'}
+                </button>
+            )}
+            {dispo.microsoft && (
+                <button type="button" className="zy-sso__bouton" onClick={() => lancer('microsoft')} disabled={!!envoi} data-testid="mp-sso-microsoft">
+                    <svg viewBox="0 0 23 23" width="20" height="20" aria-hidden="true">
+                        <path fill="#F25022" d="M1 1h10v10H1z" />
+                        <path fill="#7FBA00" d="M12 1h10v10H12z" />
+                        <path fill="#00A4EF" d="M1 12h10v10H1z" />
+                        <path fill="#FFB900" d="M12 12h10v10H12z" />
+                    </svg>
+                    {envoi === 'microsoft' ? 'Redirection vers Microsoft…' : 'Continuer avec Microsoft'}
+                </button>
+            )}
+            {dispo.thesustain && (
+                <button type="button" className="zy-sso__bouton" onClick={() => lancer('thesustain')} disabled={!!envoi} data-testid="mp-sso-thesustain">
+                    <span aria-hidden="true" className="zy-sso__initiale">TS</span>
+                    {envoi === 'thesustain' ? 'Redirection vers TheSustain…' : 'Continuer avec TheSustain'}
                 </button>
             )}
             {dispo.facebook && (

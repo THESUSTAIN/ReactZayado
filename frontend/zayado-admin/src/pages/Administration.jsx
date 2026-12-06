@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { LayoutDashboard, Users, Store, Gift, Ticket, Video, Mail, Newspaper, CheckCircle2, AlertTriangle, CircleDashed, Images, Inbox, UserCog, Link2, ScrollText, ShoppingBag, BadgeCheck, History, Flag, ChevronRight, Info, TrendingUp, Globe, Tag, PenLine, MessageSquareQuote, Palette, Settings, CreditCard } from "lucide-react";
+import { LayoutDashboard, Users, Store, Gift, Ticket, Video, Mail, Newspaper, CheckCircle2, AlertTriangle, CircleDashed, Images, Inbox, UserCog, Link2, ScrollText, ShoppingBag, BadgeCheck, History, Flag, ChevronRight, Info, TrendingUp, Globe, Tag, PenLine, MessageSquareQuote, Palette, Settings, CreditCard, KeyRound } from "lucide-react";
 import CarrouselLoginAdmin from "@/ecrans/CarrouselLoginAdmin";
 import { MenuAdmin } from "@/layout/MenuAdmin";
 import { versApp } from "@/session/session";
@@ -23,6 +23,7 @@ import AdminMarque from "@/ecrans/AdminMarque";
 import AdminPrix from "@/ecrans/AdminPrix";
 import AdminPaiements from "@/ecrans/AdminPaiements";
 import AdminMarketplace from "@/ecrans/AdminMarketplace";
+import AdminSso from "@/ecrans/AdminSso";
 import AdminArticles from "@/ecrans/AdminArticles";
 import AdminTemoignages from "@/ecrans/AdminTemoignages";
 import AdminConnexions from "@/ecrans/AdminConnexions";
@@ -69,12 +70,13 @@ const ONGLETS = [
   { key: "carrousel", label: "Carrousel login", groupe: "Contenus" },
   { key: "marque", label: "Marque & entreprise", groupe: "Contenus" },
   { key: "paiements", label: "Configuration des paiements", groupe: "Paramètres" },
+  { key: "sso", label: "Configuration des SSO", groupe: "Paramètres" },
   { key: "branchements", label: "Branchements & clés", groupe: "Technique" },
   { key: "logs", label: "Logs applicatifs", groupe: "Technique" },
   // Compte démo : désactivé en production côté serveur → onglet visible seulement en local.
   ...(typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     ? [{ key: "compte-demo", label: "Compte démo", groupe: "Technique" }] : []),
-  { key: "marketplace", label: "Marketplace : accès, vendeurs, commandes", groupe: "Espaces" },
+  { key: "marketplace", label: "Marketplace : utilisateurs, droits, vendeurs, commandes", groupe: "Espaces" },
   { key: "espaces-caches", label: "Site Entreprise & espaces cachés", groupe: "Espaces" },
   { key: "vendeurs-finances", label: "Vendeurs : commission & reversements", groupe: "Espaces" },
   { key: "tunnels-admin", label: "Tunnels : personnaliser (pages & code)", groupe: "Espaces" },
@@ -118,7 +120,7 @@ export default function Admin() {
     parrainage: <Gift size={16} />, "codes-promo": <Ticket size={16} />, commerce: <ShoppingBag size={16} />, catalogue: <Store size={16} />, "comptes-vendeurs": <Users size={16} />, deploiement: <Store size={16} />, "videos-ia": <Video size={16} />,
     "emails-ia": <Mail size={16} />, "articles-seo": <Newspaper size={16} />, notifications: <Bell size={16} />, carrousel: <Images size={16} />,
     demandes: <Inbox size={16} />, "compte-demo": <UserCog size={16} />, newsletters: <Newspaper size={16} />, connexions: <Link2 size={16} />, logs: <ScrollText size={16} />, marque: <Palette size={16} />,
-    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, marketplace: <ShoppingBag size={16} />,
+    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, sso: <KeyRound size={16} />, marketplace: <ShoppingBag size={16} />,
   };
   const menuItems = ONGLETS.map((o) => ({ key: o.key, label: o.label, groupe: o.groupe, icon: ICONS[o.key] }));
 
@@ -149,6 +151,7 @@ export default function Admin() {
         {onglet === "vendeurs" && <ModerationVendeurs />}
         {onglet === "prix" && <AdminPrix />}
         {onglet === "paiements" && <AdminPaiements />}
+        {onglet === "sso" && <AdminSso />}
         {onglet === "marketplace" && <AdminMarketplace />}
         {onglet === "commerce" && <CommandesMollie />}
         {onglet === "catalogue" && <CatalogueAdmin />}

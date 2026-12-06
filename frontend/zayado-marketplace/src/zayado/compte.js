@@ -95,6 +95,7 @@ export async function moi() {
             permissions: data.permissions || [],
             vendeur: data.vendeur || {},
             boutique: data.boutique || {},
+            tableauxDeBord: data.tableaux_de_bord || [],
         };
     } catch (e) {
         if ([401, 403].includes(e?.response?.status)) enregistrer(null);
@@ -120,14 +121,34 @@ export async function recevoirTransfert(code) {
     enregistrer(data.access_token);
 }
 
-// ── Connexion Google / Facebook (OIDC + PKCE, vérifiée par le serveur) ──
-export async function fournisseursSso() {
-    try {
-        const { data } = await http.get('/identite/fournisseurs');
-        return data || {};
-    } catch {
-        return {};
-    }
+// ── Méthodes de connexion proposées ici (activées et configurées dans Zayado Admin › Configuration des SSO) ──
+// Réponse : { mot_de_passe, lien_magique, google, microsoft, facebook, thesustain } → true / false.
+// Le serveur refuse de toute façon une méthode désactivée : cette liste ne sert qu'à ne pas proposer un bouton inutile.
+let methodesEnCours = null;
+export function fournisseursSso() {
+    methodesEnCours =
+        methodesEnCours ||
+        http
+            .get('/identite/fournisseurs')
+            .then(({ data }) => data || {})
+            .catch(() => {
+                methodesEnCours = null;
+                return {};
+            });
+    return methodesEnCours;
+}
+
+/** Lien de connexion par e-mail (valable 15 minutes, usage unique) ; il ramène sur /login de ce site. */
+export async function demanderLienMagique(email, suite = '/') {
+    const { data } = await http.post('/connexion/lien', { email: email.trim(), origin: window.location.origin, suite });
+    return data;
+}
+
+/** /login?token=… : consomme le lien reçu par e-mail et ouvre la session sur ce domaine. */
+export async function connexionParLien(jeton) {
+    const { data } = await http.post('/connexion/verifier', { token: jeton });
+    enregistrer(data.access_token);
+    return moi();
 }
 
 export async function demarrerSso(fournisseur, { suite = '/', profil = 'client', consentement = false } = {}) {

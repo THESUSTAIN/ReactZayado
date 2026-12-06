@@ -17,7 +17,7 @@ import { connexion, creerDepuisTicket, lierTicket, lireTicket, messageErreur, mo
 import { LIENS_APP } from '~/zayado/config';
 import { retourInterne } from '~/components/partials/account/Login';
 
-const NOMS = { google: 'Google', facebook: 'Facebook' };
+const NOMS = { google: 'Google', facebook: 'Facebook', microsoft: 'Microsoft', thesustain: 'TheSustain' };
 
 const ERREURS_SSO = {
     annule: ["Connexion annulée", "Vous avez annulé la connexion. Vous pouvez réessayer ou utiliser un autre moyen."],
@@ -26,6 +26,7 @@ const ERREURS_SSO = {
         "Navigateur différent",
         "Pour votre sécurité, terminez la connexion dans le navigateur où vous l'avez commencée (les cookies doivent être autorisés).",
     ],
+    methode_desactivee: ["Connexion désactivée", "Ce moyen de connexion n'est pas proposé sur la Marketplace pour le moment. Choisissez-en un autre."],
     non_configure: ["Service indisponible", "Cette connexion n'est pas encore activée sur Zayado. Utilisez votre e-mail et votre mot de passe."],
     jeton_invalide: ["Connexion refusée", "La réponse du fournisseur n'a pas pu être vérifiée. Réessayez dans un instant."],
     echange_refuse: ["Connexion refusée", "Le fournisseur a refusé la connexion. Réessayez dans un instant."],
@@ -35,7 +36,7 @@ const ERREURS_SSO = {
     ],
     email_absent: [
         "Adresse e-mail manquante",
-        "Facebook ne nous a pas transmis votre adresse e-mail. Autorisez son partage, ou créez un compte avec votre e-mail.",
+        "Le fournisseur ne nous a pas transmis votre adresse e-mail. Autorisez son partage, ou créez un compte avec votre e-mail.",
     ],
     compte_suspendu: ["Compte suspendu", "Ce compte Zayado est suspendu. Écrivez à contact@zayado.net si vous pensez que c'est une erreur."],
     compte_introuvable: ["Compte introuvable", "Le compte relié à cette identité n'existe plus. Écrivez à contact@zayado.net."],

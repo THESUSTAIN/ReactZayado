@@ -205,3 +205,20 @@ production actuelle n'est pas concernée. Module : `sessions_domaines_ext.py` (c
 Module : `paiements_ext.py` (contexte `offres_facturation`). Aucune route ni table existante supprimée ;
 `/api/integrations/save` refuse désormais les clés de paiement (409).
 
+
+## O. Configuration des SSO et utilisateurs Marketplace (2026-12-06)
+
+Écart voulu au référentiel (`tests/reference/`), uniquement des **ajouts** :
+
+| Ajout | Accès | Rôle |
+|---|---|---|
+| `GET /api/admin/sso/config` | admin | source (env/base), chiffrement, état des 6 méthodes par application, sans aucune valeur secrète |
+| `PUT /api/admin/sso/{methode}/activation` | admin | active ou désactive une méthode pour une seule application (Marketplace ou Zayado App) |
+| `PUT /api/admin/sso/{methode}/identifiants` | admin | identifiants chiffrés (FERNET_KEY), uniquement si `USER_BD_SSO_KEYS=true` |
+| `DELETE /api/admin/sso/{methode}/identifiants` | admin | efface les identifiants enregistrés en base |
+| `GET /api/admin/marketplace/utilisateurs` | admin Marketplace | liste unifiée (recherche, filtres de profil, pagination) |
+| `GET /api/admin/marketplace/utilisateurs/{uid}` | admin Marketplace | fiche : identité, profils, boutique, activité, actions possibles, journal |
+| table `sso_methodes` | — | activation par application et identifiants chiffrés par méthode |
+| variables `USER_BD_SSO_KEYS`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | — | lues par `sso_config_ext.py` uniquement |
+
+Module : `sso_config_ext.py` (contexte `identite_acces`). Aucune route ni table existante supprimée.
