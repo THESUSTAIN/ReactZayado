@@ -3361,6 +3361,40 @@
    "ix_login_tokens_token"
   ]
  },
+ "marketplace_absences": {
+  "application": "zayado",
+  "colonnes": {
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "motif": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "vendeur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_absences_vendeur_id"
+  ]
+ },
  "marketplace_boutiques": {
   "application": "zayado",
   "colonnes": {
@@ -3604,6 +3638,40 @@
    "ix_marketplace_conversations_vendeur_id"
   ]
  },
+ "marketplace_disponibilites": {
+  "application": "zayado",
+  "colonnes": {
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(5)"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(5)"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "jour": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "vendeur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_disponibilites_vendeur_id"
+  ]
+ },
  "marketplace_journal": {
   "application": "zayado",
   "colonnes": {
@@ -3728,6 +3796,11 @@
     "nullable": false,
     "type": "INTEGER"
    },
+   "rendez_vous_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
    "rupture": {
     "cle": false,
     "nullable": false,
@@ -3770,6 +3843,7 @@
    "ix_marketplace_lignes_boutique_id",
    "ix_marketplace_lignes_commande_id",
    "ix_marketplace_lignes_produit_id",
+   "ix_marketplace_lignes_rendez_vous_id",
    "ix_marketplace_lignes_statut",
    "ix_marketplace_lignes_vendeur_id"
   ]
@@ -3950,6 +4024,105 @@
   },
   "contexte": "marketplace",
   "index": []
+ },
+ "marketplace_rendez_vous": {
+  "application": "zayado",
+  "colonnes": {
+   "annule_par": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(10)"
+   },
+   "boutique": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "client_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "commande_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "debut": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "expire_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "modalite": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "motif_annulation": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "note_client": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "produit_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "vendeur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_rendez_vous_client_id",
+   "ix_marketplace_rendez_vous_commande_id",
+   "ix_marketplace_rendez_vous_debut",
+   "ix_marketplace_rendez_vous_produit_id",
+   "ix_marketplace_rendez_vous_statut",
+   "ix_marketplace_rendez_vous_vendeur_id"
+  ]
  },
  "marque_params": {
   "application": "zayado",

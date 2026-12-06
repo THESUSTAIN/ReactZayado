@@ -2201,6 +2201,14 @@
  },
  {
   "acces": "public",
+  "chemin": "/api/catalogue/produits/{produit_id}/creneaux",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "public",
   "chemin": "/api/catalogue/rayons",
   "methodes": [
    "GET"
@@ -4477,6 +4485,30 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/marketplace/rendez-vous",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/rendez-vous",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/rendez-vous/{rid}/annuler",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/marketplace/vendeur/demande",
   "methodes": [
    "POST"
@@ -5672,6 +5704,38 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/vendeur/agenda",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/agenda/absences",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/agenda/absences/{aid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/agenda/disponibilites",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/vendeur/boutiques",
   "methodes": [
    "GET"
@@ -5949,6 +6013,30 @@
    "GET"
   ],
   "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/rendez-vous",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/rendez-vous/{rid}/annuler",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_rdv_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/rendez-vous/{rid}/realise",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_rdv_ext"
  },
  {
   "acces": "connecte",

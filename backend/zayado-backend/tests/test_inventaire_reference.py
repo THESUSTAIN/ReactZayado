@@ -28,7 +28,8 @@ def test_inventaire_identique_au_referentiel():
     # + GET /api/fonctionnalites (2026-12-06, MARKETPLACE_ACTIVE_Shopify)
     # + 25 routes : Marketplace — catégories (5), boutiques multiples (8), clients du vendeur (3), option messagerie (4),
     #   messagerie directe (5) (2026-12-06)
-    assert len(actuel["routes"]) == 749
+    # + 11 routes : prise de rendez-vous des services (créneaux, réservation, agenda, absences, rendez-vous) (2026-12-06)
+    assert len(actuel["routes"]) == 760
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
@@ -38,6 +39,7 @@ def test_inventaire_identique_au_referentiel():
     # + email_app_parametres, email_modeles, email_modele_versions, email_journal (2026-12-06, e-mails par application)
     # + marketplace_categories, marketplace_boutiques, marketplace_clients_notes, marketplace_options_vendeur,
     #   marketplace_conversations, marketplace_messages (2026-12-06, offre Marketplace)
-    assert len(actuel["tables"]) == 131
+    # + marketplace_disponibilites, marketplace_absences, marketplace_rendez_vous (2026-12-06, rendez-vous)
+    assert len(actuel["tables"]) == 134
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

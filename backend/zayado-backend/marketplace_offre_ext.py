@@ -194,8 +194,18 @@ def normaliser_service(type_offre: str, service) -> Optional[dict]:
     except (TypeError, ValueError):
         duree = None
     modalite = s.get("modalite") if s.get("modalite") in MODALITES_SERVICE else None
+
+    def _entier(cle, defaut, mini, maxi):
+        try:
+            return max(mini, min(maxi, int(s.get(cle))))
+        except (TypeError, ValueError):
+            return defaut
+    # Prise de rendez-vous en ligne (2026-12-06) : créneaux tirés de l'agenda du vendeur (marketplace_rdv_ext).
     return {"duree_minutes": duree if duree and duree > 0 else None, "modalite": modalite,
-            "zone": str(s.get("zone") or "").strip()[:160]}
+            "zone": str(s.get("zone") or "").strip()[:160],
+            "rdv": bool(s.get("rdv")),
+            "delai_heures": _entier("delai_heures", 24, 0, 720),       # prévenance minimale avant un rendez-vous
+            "horizon_jours": _entier("horizon_jours", 30, 1, 180)}     # réservable jusqu'à N jours à l'avance
 
 
 def erreurs_service(type_offre: str, service: Optional[dict]) -> list:
@@ -206,6 +216,8 @@ def erreurs_service(type_offre: str, service: Optional[dict]) -> list:
         erreurs.append("Précisez comment le service est rendu : en ligne, sur place ou à domicile.")
     elif service["modalite"] in ("sur_place", "domicile") and not service.get("zone"):
         erreurs.append("Indiquez la zone (ville, département…) où le service est rendu.")
+    if service and service.get("rdv") and not service.get("duree_minutes"):
+        erreurs.append("Pour la prise de rendez-vous, indiquez la durée du service (elle fixe la longueur des créneaux).")
     return erreurs
 
 

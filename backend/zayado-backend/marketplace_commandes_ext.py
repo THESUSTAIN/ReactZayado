@@ -41,6 +41,7 @@ from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, assurer_
 from verification_email_ext import exiger_email_verifie
 from marketplace_ext import prix_numerique
 from marketplace_offre_ext import boutique_du_produit, boutiques_publiques, normaliser_type
+from marketplace_rdv_ext import rdv_paiement, rdv_pour_commande
 
 log = logging.getLogger("zayado.marketplace")
 
@@ -89,6 +90,7 @@ def url_vitrine() -> str:
 class LigneIn(BaseModel):
     produit_id: str = Field(min_length=1, max_length=36)
     quantite: int = Field(ge=1, le=QUANTITE_MAX)
+    rendez_vous_id: Optional[str] = Field(default=None, max_length=36)   # service réservable : créneau choisi
 
 
 class AdresseIn(BaseModel):
@@ -147,6 +149,7 @@ def install_marketplace_commandes(g: dict) -> None:
         rupture: Mapped[int] = mapped_column(Integer, default=0)  # quantité payée au-delà du stock restant
         boutique_id: Mapped[str] = mapped_column(String(80), nullable=True, index=True)   # 2026-12-06 : boutiques multiples
         type_offre: Mapped[str] = mapped_column(String(20), nullable=True)               # produit (NULL) | service
+        rendez_vous_id: Mapped[str] = mapped_column(String(36), nullable=True, index=True)  # service avec rendez-vous
         cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
         payee_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
         maj_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -175,6 +178,7 @@ def install_marketplace_commandes(g: dict) -> None:
                "boutique": {"nom": l.boutique, "slug": l.boutique_slug},
                "prix_unitaire": float(l.prix_unitaire), "quantite": l.quantite, "total": float(l.total),
                "frais_port": float(l.frais_port or 0), "statut": l.statut, "type": l.type_offre or "produit",
+               "rendez_vous_id": l.rendez_vous_id,
                "transporteur": l.transporteur, "numero_suivi": l.numero_suivi,
                "maj_le": l.maj_le.isoformat() if l.maj_le else None}
         if adresse is not None:
@@ -198,6 +202,9 @@ def install_marketplace_commandes(g: dict) -> None:
         if commande.kind != KIND:
             return
         lignes = await _lignes_de(db, commande.id)
+        for l in lignes:   # rendez-vous : confirmé au paiement, libéré si le paiement échoue
+            if l.rendez_vous_id and (commande.status == "paid" or commande.status in ("failed", "canceled", "expired")):
+                await rdv_paiement(db, l.rendez_vous_id, commande.id, commande.status == "paid")
         if commande.status == "paid" and ancien != "paid":
             await _payee(db, commande, lignes)
         elif commande.status in ("failed", "canceled", "expired"):
@@ -276,8 +283,11 @@ def install_marketplace_commandes(g: dict) -> None:
         if not profil.client_actif:
             raise HTTPException(403, "Votre profil client Marketplace est désactivé.")
         quantites: dict = {}
+        rendez_vous: dict = {}
         for l in body.lignes:
             quantites[l.produit_id] = min(QUANTITE_MAX, quantites.get(l.produit_id, 0) + l.quantite)
+            if l.rendez_vous_id:
+                rendez_vous[l.produit_id] = l.rendez_vous_id
         produits = {p.id: p for p in (await db.execute(select(VendorProduct).where(
             VendorProduct.id.in_(list(quantites)), VendorProduct.statut == "publie"))).scalars()}
         publiques = await boutiques_publiques(db, {p.user_id for p in produits.values()})
@@ -289,6 +299,8 @@ def install_marketplace_commandes(g: dict) -> None:
                 problemes.append({"produit_id": pid, "motif": "Ce produit n'est plus en vente."})
             elif p.user_id == u.id:
                 problemes.append({"produit_id": pid, "motif": "Vous ne pouvez pas acheter vos propres produits."})
+            elif (p.service or {}).get("rdv") and normaliser_type(p.type_offre) == "service" and not rendez_vous.get(pid):
+                problemes.append({"produit_id": pid, "motif": "Choisissez un créneau de rendez-vous pour ce service."})
             elif normaliser_type(p.type_offre) == "produit" and p.stock is not None and p.stock < q:
                 problemes.append({"produit_id": pid, "motif": f"Stock insuffisant : {p.stock} disponible(s).",
                                   "disponible": p.stock})
@@ -296,6 +308,11 @@ def install_marketplace_commandes(g: dict) -> None:
                 lignes.append((p, q, prix))
         if problemes:
             raise HTTPException(409, {"message": "Votre panier a changé : vérifiez les produits signalés.", "problemes": problemes})
+        rdv_objets = {}
+        for i, (p, q, prix) in enumerate(lignes):   # un rendez-vous = une prestation : quantité 1, créneau vérifié
+            if normaliser_type(p.type_offre) == "service" and rendez_vous.get(p.id):
+                rdv_objets[p.id] = await rdv_pour_commande(db, rendez_vous[p.id], u.id, p.id)
+                lignes[i] = (p, 1, prix)
 
         commande_id = str(uuid.uuid4())
         par_boutique: dict = {}
@@ -316,6 +333,7 @@ def install_marketplace_commandes(g: dict) -> None:
                     commande_id=commande_id, acheteur_id=u.id, vendeur_id=p.user_id, produit_id=p.id,
                     boutique=b["nom"], boutique_slug=b["slug"], boutique_id=bid, titre=p.titre[:255],
                     type_offre=type_offre if type_offre == "service" else None,
+                    rendez_vous_id=rdv_objets[p.id].id if p.id in rdv_objets else None,
                     image=next((i for i in (p.images or []) if isinstance(i, str)), ""),
                     prix_unitaire=_montant(prix), quantite=q, total=_montant(q * prix),
                     frais_port=_montant(frais if n == 0 else 0)))
@@ -331,6 +349,8 @@ def install_marketplace_commandes(g: dict) -> None:
                            "retour": f"{url_vitrine()}/account/payment-success?commande={commande_id}"})
         db.add(commande)
         db.add_all(lignes_db)
+        for r in rdv_objets.values():
+            r.commande_id = commande_id
         await db.flush()
 
         prest = await paiements.pour_nouveau(db)
