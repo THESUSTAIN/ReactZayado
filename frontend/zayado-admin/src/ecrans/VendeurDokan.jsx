@@ -54,7 +54,7 @@ export function TableauVendeur({ onAller }) {
       </div>
       <GlassCard className="space-y-2" data-testid="vendeur-ventes-mois">
         <p className="text-sm font-semibold text-offwhite">Ventes payées par mois</p>
-        {t.par_mois.length === 0 ? <p className="text-xs text-offwhite/55">Aucune vente payée pour l'instant. Les ventes Shopify de vos produits apparaîtront ici.</p> : (
+        {t.par_mois.length === 0 ? <p className="text-xs text-offwhite/55">Aucune vente payée pour l'instant. Les ventes de vos produits apparaîtront ici.</p> : (
           <div className="flex h-32 items-end gap-2">
             {t.par_mois.map((m) => (
               <div key={m.mois} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={eur(m.ca)} data-testid="vendeur-barre-mois">

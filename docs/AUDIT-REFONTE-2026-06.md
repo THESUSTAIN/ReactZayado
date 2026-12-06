@@ -262,3 +262,17 @@ Zayado App Email Settings (chacun : Paramètres + Email Templates), Journal des 
   statut, identifiant du message, erreur) ; les liens sont masqués dans les erreurs ; aucun secret ni jeton.
 - SQL Hostinger : `bases_de_donnees/schemas/migrations_manuelles/2026-12-06_emails_par_application.sql` (4 tables, après
   `2026-12-06_fournisseur_emails.sql`).
+
+## R. Shopify désactivable : MARKETPLACE_ACTIVE_Shopify (2026-12-06)
+
+- Variable d'environnement `MARKETPLACE_ACTIVE_Shopify` (true/false), **false si absente ou vide**. Lue par `services_partages/socle/fonctionnalites.py` (`shopify_actif()`).
+- À false, côté serveur : toutes les routes Shopify (`/api/**/shopify…`, webhooks, `/api/vendeur/commandes`) répondent 404 avant même l'authentification, y compris pour un admin ; `shopify_pret` est faux même avec des identifiants ; la publication d'un produit vendeur va sur la Marketplace Zayado seule ; le branchement Shopify disparaît des diagnostics.
+- `GET /api/fonctionnalites` (public, sans secret) renvoie `{"shopify": bool}` ; les interfaces (Admin, App, espace vendeur, Mon compte) masquent onglet Déploiement, branchement, commandes, recopie des prix/articles/témoignages et textes Shopify.
+- Aucune migration SQL. Les pages légales qui citent Shopify comme prestataire sont laissées telles quelles.
+- Tests : `tests/test_shopify_desactive.py` ; les tests Shopify existants activent la variable.
+
+## S. Menu Admin : fin de la section « Technique » (2026-12-06)
+
+- « Branchements & clés » et « Compte démo » passent dans Paramètres.
+- « Journal des actions » devient une page à deux onglets : Journal des actions et Logs applicatifs. L'ancien lien `?onglet=logs` ouvre le Journal sur l'onglet Logs.
+- Droits d'accès inchangés (mêmes écrans, mêmes routes serveur).

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useFonctionnalites } from "@/zy/lib/fonctionnalites";
 import { Sparkles, Loader2, PenLine, Lightbulb, Copy, Store, Trash2, CheckCircle2, ArrowLeft, Eye, Code2, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -27,6 +28,7 @@ function Compteur({ v = "", max }) {
 function Editeur({ article, onRetour, onChange }) {
   const [a, setA] = useState(article);
   const [vue, setVue] = useState("apercu");
+  const fonctions = useFonctionnalites();   // MARKETPLACE_ACTIVE_Shopify
   const [envoi, setEnvoi] = useState(false);
   const maj = (k, v) => setA((x) => ({ ...x, [k]: v }));
 
@@ -76,7 +78,7 @@ function Editeur({ article, onRetour, onChange }) {
       </Carte>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={envoi} onClick={() => sauver()} className={BTN_PLEIN}>{envoi ? <Loader2 size={13} className="animate-spin" /> : null} Enregistrer</button>
-        <button type="button" disabled={envoi} onClick={shopify} className={BTN_LIGNE}><Store size={13} /> {a.shopify_id ? "Recréer sur Shopify" : "Créer sur Shopify (brouillon)"}</button>
+        {fonctions.shopify ? <button type="button" disabled={envoi} onClick={shopify} className={BTN_LIGNE}><Store size={13} /> {a.shopify_id ? "Recréer sur Shopify" : "Créer sur Shopify (brouillon)"}</button> : null}
         <button type="button" onClick={() => copier(a.html, "HTML")} className={BTN_LIGNE}><Copy size={13} /> Copier le HTML</button>
         {a.statut !== "publie" ? <button type="button" disabled={envoi} onClick={() => sauver({ statut: "publie" })} className={BTN_LIGNE}><CheckCircle2 size={13} /> Marquer publié</button> : null}
       </div>

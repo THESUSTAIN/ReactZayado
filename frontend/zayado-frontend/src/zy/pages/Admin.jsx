@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useFonctionnalites } from "@/zy/lib/fonctionnalites";
 import { LayoutDashboard, Users, Store, Gift, Ticket, Video, Mail, Newspaper, CheckCircle2, AlertTriangle, CircleDashed, Images, Inbox, UserCog, Link2, ScrollText, ShoppingBag, BadgeCheck, History, Flag, ChevronRight, Info, TrendingUp, Globe, Tag, PenLine, MessageSquareQuote, Palette } from "lucide-react";
 import CarrouselLoginAdmin from "@/zy/components/admin/CarrouselLoginAdmin";
 import { SideMenuPro } from "@/zy/components/pro/SideMenuPro";
@@ -15,7 +16,7 @@ import {
 } from "@/zy/lib/kairosApi";
 import { toast } from "sonner";
 import { AdminEquipe, AdminJournal, AdminModerationFoi } from "@/zy/components/admin/AdminEquipe";
-import { Bell } from "lucide-react";
+import { Bell, Settings } from "lucide-react";
 import AdminNewsletters from "@/zy/components/admin/AdminNewsletters";
 import AdminPagesPubliques from "@/zy/components/admin/AdminPagesPubliques";
 import AdminMarque from "@/zy/components/admin/AdminMarque";
@@ -42,7 +43,7 @@ import { AdminPartenaires } from "@/pages/zayado/AdminPartenaires";
 const ONGLETS = [
   { key: "vue", label: "Vue d'ensemble", groupe: "Pilotage" },
   { key: "retention", label: "Rétention & Acquisition", groupe: "Pilotage" },
-  { key: "journal", label: "Journal des actions", groupe: "Pilotage" },
+  { key: "journal", label: "Journal des actions", groupe: "Pilotage" }, // 2 onglets : actions et logs applicatifs
   { key: "utilisateurs", label: "Utilisateurs", groupe: "Utilisateurs" },
   { key: "equipe", label: "Équipe & accès offerts", groupe: "Utilisateurs" },
   { key: "connexions", label: "Connexions utilisateurs", groupe: "Utilisateurs" },
@@ -65,11 +66,12 @@ const ONGLETS = [
   { key: "videos-ia", label: "Vidéos IA", groupe: "Contenus" },
   { key: "carrousel", label: "Carrousel login", groupe: "Contenus" },
   { key: "marque", label: "Marque & entreprise", groupe: "Contenus" },
-  { key: "branchements", label: "Branchements & clés", groupe: "Technique" },
-  { key: "logs", label: "Logs applicatifs", groupe: "Technique" },
+  // Ex-section « Technique » (supprimée) : Branchements et Compte démo vont dans Paramètres,
+  // les Logs applicatifs deviennent le 2e onglet du Journal des actions (?onglet=logs y mène toujours).
+  { key: "branchements", label: "Branchements & clés", groupe: "Paramètres" },
   // Compte démo : désactivé en production côté serveur → onglet visible seulement en local.
   ...(typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
-    ? [{ key: "compte-demo", label: "Compte démo", groupe: "Technique" }] : []),
+    ? [{ key: "compte-demo", label: "Compte démo", groupe: "Paramètres" }] : []),
   { key: "espaces-caches", label: "Site Entreprise & espaces cachés", groupe: "Espaces" },
   { key: "vendeurs-finances", label: "Vendeurs : commission & reversements", groupe: "Espaces" },
   { key: "tunnels-admin", label: "Tunnels : personnaliser (pages & code)", groupe: "Espaces" },
@@ -79,9 +81,11 @@ const ONGLETS = [
 
 // Accès rapides réservés à l'admin : pages non listées publiquement (noindex, aucun lien public).
 function EspacesCaches() {
+  const { shopify } = useFonctionnalites();
   const liens = [
     { href: "/public/tunnel", titre: "Tunnel Zayado (réel) — capture → Kit 27 € → Fast-Track 97 €", desc: "Branché au backend et à Mollie. Les commandes apparaissent dans Commerce (types tunnel_kit / tunnel_fasttrack)." },
-    { href: "https://zayado.net/", titre: "Vitrine Zayado (boutique Shopify)", desc: "Accueil, La Maison, De quoi avez-vous besoin, Cockpit, Journal, marketplace. L'ancienne vitrine /public/entreprise redirige ici." },
+    // Vitrine Shopify : seulement si MARKETPLACE_ACTIVE_Shopify vaut true.
+    ...(!shopify ? [] : [{ href: "https://zayado.net/", titre: "Vitrine Zayado (boutique Shopify)", desc: "Accueil, La Maison, De quoi avez-vous besoin, Cockpit, Journal, marketplace. L'ancienne vitrine /public/entreprise redirige ici." }]),
     { href: "/entreprise?vue=bases", titre: "Mon entreprise — bases & pages", desc: "Classeur Google / Excel et listes Microsoft transformés en pages." },
   ];
   return (
@@ -98,8 +102,29 @@ function EspacesCaches() {
   );
 }
 
+// Journal des actions : deux onglets, « Journal des actions » et « Logs applicatifs ».
+function JournalOnglets({ sous, choisir }) {
+  const ONGLETS_JOURNAL = [["actions", "Journal des actions"], ["logs", "Logs applicatifs"]];
+  return (
+    <div className="space-y-4" data-testid="admin-journal-onglets">
+      <div className="flex flex-wrap gap-1 border-b border-white/10" role="tablist">
+        {ONGLETS_JOURNAL.map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={sous === k} onClick={() => choisir(k)} data-testid={`journal-onglet-${k}`}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors ${sous === k ? "border-[#DEC2A3] text-[#DEC2A3]" : "border-transparent opacity-70 hover:opacity-100"}`}>{l}</button>
+        ))}
+      </div>
+      {sous === "logs" ? <AdminAppLogs /> : <AdminJournal />}
+    </div>
+  );
+}
+
 export default function Admin() {
-  const [onglet, setOnglet] = useState("vue");
+  // MARKETPLACE_ACTIVE_Shopify=false : l'onglet « Déploiement boutique (Shopify) » disparaît.
+  const { shopify } = useFonctionnalites();
+  const [onglet, choisirOnglet] = useState("vue");
+  const [sousJournal, setSousJournal] = useState("actions");
+  // Ancien onglet « logs » : ouvre le Journal sur l'onglet Logs applicatifs.
+  const setOnglet = (k) => { if (k === "logs") { setSousJournal("logs"); choisirOnglet("journal"); } else choisirOnglet(k); };
   const [theme] = useThemePro();
 
   const ICONS = {
@@ -111,7 +136,7 @@ export default function Admin() {
     demandes: <Inbox size={16} />, "compte-demo": <UserCog size={16} />, newsletters: <Newspaper size={16} />, connexions: <Link2 size={16} />, logs: <ScrollText size={16} />, marque: <Palette size={16} />,
     equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />,
   };
-  const menuItems = ONGLETS.map((o) => ({ key: o.key, label: o.label, groupe: o.groupe, icon: ICONS[o.key] }));
+  const menuItems = ONGLETS.filter((o) => shopify || o.key !== "deploiement").map((o) => ({ key: o.key, label: o.label, groupe: o.groupe, icon: ICONS[o.key] }));
 
   return (
     <div className={`min-h-screen text-offwhite ${theme === "clair" ? "pro-clair pro-cours" : "pro-sombre"}`} data-testid="admin-root">
@@ -123,7 +148,7 @@ export default function Admin() {
         onChange={setOnglet}
         iconesGroupes={{
           Pilotage: <LayoutDashboard size={14} />, Utilisateurs: <Users size={14} />, Ventes: <ShoppingBag size={14} />,
-          Contenus: <Newspaper size={14} />, Espaces: <Globe size={14} />, Technique: <UserCog size={14} />,
+          Contenus: <Newspaper size={14} />, Espaces: <Globe size={14} />, Paramètres: <Settings size={14} />,
         }}
         retour={null}
       />
@@ -134,7 +159,7 @@ export default function Admin() {
         {onglet === "vue" && <VueEnsemble allerA={setOnglet} />}
         {onglet === "retention" && <AdminRetention />}
         {onglet === "equipe" && <AdminEquipe />}
-        {onglet === "journal" && <AdminJournal />}
+        {onglet === "journal" && <JournalOnglets sous={sousJournal} choisir={setSousJournal} />}
         {onglet === "moderation-foi" && <AdminModerationFoi />}
         {onglet === "utilisateurs" && <Utilisateurs />}
         {onglet === "vendeurs" && <ModerationVendeurs />}
@@ -142,7 +167,7 @@ export default function Admin() {
         {onglet === "commerce" && <CommandesMollie />}
         {onglet === "catalogue" && <CatalogueAdmin />}
         {onglet === "comptes-vendeurs" && <ComptesVendeurs />}
-        {onglet === "deploiement" && <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"><DeploiementBoutique /></div>}
+        {onglet === "deploiement" && shopify && <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"><DeploiementBoutique /></div>}
         {onglet === "parrainage" && <Parrainage />}
         {onglet === "reprise" && <AccesReprise />}
         {onglet === "codes-promo" && <CodesPromo />}
@@ -157,7 +182,6 @@ export default function Admin() {
         {onglet === "marque" && <AdminMarque />}
         {onglet === "pages-pub" && <AdminPagesPubliques />}
         {onglet === "connexions" && <AdminConnexions />}
-        {onglet === "logs" && <AdminAppLogs />}
         {onglet === "espaces-caches" && <EspacesCaches />}
         {onglet === "vendeurs-finances" && <AdminVendeursFinances />}
         {onglet === "tunnels-paiements" && <AdminPaiementsTunnels />}

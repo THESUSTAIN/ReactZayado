@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { chargerFonctionnalites, useFonctionnalites } from "@/zy/lib/fonctionnalites";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Loader2, Store, Plus, Send, Trash2, Pencil, ShieldCheck, Check, X, Package, ShoppingBag, RefreshCw, Plug } from "lucide-react";
@@ -114,6 +115,8 @@ export default function Marketplace() {
   const [produits, setProduits] = useState([]);
   const [attente, setAttente] = useState([]);
   const [onglet, setOnglet] = useState("tableau");
+  // MARKETPLACE_ACTIVE_Shopify=false (défaut) : branchement, commandes et textes Shopify masqués ; publication sur la Marketplace.
+  const { shopify: shopifyActif } = useFonctionnalites();
   const [suivis, setSuivis] = useState({});
   const [profil, setProfil] = useState(null);
   const [form, setForm] = useState(null); // null = fermé ; {id?, ...champs}
@@ -132,9 +135,11 @@ export default function Marketplace() {
       setProfil(e.profil);
       setProduits((await call("/vendeur/produits")).items);
       if (e.admin) setAttente((await call("/vendeur/moderation/attente")).items);
-      call("/vendeur/commandes").then(setCmd).catch(() => {});
-      call("/vendeur/suivis").then((s) => setSuivis(s.items || {})).catch(() => {});
-      call("/shopify/etat").then(setShop).catch(() => {});
+      if ((await chargerFonctionnalites()).shopify) {
+        call("/vendeur/commandes").then(setCmd).catch(() => {});
+        call("/vendeur/suivis").then((s) => setSuivis(s.items || {})).catch(() => {});
+        call("/shopify/etat").then(setShop).catch(() => {});
+      }
     } catch (err) { montrerErreur(err); setEtat({ connecte: false }); }
   }, []);
   useEffect(() => { charger(); }, [charger]);
@@ -240,7 +245,7 @@ export default function Marketplace() {
       {onglet === "commandes" && (
         <>
           <CommandesMarketplace />
-          {etat.admin && (
+          {shopifyActif && etat.admin && (
             <GlassCard className="space-y-2" data-testid="shopify-branchement">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-offwhite"><Plug size={14} className="text-gold" /> Branchement Shopify</p>
               <p className="text-xs text-offwhite/65">
@@ -277,6 +282,7 @@ export default function Marketplace() {
               <DeploiementBoutique compact />
             </GlassCard>
           )}
+          {shopifyActif && (<>
           <div className="flex flex-wrap gap-2" data-testid="commandes-filtres">
             <button className={`${BTN} ${filtre === "" ? "bg-gold text-navy-900" : "border border-white/20 text-offwhite/80"}`} onClick={() => setFiltre("")}>Toutes</button>
             {Object.entries(STATUT_CMD).map(([k, [label]]) => (
@@ -303,6 +309,7 @@ export default function Marketplace() {
             );
           })}
           <p className="text-[11px] text-offwhite/45">Paiement et remboursement : dans Shopify. Le suivi (préparée, expédiée, livrée) se met à jour ici, sur chaque commande.</p>
+          </>)}
         </>
       )}
 
@@ -325,7 +332,7 @@ export default function Marketplace() {
       {onglet === "produits" && (
         <>
           {!etat.profil_complet && <GlassCard gold><p className="text-xs text-offwhite/80">Complète ton profil vendeur (nom, email, conditions) avant de soumettre des produits.</p></GlassCard>}
-          {!etat.shopify?.configure && <p className="text-[11px] text-offwhite/50">Shopify n'est pas encore configuré côté serveur : la publication est désactivée pour l'équipe Zayado.</p>}
+          {shopifyActif && !etat.shopify?.configure && <p className="text-[11px] text-offwhite/50">Shopify n'est pas encore configuré côté serveur : la publication est désactivée pour l'équipe Zayado.</p>}
           {!form && <button onClick={() => setForm({ ...VIDE })} className={`${BTN} inline-flex items-center gap-1.5 bg-gold text-navy-900`} data-testid="market-nouveau"><Plus size={14} /> Nouveau produit</button>}
 
           {form && (
@@ -386,7 +393,7 @@ export default function Marketplace() {
 
       {onglet === "moderation" && etat.admin && (
         <>
-          <p className="flex items-center gap-1.5 text-xs text-offwhite/60"><ShieldCheck size={14} className="text-gold" /> Publier crée la fiche dans la boutique Shopify zayado.net (avec photos, rayon et SEO) et la met en vitrine.</p>
+          <p className="flex items-center gap-1.5 text-xs text-offwhite/60"><ShieldCheck size={14} className="text-gold" /> {shopifyActif ? "Publier crée la fiche dans la boutique Shopify zayado.net (avec photos, rayon et SEO) et la met en vitrine." : "Publier met la fiche en ligne sur la Marketplace Zayado."}</p>
           {attente.length === 0 && <p className="text-sm text-offwhite/55">Rien en attente.</p>}
           {attente.map((p) => (
             <GlassCard key={p.id} className="space-y-2" data-testid="market-moderation-item">
@@ -396,7 +403,7 @@ export default function Marketplace() {
               <div className="flex gap-2 overflow-x-auto">{(p.images || []).map((u) => <img key={u} src={u} alt="" className="h-16 w-16 rounded-lg object-cover" />)}</div>
               <div className="flex gap-2">
                 <button disabled={busy} className={`${BTN} inline-flex items-center gap-1 bg-emerald-400 text-navy-900`}
-                  onClick={() => agir(() => call(`/vendeur/moderation/${p.id}/publier`, "POST"), "Publié dans Shopify")}><Check size={12} /> Publier</button>
+                  onClick={() => agir(() => call(`/vendeur/moderation/${p.id}/publier`, "POST"), shopifyActif ? "Publié dans Shopify" : "Publié sur la Marketplace")}><Check size={12} /> Publier</button>
                 <button disabled={busy} className={`${BTN} inline-flex items-center gap-1 border border-rose-400/30 text-rose-300`} onClick={() => refuser(p)}><X size={12} /> Refuser</button>
               </div>
             </GlassCard>

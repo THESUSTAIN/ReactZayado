@@ -8,6 +8,7 @@ import os
 from services_externes.paiement import paiements
 from fastapi import HTTPException
 from services_partages.socle.contexte import role_courant as _role_courant
+from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 import sso_config_ext as _sso
 
 
@@ -86,10 +87,10 @@ def install_diagnostics(g: dict) -> None:
             {"cle": "dataforseo", "nom": "Volumes Google (DataForSEO)", "ok": _env("DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"),
              "variables": ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"], "critique": False,
              "effet": "Recherches Google en estimations IA au lieu des volumes réels."},
-            {"cle": "shopify", "nom": "Boutique (Shopify)", "ok": _env("SHOPIFY_SHOP_DOMAIN", "SHOPIFY_ADMIN_TOKEN"),
+            *([] if not shopify_actif() else [{"cle": "shopify", "nom": "Boutique (Shopify)", "ok": _env("SHOPIFY_SHOP_DOMAIN", "SHOPIFY_ADMIN_TOKEN"),
              "variables": ["SHOPIFY_SHOP_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"], "critique": False,
              "effet": "Les produits des vendeurs ne sont pas publiés sur zayado.net. (Ancienne application Shopify : SHOPIFY_ADMIN_TOKEN à la place de l'ID et du secret client.)"
-                      + (f" Dernière erreur : {erreur_shopify}" if erreur_shopify else "")},
+                      + (f" Dernière erreur : {erreur_shopify}" if erreur_shopify else "")}]),
             {"cle": "fernet", "nom": "Chiffrement des clés (FERNET_KEY)", "ok": fernet_ok, "variables": ["FERNET_KEY"], "critique": False,
              "effet": "Les clés d'intégration des clients sont stockées en clair."},
             {"cle": "google", "nom": "Connexion Google", "ok": _sso.configure("google"),

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useFonctionnalites } from "@/lib/fonctionnalites";
 import { Tag, Store, RotateCcw, Plus, Trash2, Loader2, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { toast } from "sonner";
 import { fetchAdminPrix, enregistrerAdminPrix, prixVersShopify, prixOrigine } from "@/lib/kairosApi";
@@ -47,6 +48,7 @@ export default function AdminPrix() {
   const [tunnel, setTunnel] = useState({});
   const [services, setServices] = useState([]);
   const [shopify, setShopify] = useState(false);
+  const fonctions = useFonctionnalites();   // MARKETPLACE_ACTIVE_Shopify=false : rien de Shopify n'est affiché
   const [envoi, setEnvoi] = useState(false);
   const [rapport, setRapport] = useState(null);
 
@@ -109,7 +111,7 @@ export default function AdminPrix() {
         <p className="flex items-start gap-2 text-sm leading-relaxed text-offwhite/85">
           <Info size={16} className="mt-0.5 flex-none text-[#DEC2A3]" />
           <span>
-            Un prix changé ici s'applique <strong>tout de suite</strong> : paiement Mollie, grille de l'app et grille des pages Shopify.
+            Un prix changé ici s'applique <strong>tout de suite</strong> : paiement Mollie, grille de l'app{fonctions.shopify ? " et grille des pages Shopify" : ""}.
             Les abonnés en cours gardent le prix de leur abonnement ; le nouveau prix vaut pour les nouveaux clients.
           </span>
         </p>
@@ -186,7 +188,7 @@ export default function AdminPrix() {
         </button>
       </Carte>
 
-      {rapport ? (
+      {rapport && fonctions.shopify ? (
         <Carte>
           <TitreBloc icone={<Store size={15} className="text-[#DEC2A3]" />} titre="Fiches Shopify" />
           <ul className="space-y-1.5 text-sm">
@@ -203,10 +205,10 @@ export default function AdminPrix() {
       {/* Barre d'action, toujours visible */}
       <div className="fixed inset-x-0 bottom-0 z-30 admin-barre border-t border-white/10 px-4 py-3 backdrop-blur lg:left-[288px]">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <label className={`flex items-center gap-2 text-xs ${donnees.shopify_pret ? "text-offwhite/80" : "text-offwhite/40"}`}>
+          {fonctions.shopify ? <label className={`flex items-center gap-2 text-xs ${donnees.shopify_pret ? "text-offwhite/80" : "text-offwhite/40"}`}>
             <input type="checkbox" checked={shopify && donnees.shopify_pret} disabled={!donnees.shopify_pret} onChange={(e) => setShopify(e.target.checked)} className="size-4 accent-[#DEC2A3]" data-testid="prix-shopify" />
             {donnees.shopify_pret ? "Recopier aussi sur les fiches Shopify" : "Shopify non relié (SHOPIFY_SHOP_DOMAIN et SHOPIFY_ADMIN_TOKEN sur Railway)"}
-          </label>
+          </label> : <span />}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={origine} disabled={envoi || !donnees.modifies} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold disabled:opacity-40">
               <RotateCcw size={13} /> Prix d'origine

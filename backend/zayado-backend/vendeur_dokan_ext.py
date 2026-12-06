@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 from services_partages.socle import evenements
 from services_partages.socle.contexte import uid_courant as _uid
+from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
 from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, vendeur_actif
@@ -312,6 +313,8 @@ def install_vendeur_dokan(g: dict) -> None:
     async def _shopify_statut(p, statut: str) -> str:
         """Bascule le produit Shopify en DRAFT (masqué) ou ACTIVE. Renvoie 'ok' ou 'non_configure'."""
         gql = g.get("_shopify_graphql")
+        if not shopify_actif():
+            return "desactive"   # MARKETPLACE_ACTIVE_Shopify=false : seule la Marketplace Zayado est concernée
         if not p.shopify_id or not gql:
             return "non_publie"
         try:
@@ -326,7 +329,7 @@ def install_vendeur_dokan(g: dict) -> None:
             raise HTTPException(502, f"Shopify a refusé : {errs[0].get('message')}")
         return "ok"
 
-    MSG_SHOPIFY = {"ok": "", "non_publie": "Ce produit n'est pas encore sur Shopify.",
+    MSG_SHOPIFY = {"ok": "", "desactive": "", "non_publie": "Ce produit n'est pas encore sur Shopify.",
                    "non_configure": "Shopify n'est pas configuré ici : seule la vitrine Zayado est concernée."}
 
     @api.post("/vendeur/produits/{pid}/pause")

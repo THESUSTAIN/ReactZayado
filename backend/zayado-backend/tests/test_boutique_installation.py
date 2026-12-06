@@ -76,6 +76,12 @@ class FausseBoutique:
         raise AssertionError("requête inattendue : " + q[:80])
 
 
+@pytest.fixture(autouse=True)
+def shopify_active(monkeypatch):
+    """Ces tests portent sur Shopify : la fonctionnalité est activée (MARKETPLACE_ACTIVE_Shopify, false par défaut)."""
+    monkeypatch.setenv("MARKETPLACE_ACTIVE_Shopify", "true")
+
+
 @pytest.fixture
 def boutique(monkeypatch):
     import server

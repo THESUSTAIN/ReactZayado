@@ -4072,6 +4072,14 @@
   "module": "foi_ext"
  },
  {
+  "acces": "public",
+  "chemin": "/api/fonctionnalites",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
   "acces": "connecte",
   "chemin": "/api/gamification",
   "methodes": [

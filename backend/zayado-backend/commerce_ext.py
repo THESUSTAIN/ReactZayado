@@ -6,6 +6,7 @@ chez Zayado afin que produits, services et SaaS passent par le même flux.
 import asyncio
 from datetime import datetime, timedelta, timezone
 import os
+from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 import uuid
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -685,7 +686,7 @@ def install_commerce(g: dict) -> None:
         if u.role == "vendeur":
             u.role = "client"
         await db.commit()
-        return {"ok": True, "a_retirer_de_shopify": shopify}
+        return {"ok": True, "a_retirer_de_shopify": shopify if shopify_actif() else []}
 
     class AdminProduitIn(BaseModel):
         titre: str | None = None
@@ -724,7 +725,7 @@ def install_commerce(g: dict) -> None:
         p = await db.get(VendorProduct, pid) if VendorProduct else None
         if not p:
             raise HTTPException(404, "Produit introuvable.")
-        shopify = bool(p.shopify_id)
+        shopify = bool(p.shopify_id) and shopify_actif()
         await db.delete(p)
         await db.commit()
         return {"ok": True, "a_retirer_de_shopify": shopify}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useFonctionnalites } from "@/zy/lib/fonctionnalites";
 import { apiGet, apiPut } from "@/lib/api";
 import { toast } from "sonner";
 import { Copy, ExternalLink, Download, Code2, Globe, Languages, Scale, PhoneCall } from "lucide-react";
@@ -162,6 +163,7 @@ function LegalZayado() {
 }
 
 export default function AdminPagesPubliques() {
+  const { shopify } = useFonctionnalites();   // MARKETPLACE_ACTIVE_Shopify=false : textes sans Shopify
   const iframe = (url) => `<iframe src="${url}" style="width:100%;min-height:720px;border:0;" loading="lazy" title="Zayado"></iframe>`;
   return (
     <div className="space-y-4" data-testid="admin-pages-publiques">
@@ -169,15 +171,15 @@ export default function AdminPagesPubliques() {
       <LegalZayado />
       <Carte>
         <div className="mb-1 flex items-center gap-2"><Globe size={16} className="text-gold" /><p className="font-semibold">Pages publiques</p></div>
-        <p className="mb-4 text-[12.5px] text-offwhite/55">Les liens à relayer depuis Shopify (menu, boutons, articles). Copie l'URL et colle-la dans Shopify.</p>
+        <p className="mb-4 text-[12.5px] text-offwhite/55">{shopify ? "Les liens à relayer depuis Shopify (menu, boutons, articles). Copie l'URL et colle-la dans Shopify." : "Les liens à relayer depuis votre site (menu, boutons, articles). Copiez l'URL et collez-la où vous voulez."}</p>
         <div className="space-y-2">
           {PAGES.map((p) => <LigneURL key={p.path} label={p.label} url={`${ORIGIN}${p.path}`} />)}
         </div>
       </Carte>
 
       <Carte>
-        <div className="mb-1 flex items-center gap-2"><Code2 size={16} className="text-gold" /><p className="font-semibold">À intégrer dans Shopify (iframe)</p></div>
-        <p className="mb-4 text-[12.5px] text-offwhite/55">Blocs légers conçus pour s'insérer dans une page/article Shopify (l'iframe ajuste sa hauteur toute seule).</p>
+        <div className="mb-1 flex items-center gap-2"><Code2 size={16} className="text-gold" /><p className="font-semibold">{shopify ? "À intégrer dans Shopify (iframe)" : "À intégrer sur un site (iframe)"}</p></div>
+        <p className="mb-4 text-[12.5px] text-offwhite/55">{shopify ? "Blocs légers conçus pour s'insérer dans une page/article Shopify (l'iframe ajuste sa hauteur toute seule)." : "Blocs légers conçus pour s'insérer dans une page ou un article (l'iframe ajuste sa hauteur toute seule)."}</p>
         <div className="space-y-2">
           {EMBEDS.map((e) => {
             const url = `${ORIGIN}${e.path}`;

@@ -156,6 +156,7 @@ import sso_config_ext as _sso  # noqa: E402 — méthodes de connexion et identi
 import email_config_ext as _email_conf  # noqa: E402 — fournisseur d'e-mails global (Admin › Configuration des SSO)
 # Le lien magique (App et Marketplace) est opérationnel seulement si un e-mail peut partir.
 _sso._ENVOI_EMAIL["possible"] = _email_conf.operationnel
+from services_partages.socle import fonctionnalites as _fonctionnalites  # noqa: E402 — MARKETPLACE_ACTIVE_Shopify
 import email_modeles_ext as _email_modeles  # noqa: E402 — paramètres, templates et journal des e-mails par application
 from juridique_ext import est_question_juridique, sources_pour, prompt_juridique, repli_juridique, suit_un_sujet_juridique
 
@@ -225,7 +226,12 @@ from services_partages.socle.contexte import role_courant as _role_courant  # no
 # Routes /api accessibles SANS connexion. Tout le reste exige un JWT valide
 # (avant : sans jeton, la requête agissait silencieusement comme l'utilisateur
 # démo — n'importe qui pouvait lire/modifier ce compte via l'API).
+# Routes propres à Shopify (webhooks, état, commandes de la boutique, déploiement du thème, recopie des prix,
+# articles et témoignages envoyés sur Shopify) : fermées tant que MARKETPLACE_ACTIVE_Shopify ne vaut pas true.
+_ROUTE_SHOPIFY = re.compile(r"^/api/(?:[^?]*/)?shopify(?:/|$)|^/api/vendeur/commandes/?$")
+
 _ROUTES_PUBLIQUES_EXACTES = {
+    "/api/fonctionnalites",
     "/api", "/api/", "/api/health",
     "/api/auth/login", "/api/auth/register",
     "/api/auth/verification-email/confirmer",  # lien de confirmation d'adresse (jeton à usage unique, verification_email_ext)
@@ -342,6 +348,9 @@ class _AuthMiddleware(BaseHTTPMiddleware):
             except Exception:  # noqa: BLE001 — token invalide/expiré
                 pass
         path = request.url.path
+        # MARKETPLACE_ACTIVE_Shopify=false (défaut) : toute route Shopify est inaccessible, avant même l'authentification.
+        if request.method != "OPTIONS" and _ROUTE_SHOPIFY.search(path) and not _fonctionnalites.shopify_actif():
+            return JSONResponse(status_code=404, content={"detail": "Shopify est désactivé sur ce serveur (MARKETPLACE_ACTIVE_Shopify)."})
         if (not jeton_valide and request.method != "OPTIONS" and path.startswith("/api")
                 and not _route_publique(path) and not _mode_apercu(request)):
             return JSONResponse(status_code=401, content={"detail": "Connexion requise."})
@@ -6425,6 +6434,12 @@ api.include_router(_cp_paiements_tunnels.router_public)
 api.include_router(_cp_admin_tunnels.router_public)
 # Partenaires « reprise sans apport » (annuaire admin + liste publique)
 api.include_router(_cp_partenaires.router_public)
+
+
+@api.get("/fonctionnalites")
+async def fonctionnalites_publiques():
+    """Fonctionnalités activées sur ce serveur (les interfaces masquent ce qui est désactivé). Aucun secret."""
+    return _fonctionnalites.publiques()
 
 
 @app.on_event("startup")

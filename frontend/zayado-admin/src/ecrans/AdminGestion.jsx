@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useFonctionnalites } from "@/lib/fonctionnalites";
 import { toast } from "sonner";
 import { NOMS_OFFRES as NOMS_BASE, OFFRES_PAYANTES } from "@/lib/droits";
 import { ChevronLeft, ChevronRight, Loader2, Pencil, Search, Trash2, X, Gift, Plus, Check, Download, CalendarPlus, UserRound, Store } from "lucide-react";
@@ -357,6 +358,7 @@ export function FicheUtilisateur({ id, onClose, onChange }) {
 const CHAMPS_VENDEUR = [["nom_boutique", "Nom de la boutique"], ["email_contact", "E-mail de contact"], ["telephone", "Téléphone"], ["siret", "SIRET"], ["site", "Site web"], ["description", "Description"]];
 
 export function ComptesVendeurs() {
+  const fonctions = useFonctionnalites();
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
   const [edition, setEdition] = useState(null);
@@ -399,7 +401,7 @@ export function ComptesVendeurs() {
   return (
     <>
       <Carte>
-        <p className="mb-3 text-xs text-offwhite/55">{items.length} compte{items.length > 1 ? "s" : ""} vendeur{items.length > 1 ? "s" : ""}. Pour créer un vendeur : onglet Utilisateurs → rôle « vendeur ». « Mettre en ligne » publie sur Shopify toutes les fiches brouillon / en attente du vendeur ; le thème global se déploie dans l'onglet « Déploiement boutique ».</p>
+        <p className="mb-3 text-xs text-offwhite/55">{items.length} compte{items.length > 1 ? "s" : ""} vendeur{items.length > 1 ? "s" : ""}. Pour créer un vendeur : onglet Utilisateurs → rôle « vendeur ». {fonctions.shopify ? "« Mettre en ligne » publie sur Shopify toutes les fiches brouillon / en attente du vendeur ; le thème global se déploie dans l'onglet « Déploiement boutique »." : "« Mettre en ligne » publie sur la Marketplace Zayado toutes les fiches brouillon / en attente du vendeur."}</p>
         <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-sm">
           <thead><tr className="border-b border-white/10 text-left text-offwhite/50"><th className="pb-2">Email</th><th className="pb-2">Boutique</th><th className="pb-2">Statut</th><th className="pb-2">Produits</th><th className="pb-2 text-right">Actions</th></tr></thead>
           <tbody>
@@ -473,6 +475,7 @@ function FenetreVendeur({ v, onClose, onOk }) {
 const STATUTS_PRODUIT = { brouillon: "Brouillon", en_attente: "En attente", publie: "Publié", refuse: "Refusé" };
 
 export function CatalogueAdmin() {
+  const fonctions = useFonctionnalites();   // MARKETPLACE_ACTIVE_Shopify : colonne et alertes Shopify masquées
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
   const [edition, setEdition] = useState(null);
@@ -496,7 +499,7 @@ export function CatalogueAdmin() {
     <>
       <Carte>
         <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-sm">
-          <thead><tr className="border-b border-white/10 text-left text-offwhite/50"><th className="pb-2">Produit</th><th className="pb-2">Vendeur</th><th className="pb-2">Prix</th><th className="pb-2">Statut</th><th className="pb-2">Shopify</th><th className="pb-2 text-right">Actions</th></tr></thead>
+          <thead><tr className="border-b border-white/10 text-left text-offwhite/50"><th className="pb-2">Produit</th><th className="pb-2">Vendeur</th><th className="pb-2">Prix</th><th className="pb-2">Statut</th>{fonctions.shopify ? <th className="pb-2">Shopify</th> : null}<th className="pb-2 text-right">Actions</th></tr></thead>
           <tbody>
             {items.map((p) => (
               <tr key={p.id} className="border-b border-white/5" data-testid={`admin-produit-${p.id}`}>
@@ -508,7 +511,7 @@ export function CatalogueAdmin() {
                     {Object.entries(STATUTS_PRODUIT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                   </select>
                 </td>
-                <td className="py-2.5 text-xs text-offwhite/55">{p.shopify_id ? "Synchronisé" : "Non synchronisé"}</td>
+                {fonctions.shopify ? <td className="py-2.5 text-xs text-offwhite/55">{p.shopify_id ? "Synchronisé" : "Non synchronisé"}</td> : null}
                 <td className="py-2.5">
                   <div className="flex justify-end gap-1.5">
                     <button className={BTN} onClick={() => setEdition(p)} data-testid={`admin-produit-modifier-${p.id}`}><Pencil size={12} /> Modifier</button>
@@ -527,6 +530,7 @@ export function CatalogueAdmin() {
 }
 
 function FenetreProduit({ p, onClose, onOk }) {
+  const fonctions = useFonctionnalites();
   const [f, setF] = useState({ titre: p.title || "", prix: String(p.price ?? "") });
   const [envoi, setEnvoi] = useState(false);
   const enregistrer = async () => {
@@ -540,7 +544,7 @@ function FenetreProduit({ p, onClose, onOk }) {
         <p className="font-display text-lg font-semibold">Modifier le produit</p>
         <label className="mt-4 block"><span className="text-xs text-offwhite/60">Titre</span><input value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} className={`${INPUT} mt-1 w-full`} /></label>
         <label className="mt-3 block"><span className="text-xs text-offwhite/60">Prix (€)</span><input value={f.prix} onChange={(e) => setF({ ...f, prix: e.target.value })} className={`${INPUT} mt-1 w-full`} /></label>
-        {p.shopify_id && <p className="mt-3 text-[11.5px] text-amber-200/80">Produit déjà sur Shopify : la modification s'applique ici ; republie-le pour mettre Shopify à jour.</p>}
+        {p.shopify_id && fonctions.shopify && <p className="mt-3 text-[11.5px] text-amber-200/80">Produit déjà sur Shopify : la modification s'applique ici ; republie-le pour mettre Shopify à jour.</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button className={BTN} onClick={onClose}>Annuler</button>
           <button className={BTN_OR} onClick={enregistrer} disabled={envoi}>{envoi ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Enregistrer</button>

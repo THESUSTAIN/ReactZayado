@@ -9,6 +9,7 @@ import {
 } from "@/zy/lib/kairosApi";
 import { planNom, PLANS, usePrix } from "@/zy/lib/plans";
 import { themeActuel } from "@/zy/lib/theme";
+import { chargerFonctionnalites } from "@/zy/lib/fonctionnalites";
 import { Sidebar } from "@/zy/components/kairos/Sidebar";
 import { Header } from "@/zy/components/kairos/Header";
 import { EnTetePage, MotMain } from "@/components/vision/EnTete";
@@ -32,8 +33,10 @@ export default function MonCompte() {
   const [params] = useSearchParams();
   const [d, setD] = useState(null);
   useEffect(() => {
-    Promise.allSettled([fetchMoi(), fetchAbonnement(), fetchMesFilleuls(), fetchCommandes(), fetchState(), fetchCommandesBoutique()])
-      .then(([moi, abo, fil, cmd, st, cb]) => setD({
+    // Commandes de la boutique Shopify : seulement si MARKETPLACE_ACTIVE_Shopify est à true.
+    const boutique = () => chargerFonctionnalites().then((f) => (f.shopify ? fetchCommandesBoutique() : { items: [], inactif: true }));
+    Promise.allSettled([fetchMoi(), fetchAbonnement(), fetchMesFilleuls(), fetchCommandes(), fetchState(), boutique()])
+      .then(([moi, abo, fil, cmd, st, cb]) => setD({ shopify: !cb.value?.inactif,
         moi: moi.value || {}, abo: abo.value || {}, filleuls: fil.value?.items || [],
         commandes: cmd.value?.items || [], commandesBoutique: cb.value?.items || [],
         prenom: st.value?.profile?.prenom || "",
@@ -53,7 +56,7 @@ export default function MonCompte() {
   );
   if (!d) return coque(<div className="flex items-center gap-2 py-16 text-sm text-[#a8b6d1]"><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</div>);
 
-  if (params.get("vue") === "commandes") return coque(<div className="pt-8"><SuiviCommandes commandes={d.commandesBoutique} c={c} clair={clair} onRetour={() => navigate("/compte")} /></div>);
+  if (params.get("vue") === "commandes" && d.shopify) return coque(<div className="pt-8"><SuiviCommandes commandes={d.commandesBoutique} c={c} clair={clair} onRetour={() => navigate("/compte")} /></div>);
   if (params.get("vue") === "achats") return coque(<div className="pt-8"><MesAchats commandes={d.commandes} c={c} clair={clair} onRetour={() => navigate("/compte")} /></div>);
 
   const abo = d.abo;
@@ -137,9 +140,9 @@ export default function MonCompte() {
       <section className="ok p-5 sm:p-6" data-testid="compte-achats">
         <p className="etiquette-carte"><ShoppingBag />Mes achats</p>
         <div className="mt-2">
-          <Ligne Icone={ShoppingBag} label="Commandes de la boutique" sous={nbBoutique ? "Suivi, colis, statut en direct" : "Objets et box pour entrepreneurs"}
+          {d.shopify && <Ligne Icone={ShoppingBag} label="Commandes de la boutique" sous={nbBoutique ? "Suivi, colis, statut en direct" : "Objets et box pour entrepreneurs"}
             valeur={nbBoutique || null} onClick={() => (nbBoutique ? navigate("/compte?vue=commandes") : window.open("https://zayado.net/collections/all", "_blank", "noopener"))}
-            externe={!nbBoutique} testid="compte-univers-boutique" />
+            externe={!nbBoutique} testid="compte-univers-boutique" />}
           <Ligne Icone={Handshake} label="Services et accompagnements" sous={nbServices ? "Formations, accompagnements, accès" : "Diagnostic, expert Zayado, reprise d'entreprise"}
             valeur={nbServices || null} onClick={() => navigate(nbServices ? "/compte?vue=achats" : "/app/collaborateurs")} testid="compte-univers-services" />
           {nbBoutique ? <Ligne Icone={Receipt} label="Factures et retours de la boutique" onClick={() => window.open(BOUTIQUE_COMPTE_URL, "_blank", "noopener")} externe testid="compte-boutique-factures" /> : null}

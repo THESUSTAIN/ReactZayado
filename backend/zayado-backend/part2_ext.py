@@ -19,6 +19,7 @@ import base64
 import json
 import logging
 import os
+from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 import re
 import unicodedata
 import uuid
@@ -395,7 +396,8 @@ def install_part2(g: dict) -> None:
         return (os.environ.get("SHOPIFY_SHOP_DOMAIN", "") or "").replace("https://", "").strip("/")
 
     def _shopify_pret() -> bool:
-        return bool(_shopify_boutique() and os.environ.get("SHOPIFY_ADMIN_TOKEN"))
+        # MARKETPLACE_ACTIVE_Shopify=false : publication sur la seule Marketplace Zayado, aucun appel à Shopify.
+        return shopify_actif() and bool(_shopify_boutique() and os.environ.get("SHOPIFY_ADMIN_TOKEN"))
 
     def _admins() -> set:
         return {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
@@ -451,7 +453,8 @@ def install_part2(g: dict) -> None:
             compteurs[p.statut] = compteurs.get(p.statut, 0) + 1
         return {"connecte": True, "admin": admin, "vendeur": vendeur, "profil": profil, "compteurs": compteurs,
                 "profil_complet": bool(profil["nom_boutique"] and profil["email_contact"] and profil["conditions_acceptees"]),
-                "shopify": {"configure": _shopify_pret(), "boutique": _shopify_boutique() or None},
+                "shopify": {"configure": _shopify_pret(), "actif": shopify_actif(),
+                            "boutique": (_shopify_boutique() or None) if shopify_actif() else None},
                 "limites": {"images_max": MAX_IMAGES},
                 "rayons": ["Corps", "Âme", "Rituel", "Organisation", "Pack"]}
 
@@ -678,6 +681,8 @@ def install_part2(g: dict) -> None:
     """
 
     async def _graphql(query: str, variables: Optional[dict] = None) -> dict:
+        if not _shopify_pret():
+            raise HTTPException(503, "Shopify n'est pas actif sur ce serveur.")
         url = f"https://{_shopify_boutique()}/admin/api/{SHOPIFY_VERSION}/graphql.json"
         async with httpx.AsyncClient(timeout=30.0) as client:
             r = await client.post(url, headers={"X-Shopify-Access-Token": os.environ["SHOPIFY_ADMIN_TOKEN"],

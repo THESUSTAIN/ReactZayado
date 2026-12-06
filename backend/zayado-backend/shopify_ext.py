@@ -27,6 +27,7 @@ import hmac
 import json
 import logging
 import os
+from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -233,7 +234,7 @@ def install_shopify(g: dict) -> None:
 
     # Exposés pour Admin › Prix (prix_ext.py) : mise à jour des prix des fiches produits.
     g["shopify_graphql"] = _graphql
-    g["shopify_pret"] = lambda: bool(_boutique() and _token())
+    g["shopify_pret"] = lambda: shopify_actif() and bool(_boutique() and _token())
 
     # ── Utilisateurs / rôles ──
     async def _utilisateur(db: AsyncSession):

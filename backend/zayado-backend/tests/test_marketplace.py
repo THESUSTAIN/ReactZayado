@@ -20,7 +20,7 @@ def test_photo_format_controle(client, compte):
 
 
 def test_parcours_vendeur_jusqu_a_shopify(client, compte, env, faux):
-    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test")
+    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test", MARKETPLACE_ACTIVE_Shopify="true")
     _, hv = compte(role="vendeur")
     _, ha = compte(role="admin")
     r = _photo(client, hv)
@@ -44,7 +44,7 @@ def test_parcours_vendeur_jusqu_a_shopify(client, compte, env, faux):
 
 def test_vendeur_met_en_ligne_sans_moderation(client, compte, env, faux):
     """Bouton vendeur « Mettre en ligne » : publication directe sur Shopify, pas de file d'attente."""
-    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test")
+    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test", MARKETPLACE_ACTIVE_Shopify="true")
     _, hv = compte(role="vendeur")
     url = _photo(client, hv).json()["url"]
     # Profil incomplet → refus clair
@@ -68,7 +68,7 @@ def test_vendeur_met_en_ligne_sans_moderation(client, compte, env, faux):
 
 def test_admin_met_en_ligne_les_fiches_d_un_vendeur(client, compte, env, faux):
     """Bouton admin « Mettre en ligne les fiches de ce vendeur » : lot par vendeur, fiche incomplète ignorée mais listée."""
-    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test")
+    env(SHOPIFY_SHOP_DOMAIN="test.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_test", MARKETPLACE_ACTIVE_Shopify="true")
     email, hv = compte(role="vendeur")
     _, ha = compte(role="admin")
     url = _photo(client, hv).json()["url"]

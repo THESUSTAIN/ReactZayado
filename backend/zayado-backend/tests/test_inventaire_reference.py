@@ -25,7 +25,8 @@ def test_inventaire_identique_au_referentiel():
     # + 5 routes : fournisseur d'e-mails global (config, choix, identifiants ×2, essai) (2026-12-06)
     # + 14 routes : vérification de connexion au fournisseur ; paramètres, templates (versions, aperçu, essai) et journal
     #   des e-mails par application (2026-12-06)
-    assert len(actuel["routes"]) == 723
+    # + GET /api/fonctionnalites (2026-12-06, MARKETPLACE_ACTIVE_Shopify)
+    assert len(actuel["routes"]) == 724
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
