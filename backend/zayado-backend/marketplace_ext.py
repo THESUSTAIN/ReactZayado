@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from services_partages.socle.db import get_db
 
-from marketplace_acces_ext import MarketplaceProfil
+from marketplace_offre_ext import boutique_du_produit, boutiques_publiques, categories_actives, chat_actifs, normaliser_type
 
 TAILLE_DEFAUT = 12
 TAILLE_MAX = 48
@@ -73,60 +73,50 @@ def install_marketplace(g: dict) -> None:
     api = g["api"]
     User, VendorProduct, VendorProfile = g["User"], g["VendorProduct"], g["VendorProfile"]
 
-    async def _boutiques(db: AsyncSession) -> dict:
-        """user_id → boutique publique, pour les vendeurs non suspendus ayant un nom de boutique."""
-        lignes = (await db.execute(
-            select(VendorProfile.id, VendorProfile.user_id, VendorProfile.data)
-            .join(User, User.id == VendorProfile.user_id)
-            .where((User.bloque.is_(None)) | (User.bloque.is_(False)))
-            # Boutique suspendue par un administrateur Marketplace : retirée de la vitrine (l'App n'est pas touchée).
-            .where(VendorProfile.user_id.not_in(select(MarketplaceProfil.user_id)
-                                                .where(MarketplaceProfil.vendeur_statut == "suspendu")))
-        )).all()
-        res = {}
-        for pid, uid, data in lignes:
-            data = data or {}
-            nom = (data.get("nom_boutique") or "").strip()
-            if not nom:
-                continue
-            site = (data.get("site") or "").strip()
-            res[uid] = {
-                "slug": slug_boutique(nom, pid),
-                "nom": nom,
-                "description": (data.get("description") or "").strip(),
-                # Lien cliquable seulement s'il est en http(s) : pas de javascript: injecté par un vendeur.
-                "site": site if re.match(r"^https?://", site, re.I) else "",
-            }
-        return res
-
     async def _catalogue(db: AsyncSession) -> list:
-        """Toutes les fiches en ligne, au format public, triées des plus récentes aux plus anciennes."""
-        boutiques = await _boutiques(db)
+        """Toutes les fiches en ligne (produits et services), au format public, des plus récentes aux plus anciennes.
+
+        Boutiques : 0 à N par vendeur (marketplace_offre_ext) ; une fiche sans boutique explicite est dans la boutique
+        principale de son vendeur. Vendeur bloqué, suspendu, ou boutique non active : fiche absente."""
+        publiques = await boutiques_publiques(db)
+        cats = await categories_actives(db)
         rows = (await db.execute(
             select(VendorProduct).where(VendorProduct.statut == "publie")
             .order_by(VendorProduct.publie_le.desc(), VendorProduct.id)
         )).scalars().all()
+        contact = await chat_actifs(db, {p.user_id for p in rows})
         produits = []
         for p in rows:
-            boutique = boutiques.get(p.user_id)
+            boutique = boutique_du_produit(publiques, p)
             prix = prix_numerique(p.prix)
             if boutique is None or prix is None:
                 continue
-            nom_rayon = (p.categorie or "").strip()
+            c = cats.get(p.categorie_id) if p.categorie_id else None
+            parent = cats.get(c.parent_id) if c is not None and c.parent_id else None
+            nom_rayon = c.nom if c is not None else (p.categorie or "").strip()
             images = [u for u in (p.images or []) if isinstance(u, str) and re.match(r"^(https?://|/)", u)]
+            type_offre = normaliser_type(p.type_offre)
+            categorie = None
+            if nom_rayon:
+                categorie = {"slug": c.slug if c is not None else slugifier(nom_rayon), "nom": nom_rayon}
+                if parent is not None:
+                    categorie["parent"] = {"slug": parent.slug, "nom": parent.nom}
             produits.append({
                 "id": p.id,
+                "type": type_offre,
                 "titre": p.titre,
                 "resume": resume(p.description),
                 "description": p.description or "",
                 "prix": prix,
                 "devise": "EUR",
-                "stock": p.stock,
-                "disponible": p.stock is None or p.stock > 0,
+                "stock": None if type_offre == "service" else p.stock,
+                "disponible": type_offre == "service" or p.stock is None or p.stock > 0,
                 "sku": p.sku or "",
-                "categorie": {"slug": slugifier(nom_rayon), "nom": nom_rayon} if nom_rayon else None,
+                "categorie": categorie,
+                "service": (p.service or {}) if type_offre == "service" else None,
                 "images": images,
                 "boutique": {"slug": boutique["slug"], "nom": boutique["nom"]},
+                "contact_direct": p.user_id in contact,
                 "publie_le": p.publie_le.isoformat() if p.publie_le else None,
             })
         return produits
@@ -142,6 +132,7 @@ def install_marketplace(g: dict) -> None:
         tri: str = Query("recent"),
         prix_min: Optional[float] = Query(None, ge=0),
         prix_max: Optional[float] = Query(None, ge=0),
+        type: str = Query("", max_length=20),
         db: AsyncSession = Depends(get_db),
     ):
         if tri not in TRIS:
@@ -151,8 +142,11 @@ def install_marketplace(g: dict) -> None:
             voulus = [i for i in ids.split(",") if i.strip()][:IDS_MAX]
             ordre = {i: n for n, i in enumerate(voulus)}
             produits = sorted((p for p in produits if p["id"] in ordre), key=lambda p: ordre[p["id"]])
-        if categorie:
-            produits = [p for p in produits if p["categorie"] and p["categorie"]["slug"] == categorie]
+        if type in ("produit", "service"):
+            produits = [p for p in produits if p["type"] == type]
+        if categorie:   # une catégorie parente inclut ses sous-catégories
+            produits = [p for p in produits if p["categorie"] and categorie in
+                        (p["categorie"]["slug"], (p["categorie"].get("parent") or {}).get("slug"))]
         if boutique:
             produits = [p for p in produits if p["boutique"]["slug"] == boutique]
         if q.strip():
@@ -189,19 +183,30 @@ def install_marketplace(g: dict) -> None:
 
     @api.get("/catalogue/categories")
     async def catalogue_categories(db: AsyncSession = Depends(get_db)):
+        """Rayons qui contiennent au moins une fiche en ligne (une catégorie parente compte celles de ses enfants)."""
+        types = {c.slug: c.type for c in (await categories_actives(db)).values()}
         compte: dict = {}
         for p in await _catalogue(db):
             c = p["categorie"]
-            if c and c["slug"]:
-                compte.setdefault(c["slug"], {"slug": c["slug"], "nom": c["nom"], "nombre": 0})["nombre"] += 1
+            if not (c and c["slug"]):
+                continue
+            for cle in [c] + ([c["parent"]] if c.get("parent") else []):
+                e = compte.setdefault(cle["slug"], {"slug": cle["slug"], "nom": cle["nom"], "nombre": 0,
+                                                    "type": types.get(cle["slug"], "tous"), "parent": None})
+                e["nombre"] += 1
+            if c.get("parent"):
+                compte[c["slug"]]["parent"] = c["parent"]["slug"]
         return {"items": sorted(compte.values(), key=lambda c: (-c["nombre"], c["nom"].lower()))}
 
     async def _boutiques_actives(db: AsyncSession) -> list:
         nombre: dict = {}
         for p in await _catalogue(db):
             nombre[p["boutique"]["slug"]] = nombre.get(p["boutique"]["slug"], 0) + 1
-        return [{**b, "nombre_produits": nombre[b["slug"]]} for b in (await _boutiques(db)).values()
-                if b["slug"] in nombre]
+        par_id = (await boutiques_publiques(db))["par_id"]
+        contact = await chat_actifs(db, {b["vendeur_id"] for b in par_id.values()})
+        return [{"slug": b["slug"], "nom": b["nom"], "description": b["description"], "site": b["site"], "logo": b["logo"],
+                 "contact_direct": b["vendeur_id"] in contact, "nombre_produits": nombre[b["slug"]]}
+                for b in par_id.values() if b["slug"] in nombre]
 
     @api.get("/catalogue/boutiques")
     async def catalogue_boutiques(q: str = Query("", max_length=120), db: AsyncSession = Depends(get_db)):

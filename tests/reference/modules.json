@@ -294,6 +294,11 @@
   "contexte": "marketplace",
   "publie": []
  },
+ "marketplace_offre_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": []
+ },
  "marque_ext": {
   "application": "zayado",
   "contexte": "acquisition_marketing",

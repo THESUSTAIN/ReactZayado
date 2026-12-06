@@ -305,7 +305,8 @@ def install_vendeur_dokan(g: dict) -> None:
         p = await _mon_produit(db, pid)
         copie = VendorProduct(user_id=p.user_id, titre=f"{p.titre} (copie)"[:255], description=p.description, prix=p.prix,
                               stock=p.stock, sku=None, categorie=p.categorie, images=list(p.images or []),
-                              statut="brouillon", vendeur=p.vendeur)
+                              statut="brouillon", vendeur=p.vendeur, type_offre=p.type_offre,
+                              categorie_id=p.categorie_id, boutique_id=p.boutique_id, service=p.service)
         db.add(copie)
         await db.commit()
         return {"ok": True, "id": copie.id}

@@ -66,6 +66,10 @@ export function versMartfury(p) {
         featured: false,
         type: 'simple',
         published_at: p.publie_le,
+        // Offre Zayado (2026-12-06) : produit ou service, détails du service, messagerie directe du vendeur.
+        zy_type: p.type || 'produit',
+        zy_service: p.service || null,
+        contact_direct: Boolean(p.contact_direct),
     };
 }
 
@@ -79,6 +83,7 @@ export function boutiqueVersMartfury(b) {
         description: b.description,
         site: b.site,
         products_count: b.nombre_produits,
+        contact_direct: Boolean(b.contact_direct),
     };
 }
 

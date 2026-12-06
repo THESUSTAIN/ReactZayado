@@ -276,3 +276,17 @@ Zayado App Email Settings (chacun : Paramètres + Email Templates), Journal des 
 - « Branchements & clés » et « Compte démo » passent dans Paramètres.
 - « Journal des actions » devient une page à deux onglets : Journal des actions et Logs applicatifs. L'ancien lien `?onglet=logs` ouvre le Journal sur l'onglet Logs.
 - Droits d'accès inchangés (mêmes écrans, mêmes routes serveur).
+
+## T. Offre Marketplace : services, catégories, boutiques multiples, clients, messagerie (2026-12-06)
+
+- Module `marketplace_offre_ext.py` (6 tables : marketplace_categories, marketplace_boutiques, marketplace_clients_notes,
+  marketplace_options_vendeur, marketplace_conversations, marketplace_messages) ; colonnes ajoutées (NULL) :
+  vendor_products.type_offre / categorie_id / boutique_id / service, marketplace_lignes.boutique_id / type_offre.
+  SQL : `bases_de_donnees/schemas/migrations_manuelles/2026-12-06_marketplace_offre.sql`.
+- Services : même table que les produits (type « service »), sans stock ni frais de port ; suivi « en cours » / « réalisé ».
+- Catégories administrées par les ADMIN Marketplace (2 niveaux, type produit / service / tous) ; l'ancien rayon texte reste lu.
+- Boutiques : 0 à N par vendeur ; l'ancienne boutique (nom du profil) devient la principale, même slug ; commandes
+  regroupées par boutique.
+- Clients du vendeur : calculés depuis les ventes payées et les conversations ; e-mail jamais montré ; notes et étiquettes.
+- Messagerie directe : option payante par vendeur, activée par un ADMIN Marketplace (pas de paiement réel pour l'instant),
+  rafraîchissement toutes les 5 s, 20 messages par minute au plus.

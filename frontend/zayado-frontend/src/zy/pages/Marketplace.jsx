@@ -10,7 +10,8 @@ import { call } from "@/zy/lib/part2Api";
 import { PhotosProduit } from "@/zy/components/pro/PhotosProduit";
 import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit, CommandesMarketplace } from "@/zy/components/vendeur/VendeurDokan";
 import { DeploiementBoutique } from "@/zy/components/admin/DeploiementBoutique";
-import { LayoutDashboard, Wallet } from "lucide-react";
+import { LayoutDashboard, Wallet, Users, MessageCircle, Briefcase } from "lucide-react";
+import { BoutiquesVendeur, ClientsVendeur, MessagerieVendeur, MODALITES } from "@/zy/components/vendeur/MarketplaceOffre";
 
 const CHAMP = "w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-offwhite outline-none focus:border-gold/50";
 const BTN = "rounded-xl px-3 py-2 text-xs font-semibold transition disabled:opacity-60";
@@ -29,7 +30,8 @@ const STATUT_CMD = {
   annule: ["Annulé", "bg-rose-400/15 text-rose-300"],
   rembourse: ["Remboursé", "bg-rose-400/15 text-rose-300"],
 };
-const VIDE = { titre: "", description: "", prix: "", stock: "", sku: "", categorie: "", images: [] };
+const VIDE = { titre: "", description: "", prix: "", stock: "", sku: "", categorie: "", categorie_id: "", boutique_id: "",
+  type: "produit", service: { modalite: "", duree_minutes: "", zone: "" }, images: [] };
 const RAYONS = ["Corps", "Âme", "Rituel", "Organisation", "Pack"];
 
 function Statut({ s }) {
@@ -126,6 +128,10 @@ export default function Marketplace() {
   const [shop, setShop] = useState(null); // état de la connexion Shopify (détails réservés à l'admin côté serveur)
   const [diag, setDiag] = useState(null);
   const [installation, setInstallation] = useState(null);
+  const [categories, setCategories] = useState([]);   // catégories administrées (Admin Marketplace)
+  const [boutiques, setBoutiques] = useState([]);     // 0 à N boutiques du vendeur
+  const [conversationAOuvrir, setConversationAOuvrir] = useState(null);
+  const [nonLus, setNonLus] = useState(0);
 
   const charger = useCallback(async () => {
     try {
@@ -134,6 +140,9 @@ export default function Marketplace() {
       if (!e.connecte || e.vendeur === false) return;
       setProfil(e.profil);
       setProduits((await call("/vendeur/produits")).items);
+      call("/catalogue/rayons").then((r) => setCategories(r.items || [])).catch(() => {});
+      call("/vendeur/boutiques").then((r) => setBoutiques((r.items || []).filter((b) => b.statut !== "archivee"))).catch(() => {});
+      call("/vendeur/conversations").then((r) => setNonLus(r.non_lus || 0)).catch(() => {});
       if (e.admin) setAttente((await call("/vendeur/moderation/attente")).items);
       if ((await chargerFonctionnalites()).shopify) {
         call("/vendeur/commandes").then(setCmd).catch(() => {});
@@ -155,13 +164,16 @@ export default function Marketplace() {
   const enregistrerProduit = () => agir(async () => {
     const corps = {
       titre: form.titre, description: form.description, prix: String(form.prix || "0"),
-      stock: form.stock === "" ? null : Number(form.stock), sku: form.sku || null, categorie: form.categorie || null,
+      stock: form.type === "service" || form.stock === "" ? null : Number(form.stock), sku: form.sku || null,
+      categorie: form.categorie_id ? null : (form.categorie || null), categorie_id: form.categorie_id || null,
+      boutique_id: form.boutique_id || null, type: form.type || "produit",
+      service: form.type === "service" ? { ...form.service, duree_minutes: form.service?.duree_minutes ? Number(form.service.duree_minutes) : null } : null,
       images: form.images || [],
     };
     if (form.id) await call(`/vendeur/produits/${form.id}`, "PUT", corps);
     else await call("/vendeur/produits", "POST", corps);
     setForm(null);
-  }, "Produit enregistré");
+  }, form && form.type === "service" ? "Service enregistré" : "Produit enregistré");
 
   const synchroniser = () => agir(async () => {
     const r = await call("/admin/shopify/synchroniser?jours=60", "POST");
@@ -185,7 +197,11 @@ export default function Marketplace() {
     try { setDiag(await call("/admin/shopify/verifier")); } catch (e) { setDiag(null); montrerErreur(e); } finally { setBusy(false); }
   };
 
-  const modifier = (p) => setForm({ ...p, stock: p.stock ?? "", sku: p.sku || "", categorie: p.categorie || "", images: [...(p.images || [])] });
+  const modifier = (p) => setForm({ ...p, stock: p.stock ?? "", sku: p.sku || "", categorie: p.categorie || "", categorie_id: p.categorie_id || "",
+    boutique_id: p.boutique_id || "", type: p.type || "produit",
+    service: { modalite: "", duree_minutes: "", zone: "", ...(p.service || {}) }, images: [...(p.images || [])] });
+  const cats = categories.filter((c) => c.type === "tous" || c.type === (form?.type || "produit"));
+  const nomCat = (c) => { const parent = c.parent_id && categories.find((x) => x.id === c.parent_id); return parent ? `${parent.nom} › ${c.nom}` : c.nom; };
 
   const refuser = (p) => {
     const motif = window.prompt("Motif du refus (obligatoire, visible par le vendeur) :");
@@ -216,7 +232,10 @@ export default function Marketplace() {
 
   const menuItems = [
     { key: "tableau", label: "Tableau de bord", icon: <LayoutDashboard size={16} /> },
-    { key: "produits", label: "Mes produits", icon: <Package size={16} /> },
+    { key: "produits", label: "Produits et services", icon: <Package size={16} /> },
+    { key: "boutiques", label: "Mes boutiques", icon: <Store size={16} /> },
+    { key: "clients", label: "Mes clients", icon: <Users size={16} /> },
+    { key: "messages", label: "Messages", icon: <MessageCircle size={16} />, badge: nonLus },
     { key: "commandes", label: "Commandes", icon: <ShoppingBag size={16} />, badge: (cmd.compteurs?.paye || 0) },
     { key: "reversements", label: "Reversements", icon: <Wallet size={16} /> },
     { key: "profil", label: "Profil vendeur", icon: <Store size={16} /> },
@@ -241,6 +260,9 @@ export default function Marketplace() {
       {onglet === "tableau" && <DemarrageVendeur profil={profil} produits={produits} onAller={setOnglet} />}
       {onglet === "tableau" && <TableauVendeur onAller={setOnglet} />}
       {onglet === "reversements" && <ReversementsVendeur />}
+      {onglet === "boutiques" && <BoutiquesVendeur onChange={charger} />}
+      {onglet === "clients" && <ClientsVendeur onEcrire={(c) => { setConversationAOuvrir(c.conversation_id); setOnglet("messages"); }} />}
+      {onglet === "messages" && <MessagerieVendeur ouvrirId={conversationAOuvrir} onOuvert={() => setConversationAOuvrir(null)} />}
 
       {onglet === "commandes" && (
         <>
@@ -333,25 +355,66 @@ export default function Marketplace() {
         <>
           {!etat.profil_complet && <GlassCard gold><p className="text-xs text-offwhite/80">Complète ton profil vendeur (nom, email, conditions) avant de soumettre des produits.</p></GlassCard>}
           {shopifyActif && !etat.shopify?.configure && <p className="text-[11px] text-offwhite/50">Shopify n'est pas encore configuré côté serveur : la publication est désactivée pour l'équipe Zayado.</p>}
-          {!form && <button onClick={() => setForm({ ...VIDE })} className={`${BTN} inline-flex items-center gap-1.5 bg-gold text-navy-900`} data-testid="market-nouveau"><Plus size={14} /> Nouveau produit</button>}
+          {!form && (
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => setForm({ ...VIDE })} className={`${BTN} inline-flex items-center gap-1.5 bg-gold text-navy-900`} data-testid="market-nouveau"><Plus size={14} /> Nouveau produit</button>
+              <button onClick={() => setForm({ ...VIDE, type: "service" })} className={`${BTN} inline-flex items-center gap-1.5 border border-gold/40 text-gold`} data-testid="market-nouveau-service"><Briefcase size={14} /> Nouveau service</button>
+            </div>
+          )}
 
           {form && (
             <GlassCard className="space-y-3" data-testid="market-form">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">Nom du produit *</label>
+                <div className="sm:col-span-2 flex gap-1 rounded-xl bg-white/5 p-1" role="tablist" data-testid="market-type">
+                  {[["produit", "Produit", Package], ["service", "Service", Briefcase]].map(([k, l, I]) => (
+                    <button key={k} type="button" role="tab" aria-selected={form.type === k}
+                      onClick={() => setForm({ ...form, type: k, categorie_id: "", categorie: "" })}
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${form.type === k ? "bg-gold text-navy-900" : "text-offwhite/70"}`}><I size={13} /> {l}</button>
+                  ))}
+                </div>
+                <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">{form.type === "service" ? "Nom du service *" : "Nom du produit *"}</label>
                   <input className={CHAMP} value={form.titre} onChange={(e) => setForm({ ...form, titre: e.target.value })} /></div>
                 <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">Description * (30 caractères min.)</label>
                   <textarea rows={4} className={CHAMP} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-                {[["prix", "Prix TTC (€) *"], ["stock", "Stock"], ["sku", "Référence (SKU)"]].map(([k, l]) => (
+                {[["prix", "Prix TTC (€) *"], ...(form.type === "service" ? [] : [["stock", "Stock"]]), ["sku", "Référence (SKU)"]].map(([k, l]) => (
                   <div key={k}><label className="mb-1 block text-[11px] text-offwhite/70">{l}</label>
                     <input className={CHAMP} inputMode={k === "sku" ? "text" : "decimal"} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>
                 ))}
-                <div><label className="mb-1 block text-[11px] text-offwhite/70">Rayon de la boutique</label>
-                  <select className={CHAMP} value={form.categorie} onChange={(e) => setForm({ ...form, categorie: e.target.value })} data-testid="market-rayon">
-                    <option value="" className="bg-navy-800">Choisir…</option>
-                    {(etat.rayons || RAYONS).map((r) => <option key={r} value={r} className="bg-navy-800">{r}</option>)}
-                  </select></div>
-                <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">Photos * (au moins une)</label>
+                <div><label className="mb-1 block text-[11px] text-offwhite/70">Catégorie</label>
+                  {cats.length ? (
+                    <select className={CHAMP} value={form.categorie_id} onChange={(e) => setForm({ ...form, categorie_id: e.target.value })} data-testid="market-rayon">
+                      <option value="" className="bg-navy-800">{form.categorie && !form.categorie_id ? `${form.categorie} (ancien rayon)` : "Choisir…"}</option>
+                      {cats.map((c) => <option key={c.id} value={c.id} className="bg-navy-800">{nomCat(c)}</option>)}
+                    </select>
+                  ) : (
+                    <select className={CHAMP} value={form.categorie} onChange={(e) => setForm({ ...form, categorie: e.target.value })} data-testid="market-rayon">
+                      <option value="" className="bg-navy-800">Choisir…</option>
+                      {(etat.rayons || RAYONS).map((r) => <option key={r} value={r} className="bg-navy-800">{r}</option>)}
+                    </select>
+                  )}</div>
+                {boutiques.length > 1 && (
+                  <div><label className="mb-1 block text-[11px] text-offwhite/70">Boutique</label>
+                    <select className={CHAMP} value={form.boutique_id} onChange={(e) => setForm({ ...form, boutique_id: e.target.value })} data-testid="market-boutique">
+                      <option value="" className="bg-navy-800">Boutique principale</option>
+                      {boutiques.map((b) => <option key={b.id} value={b.id} className="bg-navy-800">{b.nom}{b.principale ? " (principale)" : ""}</option>)}
+                    </select></div>
+                )}
+                {form.type === "service" && (
+                  <>
+                    <div><label className="mb-1 block text-[11px] text-offwhite/70">Comment le service est rendu *</label>
+                      <select className={CHAMP} value={form.service?.modalite || ""} onChange={(e) => setForm({ ...form, service: { ...form.service, modalite: e.target.value } })} data-testid="market-service-modalite">
+                        <option value="" className="bg-navy-800">Choisir…</option>
+                        {Object.entries(MODALITES).map(([k, l]) => <option key={k} value={k} className="bg-navy-800">{l}</option>)}
+                      </select></div>
+                    <div><label className="mb-1 block text-[11px] text-offwhite/70">Durée (minutes)</label>
+                      <input className={CHAMP} inputMode="numeric" value={form.service?.duree_minutes ?? ""} onChange={(e) => setForm({ ...form, service: { ...form.service, duree_minutes: e.target.value.replace(/\D/g, "") } })} /></div>
+                    {form.service?.modalite && form.service.modalite !== "en_ligne" && (
+                      <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">Zone d'intervention * (ville, département…)</label>
+                        <input className={CHAMP} value={form.service?.zone || ""} onChange={(e) => setForm({ ...form, service: { ...form.service, zone: e.target.value } })} /></div>
+                    )}
+                  </>
+                )}
+                <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">{form.type === "service" ? "Photos (conseillées)" : "Photos * (au moins une)"}</label>
                   <PhotosProduit images={form.images || []} onChange={(images) => setForm((f) => ({ ...f, images }))} max={etat.limites?.images_max || 6} /></div>
               </div>
               <div className="flex gap-2">
@@ -361,7 +424,7 @@ export default function Marketplace() {
             </GlassCard>
           )}
 
-          {produits.length === 0 && !form && <p className="text-sm text-offwhite/55">Aucun produit pour l'instant.</p>}
+          {produits.length === 0 && !form && <p className="text-sm text-offwhite/55">Aucune fiche pour l'instant : ajoutez un produit ou un service.</p>}
           {produits.map((p) => (
             <GlassCard key={p.id} className="space-y-2" data-testid="market-produit">
               <div className="flex flex-wrap items-center gap-2">
@@ -369,6 +432,8 @@ export default function Marketplace() {
                   ? <img src={p.images[0]} alt="" className="h-12 w-12 rounded-lg bg-white object-cover" />
                   : <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5 text-offwhite/40"><Package size={16} /></span>}
                 <p className="font-semibold text-offwhite">{p.titre}</p><Statut s={p.statut} />
+                {p.type === "service" && <span className="rounded-full bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-300">Service</span>}
+                {(p.categorie || boutiques.length > 1) && <span className="text-[11px] text-offwhite/50">{[p.categorie, boutiques.length > 1 && (boutiques.find((b) => b.id === p.boutique_id) || {}).nom].filter(Boolean).join(" · ")}</span>}
                 <span className="ml-auto text-sm text-gold">{p.prix} €</span>
               </div>
               {p.statut === "refuse" && p.motif_refus && <p className="rounded-lg bg-rose-400/10 p-2 text-xs text-rose-200">Motif du refus : {p.motif_refus}</p>}

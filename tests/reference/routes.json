@@ -812,6 +812,54 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/boutiques",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/boutiques/{bid}/{action}",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/categories",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/categories",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/categories/{cid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/categories/{cid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/clients",
   "methodes": [
    "GET"
@@ -844,6 +892,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/options",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/utilisateurs",
   "methodes": [
    "GET"
@@ -873,6 +929,14 @@
    "POST"
   ],
   "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/vendeurs/{vendeur_id}/options/chat",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_offre_ext"
  },
  {
   "acces": "connecte",
@@ -2134,6 +2198,14 @@
    "GET"
   ],
   "module": "marketplace_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/catalogue/rayons",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
  },
  {
   "acces": "connecte",
@@ -4365,6 +4437,38 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/marketplace/conversations",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/conversations",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/conversations/{cid}/messages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/marketplace/conversations/{cid}/messages",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/marketplace/moi",
   "methodes": [
    "GET"
@@ -5568,6 +5672,78 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques/{bid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques/{bid}/archiver",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques/{bid}/principale",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/boutiques/{bid}/reactiver",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/clients",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/clients/{client_id}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/clients/{client_id}/note",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/vendeur/commandes",
   "methodes": [
    "GET"
@@ -5581,6 +5757,14 @@
    "PUT"
   ],
   "module": "vendeur_dokan_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/conversations",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
  },
  {
   "acces": "connecte",
@@ -5653,6 +5837,22 @@
    "POST"
   ],
   "module": "part2_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/options",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vendeur/options/chat/demander",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_offre_ext"
  },
  {
   "acces": "connecte",

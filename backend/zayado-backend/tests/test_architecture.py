@@ -252,6 +252,7 @@ LECTURES_G_MAX = {
     "paiements_ext": 4,               # api, app, exiger_role, User (2026-11-20, configuration des paiements)
     "marketplace_ext": 4,             # api, User, VendorProduct, VendorProfile (2026-12-02, vitrine Martfury)
     "marketplace_acces_ext": 3,       # api, User, VendorProfile (2026-12-05, profils CLIENT/VENDEUR/ADMIN)
+    "marketplace_offre_ext": 5,       # api, User, VendorProfile, VendorProduct, notifier (2026-12-06 : catégories, services, boutiques, clients, messagerie)
     "identite_federee_ext": 4,        # api, User, _creer_token, _trouver_ou_creer_compte (2026-12-05, Google/Facebook OIDC)
     "verification_email_ext": 5,      # api, User, send_email, _email_wrap, _hash_mdp (2026-12-05, vérification d'e-mail)
     "email_config_ext": 5,            # api, app, exiger_role, User, send_email (2026-12-06, fournisseur d'e-mails)

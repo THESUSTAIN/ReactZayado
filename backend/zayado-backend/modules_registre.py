@@ -96,6 +96,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     # Catalogue public de la vitrine Martfury (frontend/zayado-marketplace) : produits en ligne, rayons, boutiques
     # Profils de la Marketplace (CLIENT / VENDEUR / ADMIN) sur l'identité Zayado unique, sans toucher users.role
     ModuleMetier("marketplace_acces_ext", "install_marketplace_acces", "marketplace"),
+    # Offre : catégories, services, boutiques multiples, clients du vendeur, messagerie directe (option payante)
+    ModuleMetier("marketplace_offre_ext", "install_marketplace_offre", "marketplace"),
     ModuleMetier("marketplace_ext", "install_marketplace", "marketplace"),
     # Commandes de la marketplace : panier multi-vendeurs, paiement (fournisseur actif), suivi, ventes des vendeurs
     ModuleMetier("marketplace_commandes_ext", "install_marketplace_commandes", "marketplace"),

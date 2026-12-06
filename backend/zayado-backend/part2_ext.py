@@ -38,6 +38,8 @@ from services_partages.socle.contexte import DEMO_USER_ID, uid_courant as _uid
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import new_uuid, utcnow
 from marketplace_acces_ext import vendeur_actif
+from marketplace_offre_ext import (MarketplaceBoutique, boutique_de_fiche, erreurs_service, normaliser_service,
+                                   normaliser_type, resoudre_categorie, synchroniser_principale)
 
 log = logging.getLogger("kairos.part2")
 
@@ -83,8 +85,11 @@ def valider_produit(p: dict) -> list:
         except (TypeError, ValueError):
             erreurs.append("Le stock doit être un nombre entier.")
     images = p.get("images") or []
-    if not isinstance(images, list) or not images:
+    service = p.get("type") == "service"
+    if not isinstance(images, list) or (not images and not service):
         erreurs.append("Ajoutez au moins une image — un produit sans photo ne se vend pas.")
+    elif not images:
+        pass  # service : la photo est conseillée mais pas obligatoire
     elif len(images) > MAX_IMAGES:
         erreurs.append(f"{MAX_IMAGES} images maximum.")
     else:
@@ -92,6 +97,7 @@ def valider_produit(p: dict) -> list:
             if not str(url).startswith(("http://", "https://")):
                 erreurs.append("Chaque image doit être une adresse web complète (https://…).")
                 break
+    erreurs += erreurs_service(p.get("type") or "produit", p.get("service"))
     return erreurs
 
 
@@ -377,6 +383,12 @@ def install_part2(g: dict) -> None:
         motif_refus: Mapped[str] = mapped_column(Text, default="")
         shopify_id: Mapped[str] = mapped_column(String(120), default="")
         shopify_handle: Mapped[str] = mapped_column(String(255), nullable=True)
+        # 2026-12-06 : services, catégories administrées, boutiques multiples (NULL = valeurs d'avant :
+        # produit, rayon texte, boutique principale du vendeur).
+        type_offre: Mapped[str] = mapped_column(String(20), nullable=True, default="produit")
+        categorie_id: Mapped[str] = mapped_column(String(36), nullable=True, index=True)
+        boutique_id: Mapped[str] = mapped_column(String(36), nullable=True, index=True)
+        service: Mapped[dict] = mapped_column(JSON, nullable=True)
         created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
         maj_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
         soumis_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -388,7 +400,9 @@ def install_part2(g: dict) -> None:
         return {"id": p.id, "titre": p.titre, "description": p.description, "prix": p.prix, "stock": p.stock,
                 "sku": p.sku, "categorie": p.categorie, "images": p.images or [], "statut": p.statut,
                 "vendeur": p.vendeur, "motif_refus": p.motif_refus or "", "shopify_id": p.shopify_id or "",
-                "maj_le": _iso(p.maj_le), "soumis_le": _iso(p.soumis_le), "publie_le": _iso(p.publie_le)}
+                "maj_le": _iso(p.maj_le), "soumis_le": _iso(p.soumis_le), "publie_le": _iso(p.publie_le),
+                "type": normaliser_type(p.type_offre), "categorie_id": p.categorie_id, "boutique_id": p.boutique_id,
+                "service": p.service if normaliser_type(p.type_offre) == "service" else None}
 
     SHOPIFY_VERSION = os.environ.get("SHOPIFY_API_VERSION", "2025-01")
 
@@ -467,6 +481,7 @@ def install_part2(g: dict) -> None:
             row = VendorProfile(user_id=_uid(), data={})
             db.add(row)
         row.data = {**PROFIL_DEFAUT, **(row.data or {}), **autorises}
+        await synchroniser_principale(db, _uid(), row.data)   # boutique principale = ancien profil vendeur
         await db.commit()
         return row.data
 
@@ -478,6 +493,19 @@ def install_part2(g: dict) -> None:
         sku: Optional[str] = None
         categorie: Optional[str] = None
         images: Optional[list[str]] = None
+        type: Optional[str] = None             # produit (défaut) | service
+        categorie_id: Optional[str] = None     # catégorie administrée (prioritaire sur le texte « categorie »)
+        boutique_id: Optional[str] = None      # une des boutiques du vendeur (défaut : la principale)
+        service: Optional[dict] = None         # duree_minutes, modalite (en_ligne|sur_place|domicile), zone
+
+    async def _champs_offre(db: AsyncSession, body: "ProduitIn", existant=None) -> dict:
+        type_offre = normaliser_type(body.type or (existant.type_offre if existant is not None else None))
+        cat_id, cat_nom = await resoudre_categorie(db, body.categorie_id, body.categorie, type_offre)
+        boutique_id = body.boutique_id if body.boutique_id is not None else (existant.boutique_id if existant is not None else None)
+        b = await boutique_de_fiche(db, _uid(), boutique_id)
+        return {"type_offre": type_offre, "categorie_id": cat_id, "categorie": cat_nom, "boutique_id": b.id,
+                "vendeur": b.nom[:120], "service": normaliser_service(type_offre, body.service),
+                "stock": None if type_offre == "service" else body.stock}
 
     async def _produit_du_vendeur(db: AsyncSession, pid: str) -> "VendorProduct":
         p = (await db.execute(select(VendorProduct).where(VendorProduct.id == pid, VendorProduct.user_id == _uid()))).scalar_one_or_none()
@@ -495,12 +523,9 @@ def install_part2(g: dict) -> None:
     @api.post("/vendeur/produits")
     async def vendeur_creer(body: ProduitIn, db: AsyncSession = Depends(get_db)):
         await _exiger_vendeur(db)
-        profil = await _profil_vendeur(db)
-        if not profil.get("nom_boutique"):
-            raise HTTPException(400, "Renseignez d'abord le nom de votre boutique dans votre profil vendeur.")
+        champs = await _champs_offre(db, body)   # boutique (principale par défaut), catégorie, type d'offre
         p = VendorProduct(user_id=_uid(), titre=body.titre.strip(), description=nettoyer_html(body.description or ""),
-                          prix=(body.prix or "0"), stock=body.stock, sku=body.sku, categorie=body.categorie,
-                          images=body.images or [], vendeur=profil["nom_boutique"])
+                          prix=(body.prix or "0"), sku=body.sku, images=body.images or [], **champs)
         db.add(p)
         await db.commit()
         await db.refresh(p)
@@ -512,8 +537,11 @@ def install_part2(g: dict) -> None:
         p = await _produit_du_vendeur(db, pid)
         if p.statut == "en_attente":
             raise HTTPException(409, "Ce produit est en cours de vérification : il n'est plus modifiable. Attendez la réponse de Zayado.")
+        champs = await _champs_offre(db, body, p)
         p.titre, p.description = body.titre.strip(), nettoyer_html(body.description or "")
-        p.prix, p.stock, p.sku, p.categorie = (body.prix or "0"), body.stock, body.sku, body.categorie
+        p.prix, p.sku = (body.prix or "0"), body.sku
+        for k, v in champs.items():
+            setattr(p, k, v)
         p.images = body.images or []
         p.maj_le = utcnow()
         # Publié puis modifié → re-vérification (sinon on ferait valider un produit anodin puis on le remplacerait).
@@ -760,6 +788,10 @@ def install_part2(g: dict) -> None:
         await _exiger_vendeur(db)
         p = await _produit_du_vendeur(db, pid)
         profil = await _profil_vendeur(db)
+        if p.boutique_id:   # boutique archivée ou suspendue : rien ne part en ligne
+            b = await db.get(MarketplaceBoutique, p.boutique_id)
+            if b is None or b.statut != "active":
+                raise HTTPException(409, "La boutique de cette fiche n'est pas active : choisissez-en une autre.")
         if not (profil["nom_boutique"] and profil["email_contact"] and profil["conditions_acceptees"]):
             raise HTTPException(400, "Complétez d'abord votre profil vendeur (nom, e-mail, conditions) avant de mettre une fiche en ligne.")
         if p.statut == "publie":

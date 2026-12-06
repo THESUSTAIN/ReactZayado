@@ -3,6 +3,7 @@ import { ShieldCheck, ShieldOff, Store, ExternalLink, Loader2, History, Shopping
 import { toast } from "sonner";
 import { ouvrirEspace } from "@zayado/noyau-session";
 import { apiGet, apiPost, apiPut, errorMessage } from "@/lib/api";
+import { BoutiquesMarketplace, CategoriesMarketplace, MessagerieMarketplace } from "@/ecrans/AdminMarketplaceOffre";
 
 // Admin › Espaces › Marketplace : utilisateurs (identité, profils CLIENT / VENDEUR / ADMIN, boutique, activité),
 // demandes vendeurs, administrateurs, commandes et journal.
@@ -454,6 +455,9 @@ export default function AdminMarketplace() {
         <>
           <Utilisateurs onChange={() => setVersion((v) => v + 1)} />
           <Vendeurs />
+          <CategoriesMarketplace />
+          <BoutiquesMarketplace />
+          <MessagerieMarketplace />
           <Commandes />
           <Journal version={version} />
         </>

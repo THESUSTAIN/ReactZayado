@@ -39,7 +39,8 @@ from services_partages.socle.temps import utcnow
 
 from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, assurer_profil, vendeur_actif
 from verification_email_ext import exiger_email_verifie
-from marketplace_ext import prix_numerique, slug_boutique
+from marketplace_ext import prix_numerique
+from marketplace_offre_ext import boutique_du_produit, boutiques_publiques, normaliser_type
 
 log = logging.getLogger("zayado.marketplace")
 
@@ -144,6 +145,8 @@ def install_marketplace_commandes(g: dict) -> None:
         transporteur: Mapped[str] = mapped_column(String(80), default="")
         numero_suivi: Mapped[str] = mapped_column(String(120), default="")
         rupture: Mapped[int] = mapped_column(Integer, default=0)  # quantité payée au-delà du stock restant
+        boutique_id: Mapped[str] = mapped_column(String(80), nullable=True, index=True)   # 2026-12-06 : boutiques multiples
+        type_offre: Mapped[str] = mapped_column(String(20), nullable=True)               # produit (NULL) | service
         cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
         payee_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
         maj_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -171,7 +174,7 @@ def install_marketplace_commandes(g: dict) -> None:
         out = {"id": l.id, "produit_id": l.produit_id, "titre": l.titre, "image": l.image,
                "boutique": {"nom": l.boutique, "slug": l.boutique_slug},
                "prix_unitaire": float(l.prix_unitaire), "quantite": l.quantite, "total": float(l.total),
-               "frais_port": float(l.frais_port or 0), "statut": l.statut,
+               "frais_port": float(l.frais_port or 0), "statut": l.statut, "type": l.type_offre or "produit",
                "transporteur": l.transporteur, "numero_suivi": l.numero_suivi,
                "maj_le": l.maj_le.isoformat() if l.maj_le else None}
         if adresse is not None:
@@ -189,19 +192,6 @@ def install_marketplace_commandes(g: dict) -> None:
     async def _lignes_de(db, commande_id: str) -> list:
         return list((await db.execute(select(MarketplaceLigne).where(MarketplaceLigne.commande_id == commande_id)
                                       .order_by(MarketplaceLigne.boutique, MarketplaceLigne.cree_le))).scalars())
-
-    async def _boutiques_actives(db, vendeur_ids: set) -> dict:
-        rows = (await db.execute(select(VendorProfile.id, VendorProfile.user_id, VendorProfile.data, User.bloque)
-                                 .join(User, User.id == VendorProfile.user_id)
-                                 .where(VendorProfile.user_id.in_(vendeur_ids)))).all()
-        suspendus = set((await db.execute(select(MarketplaceProfil.user_id).where(
-            MarketplaceProfil.user_id.in_(vendeur_ids), MarketplaceProfil.vendeur_statut == "suspendu"))).scalars())
-        res = {}
-        for pid, uid, data, bloque in rows:
-            nom = ((data or {}).get("nom_boutique") or "").strip()
-            if nom and not bloque and uid not in suspendus:
-                res[uid] = {"nom": nom, "slug": slug_boutique(nom, pid), "email": (data or {}).get("email_contact") or ""}
-        return res
 
     # ── Effets du paiement (abonné à « commande.statut », publié par commerce_ext) ──
     async def _sur_statut(db, commande, ancien: str, **_):
@@ -222,7 +212,7 @@ def install_marketplace_commandes(g: dict) -> None:
             if l.statut != "attente_paiement":
                 continue  # déjà traitée (webhook rejoué)
             p = await db.get(VendorProduct, l.produit_id)
-            if p is not None and p.stock is not None:
+            if p is not None and p.stock is not None and normaliser_type(p.type_offre) == "produit":
                 restant = p.stock - l.quantite
                 l.rupture = max(0, -restant)
                 p.stock = max(0, restant)
@@ -290,16 +280,16 @@ def install_marketplace_commandes(g: dict) -> None:
             quantites[l.produit_id] = min(QUANTITE_MAX, quantites.get(l.produit_id, 0) + l.quantite)
         produits = {p.id: p for p in (await db.execute(select(VendorProduct).where(
             VendorProduct.id.in_(list(quantites)), VendorProduct.statut == "publie"))).scalars()}
-        boutiques = await _boutiques_actives(db, {p.user_id for p in produits.values()})
+        publiques = await boutiques_publiques(db, {p.user_id for p in produits.values()})
         problemes, lignes = [], []
         for pid, q in quantites.items():
             p = produits.get(pid)
             prix = prix_numerique(p.prix) if p else None
-            if p is None or p.user_id not in boutiques or prix is None:
+            if p is None or boutique_du_produit(publiques, p) is None or prix is None:
                 problemes.append({"produit_id": pid, "motif": "Ce produit n'est plus en vente."})
             elif p.user_id == u.id:
                 problemes.append({"produit_id": pid, "motif": "Vous ne pouvez pas acheter vos propres produits."})
-            elif p.stock is not None and p.stock < q:
+            elif normaliser_type(p.type_offre) == "produit" and p.stock is not None and p.stock < q:
                 problemes.append({"produit_id": pid, "motif": f"Stock insuffisant : {p.stock} disponible(s).",
                                   "disponible": p.stock})
             else:
@@ -309,19 +299,23 @@ def install_marketplace_commandes(g: dict) -> None:
 
         commande_id = str(uuid.uuid4())
         par_boutique: dict = {}
-        for p, q, prix in lignes:
-            par_boutique.setdefault(p.user_id, []).append((p, q, prix))
+        for p, q, prix in lignes:   # une sous-commande par boutique (un vendeur peut en avoir plusieurs)
+            par_boutique.setdefault(boutique_du_produit(publiques, p)["id"], []).append((p, q, prix))
         lignes_db, sous_total, frais_total = [], 0.0, 0.0
-        for vid, items in par_boutique.items():
+        for bid, items in par_boutique.items():
+            b = publiques["par_id"][bid]
             st_boutique = sum(q * prix for _, q, prix in items)
-            frais = frais_de_port(st_boutique)
+            # Frais de port sur les seuls produits : une boutique qui ne vend que des services n'en facture pas.
+            st_produits = sum(q * prix for p, q, prix in items if normaliser_type(p.type_offre) == "produit")
+            frais = frais_de_port(st_produits) if st_produits > 0 else 0.0
             sous_total += st_boutique
             frais_total += frais
             for n, (p, q, prix) in enumerate(items):
-                b = boutiques[vid]
+                type_offre = normaliser_type(p.type_offre)
                 lignes_db.append(MarketplaceLigne(
-                    commande_id=commande_id, acheteur_id=u.id, vendeur_id=vid, produit_id=p.id,
-                    boutique=b["nom"], boutique_slug=b["slug"], titre=p.titre[:255],
+                    commande_id=commande_id, acheteur_id=u.id, vendeur_id=p.user_id, produit_id=p.id,
+                    boutique=b["nom"], boutique_slug=b["slug"], boutique_id=bid, titre=p.titre[:255],
+                    type_offre=type_offre if type_offre == "service" else None,
                     image=next((i for i in (p.images or []) if isinstance(i, str)), ""),
                     prix_unitaire=_montant(prix), quantite=q, total=_montant(q * prix),
                     frais_port=_montant(frais if n == 0 else 0)))
@@ -429,13 +423,15 @@ def install_marketplace_commandes(g: dict) -> None:
         u = await _vendeur(db)
         if body.etape not in ETAPES:
             raise HTTPException(422, "Étape inconnue.")
-        if body.etape == "expediee" and not (body.transporteur.strip() and body.numero.strip()):
-            raise HTTPException(422, "Indiquez le transporteur et le numéro de suivi.")
         lignes = (await db.execute(select(MarketplaceLigne).where(MarketplaceLigne.commande_id == cid,
                                                                   MarketplaceLigne.vendeur_id == u.id,
                                                                   MarketplaceLigne.payee_le.is_not(None)))).scalars().all()
         if not lignes:
             raise HTTPException(404, "Commande introuvable.")
+        # Services seuls : « expédiée » se lit « en cours », sans transporteur ; « livrée » se lit « réalisée ».
+        services_seuls = all(l.type_offre == "service" for l in lignes)
+        if body.etape == "expediee" and not services_seuls and not (body.transporteur.strip() and body.numero.strip()):
+            raise HTTPException(422, "Indiquez le transporteur et le numéro de suivi.")
         for l in lignes:
             l.statut, l.maj_le = body.etape, utcnow()
             if body.transporteur.strip() or body.numero.strip():
@@ -444,7 +440,7 @@ def install_marketplace_commandes(g: dict) -> None:
         notifier = g.get("notifier")
         if notifier and o and o.user_id and body.etape != "a_preparer":
             try:
-                libelle = "expédiée" if body.etape == "expediee" else "livrée"
+                libelle = ("en cours" if body.etape == "expediee" else "réalisée") if services_seuls else                           ("expédiée" if body.etape == "expediee" else "livrée")
                 await notifier(db, o.user_id, "commande", f"Commande {cid.split('-')[0].upper()} {libelle}",
                                f"{lignes[0].boutique} · {body.transporteur} {body.numero}".strip(" ·"),
                                f"{url_vitrine()}/account/orders/{cid}", tag=f"mp-suivi-{cid}", cle=f"mp-suivi-{cid}-{u.id}-{body.etape}")
