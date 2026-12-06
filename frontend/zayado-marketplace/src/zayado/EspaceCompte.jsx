@@ -9,19 +9,21 @@ import { deconnexion } from '~/zayado/compte';
 import { SelecteurProfil } from '~/zayado/acces';
 
 const LIENS = [
-    { text: 'Mon compte', url: '/account/user-information', icon: 'icon-user' },
+    { text: 'Tableau de bord', url: '/espace-client', icon: 'icon-home' },
+    { text: 'Mon profil', url: '/account/user-information', icon: 'icon-user' },
     { text: 'Mes commandes', url: '/account/orders', icon: 'icon-papers' },
     { text: 'Mes rendez-vous', url: '/account/appointments', icon: 'icon-calendar-full' },
     { text: 'Mes messages', url: '/account/messages', icon: 'icon-bubble' },
     { text: 'Mon panier', url: '/account/shopping-cart', icon: 'icon-bag2' },
     { text: 'Mes favoris', url: '/account/wishlist', icon: 'icon-heart' },
     { text: 'Comparateur', url: '/account/compare', icon: 'icon-chart-bars' },
-    { text: 'Ma boutique', url: '/vendor/onboarding', icon: 'icon-store' },
 ];
 
 /** Cadre des pages « Mon compte » (barre latérale Martfury) ; exige une session valide. */
 export default function EspaceCompte({ children }) {
-    const { isLoggedIn, verifie, email } = useSelector(({ user }) => user);
+    const { isLoggedIn, verifie, email, tableauxDeBord = [] } = useSelector(({ user }) => user);
+    // Vendeur actif : « Ma boutique » est remplacée par le lien vers son espace vendeur (bascule de profil, plus bas).
+    const vendeurActif = tableauxDeBord.some((t) => t.profil === 'vendeur');
     const router = useRouter();
     const chemin = usePathname();
     const dispatch = useDispatch();
@@ -63,7 +65,7 @@ export default function EspaceCompte({ children }) {
                                 </div>
                                 <div className="ps-widget__content">
                                     <ul className="ps-list--user-links">
-                                        {LIENS.map((l) => (
+                                        {[...LIENS, ...(vendeurActif ? [] : [{ text: 'Ma boutique', url: '/vendor/onboarding', icon: 'icon-store' }])].map((l) => (
                                             <li key={l.url} className={chemin === l.url ? 'active' : ''}>
                                                 <Link href={l.url}>
                                                     <i className={l.icon} />

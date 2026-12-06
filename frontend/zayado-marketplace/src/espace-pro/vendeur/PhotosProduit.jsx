@@ -1,7 +1,8 @@
+"use client";
 import React, { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "~/espace-pro/lib/toast";
 import { ImagePlus, Loader2, Star, Trash2, Link2 } from "lucide-react";
-import { call } from "@/zy/lib/part2Api";
+import { call } from "~/espace-pro/lib/api";
 
 // Photos d'un produit vendeur : glisser-déposer ou choisir depuis l'appareil.
 // Chaque photo est réduite dans le navigateur (1600 px max, JPEG) puis envoyée

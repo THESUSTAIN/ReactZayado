@@ -282,6 +282,11 @@
   "contexte": "marketplace",
   "publie": []
  },
+ "marketplace_admin_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": []
+ },
  "marketplace_commandes_ext": {
   "application": "zayado",
   "contexte": "marketplace",

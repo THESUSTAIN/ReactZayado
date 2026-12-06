@@ -161,14 +161,15 @@ async def nombre_admins_marketplace(db: AsyncSession, User) -> int:
 
 
 def tableaux_de_bord(user, p: Optional[MarketplaceProfil], admin_mp: bool) -> list:
-    """Profils activés et leur tableau de bord : la bascule de l'interface ne propose que ceux-là."""
+    """Profils activés et leur tableau de bord : la bascule de l'interface ne propose que ceux-là.
+    Depuis l'unification (2026-12-07), les trois espaces vivent dans la Marketplace elle-même (même domaine)."""
     res = []
     if p is None or p.client_actif:
-        res.append({"profil": "client", "libelle": "Client", "espace": "marketplace", "chemin": "/account/user-information"})
+        res.append({"profil": "client", "libelle": "Client", "espace": "marketplace", "chemin": "/espace-client"})
     if statut_vendeur(user, p) == "actif" or user.role == "admin":
-        res.append({"profil": "vendeur", "libelle": "Vendeur", "espace": "app", "chemin": "/espace-vendeur"})
+        res.append({"profil": "vendeur", "libelle": "Vendeur", "espace": "marketplace", "chemin": "/espace-vendeur"})
     if admin_mp:
-        res.append({"profil": "admin", "libelle": "Administrateur", "espace": "admin", "chemin": "/?onglet=marketplace"})
+        res.append({"profil": "admin", "libelle": "Administrateur", "espace": "marketplace", "chemin": "/espace-admin"})
     return res
 
 

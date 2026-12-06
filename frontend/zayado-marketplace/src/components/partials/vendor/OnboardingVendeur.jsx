@@ -77,7 +77,7 @@ export default function OnboardingVendeur() {
                 {statut}
                 <div className="zy-onboarding__actions">
                     {vendeurStatut === 'actif' && (
-                        <BoutonEspace espace="app" chemin="/espace-vendeur" testid="mp-ouvrir-espace-vendeur">
+                        <BoutonEspace espace="marketplace" chemin="/espace-vendeur" testid="mp-ouvrir-espace-vendeur">
                             Ouvrir mon espace vendeur
                         </BoutonEspace>
                     )}

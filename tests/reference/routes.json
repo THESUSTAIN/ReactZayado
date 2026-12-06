@@ -900,6 +900,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/synthese",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/utilisateurs",
   "methodes": [
    "GET"

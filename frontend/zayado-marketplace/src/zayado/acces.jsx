@@ -37,9 +37,8 @@ const ICONES_PROFIL = { client: 'icon-bag2', vendeur: 'icon-store', admin: 'icon
 /**
  * Bascule entre les profils du compte (CLIENT, VENDEUR, ADMIN) et leurs tableaux de bord, sans se reconnecter.
  * Seuls les profils activés par le serveur sont proposés ; chaque tableau de bord revérifie les droits.
- *   client  → « Mon compte » de la Marketplace ;
- *   vendeur → espace vendeur (Zayado App), ouvert par un code à usage unique ;
- *   admin   → Administration Marketplace (Zayado Admin), même mécanisme.
+ *   client  → /espace-client ;
+ *   vendeur → /espace-vendeur, admin → /espace-admin : tous dans la Marketplace (même domaine, même session).
  * Les données de chaque profil restent attachées au même compte : basculer n'efface rien.
  */
 export function SelecteurProfil({ actuel = 'client', variante = 'liste' }) {
@@ -91,6 +90,14 @@ export function urlConnexionZayado(chemin = '/') {
  */
 export function BoutonEspace({ espace, chemin = '/', className = 'ps-btn', children, testid }) {
     const [envoi, setEnvoi] = useState(false);
+    // Espaces de la Marketplace elle-même (client, vendeur, admin) : simple lien interne, même session.
+    if (espace === 'marketplace') {
+        return (
+            <Link href={chemin} className={className} data-testid={testid}>
+                {children}
+            </Link>
+        );
+    }
     async function ouvrir(e) {
         e.preventDefault();
         setEnvoi(true);

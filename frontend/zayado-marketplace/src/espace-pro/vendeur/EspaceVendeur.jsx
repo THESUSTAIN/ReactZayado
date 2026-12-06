@@ -1,17 +1,19 @@
+"use client";
 import React, { useCallback, useEffect, useState } from "react";
-import { chargerFonctionnalites, useFonctionnalites } from "@/zy/lib/fonctionnalites";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { chargerFonctionnalites, useFonctionnalites } from "~/espace-pro/lib/fonctionnalites";
+import { CadrePro } from "~/espace-pro/composants/CadrePro";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { LIENS_APP } from "~/zayado/config";
+import { toast } from "~/espace-pro/lib/toast";
 import { Loader2, Store, Plus, Send, Trash2, Pencil, ShieldCheck, Check, X, Package, ShoppingBag, RefreshCw, Plug } from "lucide-react";
-import { GlassCard } from "@/zy/components/kairos/GlassCard";
-import { SideMenuPro } from "@/zy/components/pro/SideMenuPro";
-import { useThemePro } from "@/zy/lib/themePro";
-import { call } from "@/zy/lib/part2Api";
-import { PhotosProduit } from "@/zy/components/pro/PhotosProduit";
-import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit, CommandesMarketplace } from "@/zy/components/vendeur/VendeurDokan";
-import { DeploiementBoutique } from "@/zy/components/admin/DeploiementBoutique";
+import { GlassCard } from "~/espace-pro/composants/GlassCard";
+import { SideMenuPro } from "~/espace-pro/composants/SideMenuPro";
+import { call } from "~/espace-pro/lib/api";
+import { PhotosProduit } from "~/espace-pro/vendeur/PhotosProduit";
+import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit, CommandesMarketplace } from "~/espace-pro/vendeur/VendeurDokan";
+import { DeploiementBoutique } from "~/espace-pro/vendeur/DeploiementBoutique";
 import { LayoutDashboard, Wallet, Users, MessageCircle, Briefcase, CalendarClock } from "lucide-react";
-import { AgendaVendeur, BoutiquesVendeur, ClientsVendeur, MessagerieVendeur, MODALITES } from "@/zy/components/vendeur/MarketplaceOffre";
+import { AgendaVendeur, BoutiquesVendeur, ClientsVendeur, MessagerieVendeur, MODALITES } from "~/espace-pro/vendeur/MarketplaceOffre";
 
 const CHAMP = "w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-offwhite outline-none focus:border-gold/50";
 const BTN = "rounded-xl px-3 py-2 text-xs font-semibold transition disabled:opacity-60";
@@ -45,22 +47,7 @@ function montrerErreur(e) {
 
 // Défini hors du composant : sinon il serait recréé à chaque rendu et les champs perdraient le focus à chaque frappe.
 function Shell({ children, menu }) {
-  const [theme] = useThemePro();
-  return (
-  <div className={`min-h-screen text-offwhite ${theme === "clair" ? "pro-clair pro-cours" : "pro-sombre"}`} data-testid="vendeur-root">
-    {menu}
-    <div className="lg:pl-[288px]">
-      <header className="entete-navy sticky top-0 z-20 hidden items-center gap-3 lg:flex border-b border-white/5 px-4 py-3 backdrop-blur-xl sm:px-6" style={{ background: "rgba(11,26,61,0.6)" }}>
-        <Store size={18} className="text-gold" />
-        <h1 className="font-display text-lg font-bold text-offwhite sm:text-xl">Espace Vendeur</h1>
-        <a href="/auth/vers/marketplace" className="ml-auto rounded-full bg-[#294174] px-4 py-1.5 text-xs font-semibold text-white" data-testid="vendeur-acces-marketplace">
-          Accéder à la Marketplace
-        </a>
-      </header>
-      <main className="mx-auto max-w-4xl space-y-4 px-4 pb-24 pt-5 sm:px-6">{children}</main>
-    </div>
-  </div>
-);
+  return <CadrePro titre="Espace Vendeur" icone={<Store size={18} className="text-gold" />} menu={menu} testid="vendeur-root">{children}</CadrePro>;
 }
 
 // Démarrage vendeur (façon Dokan) : 4 étapes pour ouvrir sa boutique, et comment l'argent arrive.
@@ -111,12 +98,18 @@ function DemarrageVendeur({ profil, produits, onAller }) {
   );
 }
 
-export default function Marketplace() {
-  const navigate = useNavigate();
+export default function EspaceVendeur() {
+  const router = useRouter();
+  const chemin = usePathname();
+  const params = useSearchParams();
   const [etat, setEtat] = useState(null);
   const [produits, setProduits] = useState([]);
   const [attente, setAttente] = useState([]);
-  const [onglet, setOnglet] = useState("tableau");
+  // L'onglet ouvert vit dans l'adresse (?onglet=…) : rechargement, retour arrière et liens directs fonctionnent.
+  const onglet = params.get("onglet") || "tableau";
+  const setOnglet = useCallback((k) => {
+    router.push(k && k !== "tableau" ? `${chemin}?onglet=${encodeURIComponent(k)}` : chemin, { scroll: false });
+  }, [router, chemin]);
   // MARKETPLACE_ACTIVE_Shopify=false (défaut) : branchement, commandes et textes Shopify masqués ; publication sur la Marketplace.
   const { shopify: shopifyActif } = useFonctionnalites();
   const [suivis, setSuivis] = useState({});
@@ -215,7 +208,7 @@ export default function Marketplace() {
       <Shell>
         <GlassCard>
           <p className="text-sm text-offwhite/80">Connecte-toi avec un compte (lien magique, Google ou Microsoft) pour ouvrir ton espace vendeur.</p>
-          <button className={`${BTN} mt-3 bg-gold text-navy-900`} onClick={() => navigate("/login")}>Se connecter</button>
+          <button className={`${BTN} mt-3 bg-gold text-navy-900`} onClick={() => router.push(`/account/login?next=${encodeURIComponent("/espace-vendeur")}`)}>Se connecter</button>
         </GlassCard>
       </Shell>
     );
@@ -225,7 +218,7 @@ export default function Marketplace() {
       <Shell>
         <GlassCard>
           <p className="text-sm text-offwhite/80">L'espace vendeur est réservé aux comptes vendeur. Demande la promotion de ton compte à l'équipe Zayado pour ouvrir ta boutique.</p>
-          <button className={`${BTN} mt-3 bg-gold text-navy-900`} onClick={() => navigate("/")}>Retour au cockpit</button>
+          <button className={`${BTN} mt-3 bg-gold text-navy-900`} onClick={() => router.replace("/")}>Retour à la Marketplace</button>
         </GlassCard>
       </Shell>
     );
@@ -252,7 +245,7 @@ export default function Marketplace() {
         items={menuItems}
         actif={onglet}
         onChange={setOnglet}
-        retour={{ to: "/app", label: "Retour au cockpit" }}
+        profil="vendeur"
       />
     }>
 
@@ -348,7 +341,7 @@ export default function Marketplace() {
             <textarea rows={3} className={CHAMP} value={profil.description || ""} onChange={(e) => setProfil({ ...profil, description: e.target.value })} /></div>
           <label className="flex items-center gap-2 text-xs text-offwhite/80">
             <input type="checkbox" checked={!!profil.conditions_acceptees} onChange={(e) => setProfil({ ...profil, conditions_acceptees: e.target.checked })} />
-            <span>J'accepte les <a href="/legal/contrat-partenariat" target="_blank" rel="noreferrer" className="text-gold underline" data-testid="profil-lien-contrat">conditions du contrat de partenariat</a> de Zayado *</span>
+            <span>J'accepte les <a href={LIENS_APP.contratVendeur} target="_blank" rel="noreferrer" className="text-gold underline" data-testid="profil-lien-contrat">conditions du contrat de partenariat</a> de Zayado *</span>
           </label>
           <button disabled={busy} onClick={enregistrerProfil} className={`${BTN} bg-gold text-navy-900`}>Enregistrer le profil</button>
         </GlassCard>

@@ -1,8 +1,9 @@
+"use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "~/espace-pro/lib/toast";
 import { Archive, CalendarClock, Check, Loader2, MessageCircle, Plus, Search, Send, Star, Store, Tag, Trash2, Users, X } from "lucide-react";
-import { GlassCard } from "@/zy/components/kairos/GlassCard";
-import { call } from "@/zy/lib/part2Api";
+import { GlassCard } from "~/espace-pro/composants/GlassCard";
+import { call } from "~/espace-pro/lib/api";
 
 /* Espace vendeur — offre Marketplace (2026-12-06) : boutiques (0 à N), clients du vendeur, messagerie directe.
    Toutes les règles (propriété des boutiques, option payante, confidentialité des clients) sont appliquées par le serveur. */

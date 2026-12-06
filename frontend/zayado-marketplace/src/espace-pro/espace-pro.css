@@ -1,0 +1,207 @@
+/*
+ * Espaces pro de la Marketplace (espace vendeur, puis espace admin) : Tailwind 4 + styles « pro » de Zayado App.
+ * Tout ce fichier est CONFINÉ à l'élément .zy-pro (postcss/portee-zy-pro.js) : rien ne fuit sur la vitrine
+ * Martfury (Bootstrap + SCSS). Les couches @layer sont dépliées pour garder la priorité sur les styles globaux.
+ * Classes générées uniquement à partir des fichiers de src/espace-pro (source(none) + @source).
+ */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+@import "tailwindcss/utilities.css" source(none);
+@source "./";
+
+@theme inline {
+    --font-sans: 'Poppins', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Poppins', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Poppins', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-navy-900: #0f1b3a;
+    --color-navy-850: #101a34;
+    --color-navy-800: #16244a;
+    --color-navy-700: #1e2f5c;
+    --color-navy: #0f1b3a;
+    --color-gold: #DEC2A3;
+    --color-gold-hover: #F1E2CC;
+    --color-offwhite: #EDF2FF;
+    --color-alert: #D32F2F;
+    /* La vitrine Martfury fixe html { font-size: 62.5% } (1rem = 10px) : les mesures Tailwind passent en px
+       pour garder les tailles de Zayado App (1rem = 16px). Les points de rupture (@media en rem) n'en dépendent pas. */
+    --spacing: 4px;
+    --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px; --text-xl: 20px;
+    --text-2xl: 24px; --text-3xl: 30px; --text-4xl: 36px; --text-5xl: 48px;
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px;
+    --radius-2xl: 16px; --radius-3xl: 24px; --radius-4xl: 32px;
+    --container-3xs: 256px; --container-2xs: 288px; --container-xs: 320px; --container-sm: 384px;
+    --container-md: 448px; --container-lg: 512px; --container-xl: 576px; --container-2xl: 672px;
+    --container-3xl: 768px; --container-4xl: 896px; --container-5xl: 1024px; --container-6xl: 1152px;
+    --container-7xl: 1280px;
+}
+
+html {
+    --fond-zayado: radial-gradient(ellipse at 20% 10%, rgba(52,88,158,.45) 0%, transparent 50%), radial-gradient(ellipse at 80% 8%, rgba(36,68,122,.35) 0%, transparent 55%), radial-gradient(ellipse at 50% 90%, rgba(13,24,56,.9) 0%, transparent 60%), linear-gradient(180deg,#294174 0%,#12224a 30%,#0b1a3d 60%,#0a1230 100%);
+    font-size: 16px;
+}
+
+/* ── Repris de Zayado App (frontend/zayado-frontend/src/zy/zayado.css) ── */
+/* Correctif de robustesse : ces opacités peuvent manquer dans le CSS
+   compilé (cache de build) → les champs repasseraient en fond blanc. */
+.bg-white\/8 { background-color: rgb(255 255 255 / 0.08); }
+.bg-white\/12 { background-color: rgb(255 255 255 / 0.12); }
+.border-white\/8 { border-color: rgb(255 255 255 / 0.08); }
+.border-white\/12 { border-color: rgb(255 255 255 / 0.12); }
+
+/* Aperçu d'auto-complétion Chrome (survol d'une suggestion) : fond bleu clair
+   imposé par le navigateur + notre texte clair = saisie invisible sur /login.
+   color-scheme: dark fait passer Chrome sur ses couleurs sombres (texte lisible). */
+input.text-offwhite, textarea.text-offwhite, input.bg-white\/8, input.bg-white\/5 { color-scheme: dark; }
+.theme-creme input, .pro-clair input, body.theme-clair input { color-scheme: light; }
+
+/* Chrome peint les champs auto-complétés en blanc : on garde le thème navy. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: #edf2ff;
+  -webkit-box-shadow: 0 0 0 1000px #1a2a55 inset;
+  caret-color: #edf2ff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Champs du thème sombre : fond translucide + bord clair lumineux (comme la
+   barre de la maquette), halo doré au focus. Les thèmes clairs (crème / pro /
+   clair) redéfinissent leurs champs plus bas dans ce fichier. */
+input.bg-white\/5, textarea.bg-white\/5, select.bg-white\/5,
+input.bg-white\/8, textarea.bg-white\/8,
+input.bg-white\/\[0\.08\], textarea.bg-white\/\[0\.08\] {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 18px rgba(222, 194, 163, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+input.bg-white\/5:focus, textarea.bg-white\/5:focus, select.bg-white\/5:focus,
+input.bg-white\/8:focus, textarea.bg-white\/8:focus,
+input.bg-white\/\[0\.08\]:focus, textarea.bg-white\/\[0\.08\]:focus {
+  border-color: rgba(222, 194, 163, 0.65);
+  box-shadow: 0 0 0 3px rgba(222, 194, 163, 0.18), 0 0 26px rgba(222, 194, 163, 0.22);
+  outline: none;
+}
+
+/* Voile des modales/tiroirs : navy profond translucide, jamais noir. */
+.glass {
+    /* Verre Zayado : blanc translucide + flou, bord clair lumineux avec un
+       halo doux (comme la barre de recherche de la maquette). */
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 10px 30px rgba(2, 8, 26, 0.28),
+      0 0 26px rgba(222, 194, 163, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.glass:hover {
+    border-color: rgba(255, 255, 255, 0.30);
+    box-shadow:
+      0 14px 36px rgba(2, 8, 26, 0.32),
+      0 0 34px rgba(222, 194, 163, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+/* Fenêtres (modales, menus, tiroirs, chat) : verre BLANC translucide,
+   comme les cartes — plus de navy opaque « d'un autre bleu ». Une fine
+   base bleutée garde le texte lisible même au-dessus d'un contenu chargé. */
+.glass-strong, .fenetre {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.09) 100%),
+      rgba(20, 38, 82, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: 0 24px 60px rgba(3, 8, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #F5F1EA;
+}
+.glass-gold {
+    border-color: rgba(201, 169, 106, 0.40);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 0 1px rgba(201,169,106,0.15);
+}
+/* ── Espaces pro (console admin, espace vendeur) : thème clair par défaut,
+   fond blanc → bleu ciel avec nuages bleus, menu latéral navy. Mode sombre au choix. ── */
+.pro-clair {
+  background:
+    radial-gradient(ellipse 900px 380px at 12% -5%, rgba(147, 197, 253, 0.38), transparent 60%),
+    radial-gradient(ellipse 700px 300px at 92% 8%, rgba(191, 219, 254, 0.55), transparent 60%),
+    radial-gradient(ellipse 900px 360px at 55% 105%, rgba(165, 200, 250, 0.35), transparent 60%),
+    linear-gradient(180deg, #fbfdff 0%, #f1f6ff 50%, #e8f0fe 100%);
+  background-attachment: fixed;
+  color: #16213d;
+}
+.pro-sombre { background: var(--fond-zayado); background-attachment: fixed; }
+.pro-clair .text-offwhite { color: #16213d !important; }
+.pro-clair .text-offwhite\/90, .pro-clair .text-offwhite\/85, .pro-clair .text-offwhite\/80 { color: rgba(22, 33, 61, 0.86) !important; }
+.pro-clair .text-offwhite\/75, .pro-clair .text-offwhite\/70, .pro-clair .text-offwhite\/65 { color: rgba(22, 33, 61, 0.72) !important; }
+.pro-clair .text-offwhite\/60, .pro-clair .text-offwhite\/55, .pro-clair .text-offwhite\/50 { color: #5b6b8c !important; }
+.pro-clair .text-offwhite\/45, .pro-clair .text-offwhite\/40, .pro-clair .text-offwhite\/35, .pro-clair .text-offwhite\/30 { color: #8391ad !important; }
+.pro-clair .text-gold { color: #9a6a2c !important; }
+.pro-clair .bg-white\/5, .pro-clair .bg-white\/10, .pro-clair .bg-white\/\[0\.03\], .pro-clair .bg-white\/\[0\.04\], .pro-clair .bg-white\/\[0\.05\], .pro-clair .bg-white\/\[0\.06\], .pro-clair .bg-white\/\[0\.08\], .pro-clair .glass, .pro-clair .glass-strong, .pro-clair .fenetre {
+  background: #ffffff !important; box-shadow: 0 1px 2px rgba(16, 38, 84, 0.06), 0 8px 24px rgba(16, 38, 84, 0.06);
+}
+.pro-clair .border-white\/5, .pro-clair .border-white\/8, .pro-clair .border-white\/10, .pro-clair .border-white\/12, .pro-clair .border-white\/15, .pro-clair .border-white\/20, .pro-clair .border-white\/\[0\.14\] { border-color: #dbe4f3 !important; }
+.pro-clair .bg-navy-800, .pro-clair .bg-navy-900, .pro-clair select, .pro-clair input, .pro-clair textarea { background-color: #ffffff !important; color: #16213d !important; border-color: #cfdbef !important; }
+.pro-clair .bg-gold\/10, .pro-clair .bg-gold\/15 { background: rgba(222, 194, 163, 0.28) !important; }
+.pro-clair .text-emerald-300 { color: #0f8a5f !important; }
+.pro-clair .text-red-300, .pro-clair .text-red-400 { color: #c2410c !important; }
+.pro-clair .text-amber-200, .pro-clair .text-amber-300 { color: #a16207 !important; }
+.pro-clair .entete-navy { background: rgba(255, 255, 255, 0.82) !important; border-color: #dbe4f3 !important; }
+.pro-clair .entete-navy .text-offwhite { color: #16213d !important; }
+.pro-clair table thead tr { color: #5b6b8c; }
+.pro-clair input::placeholder, .pro-clair textarea::placeholder { color: #8a97b3 !important; opacity: 1; }
+
+/* ── Espaces pro façon « Cours » (admin / vendeur) : couleurs exactes du modèle ── */
+/* Barre latérale flottante navy */
+.pro-sidebar {
+  background: linear-gradient(180deg, #294174 0%, #12224a 100%);
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 16px 34px rgba(4,13,34,.28);
+}
+.pro-nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; border-radius: 12px;
+  color: rgba(237,242,255,0.72); font-weight: 500;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; cursor: pointer;
+}
+/* Thème clair : les pages pro écrites en « text-white » (espace Entreprise) restent lisibles
+   sur cartes blanches. Le menu latéral et l'en-tête mobile (fond navy) gardent leur blanc. */
+.pro-clair .text-white:not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { color: #1F2A44 !important; }
+.pro-clair :is(.text-white\/90, .text-white\/85, .text-white\/80):not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { color: rgba(31, 42, 68, 0.86) !important; }
+.pro-clair :is(.text-white\/75, .text-white\/70, .text-white\/65):not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { color: rgba(31, 42, 68, 0.72) !important; }
+.pro-clair :is(.text-white\/60, .text-white\/55, .text-white\/50):not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { color: #5b6b8c !important; }
+.pro-clair :is(.text-white\/45, .text-white\/40, .text-white\/35):not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { color: #8391ad !important; }
+.pro-clair .border-white\/25:not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { border-color: #dbe4f3 !important; }
+.pro-clair .bg-white\/\[0\.07\]:not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { background-color: #ffffff !important; }
+.pro-clair .hover\:bg-white\/10:hover:not(:is(.pro-sidebar, .pro-entete-mobile, .esp-clair) *) { background-color: rgba(31, 42, 68, 0.05) !important; }
+.pro-nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.pro-nav-item[data-active="true"] {
+  background: linear-gradient(135deg, rgba(222,194,163,0.28), rgba(201,169,106,0.14));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(222,194,163,0.45);
+}
+/* Fond crème + accents exacts du modèle (par-dessus les bascules .pro-clair) */
+.pro-cours {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(222, 194, 163, 0.16), transparent 62%),
+    linear-gradient(135deg, #F8F8F6 0%, #F3F3F1 60%, #ECECEA 100%) !important;
+  background-attachment: fixed !important;
+  color: #1F2A44;
+}
+.pro-cours .border-white\/5, .pro-cours .border-white\/8, .pro-cours .border-white\/10, .pro-cours .border-white\/12, .pro-cours .border-white\/15, .pro-cours .border-white\/20, .pro-cours .border-white\/\[0\.14\] { border-color: #E8E6E1 !important; }
+.pro-cours .bg-white\/5, .pro-cours .bg-white\/10, .pro-cours .bg-white\/\[0\.03\], .pro-cours .bg-white\/\[0\.04\], .pro-cours .bg-white\/\[0\.05\], .pro-cours .bg-white\/\[0\.06\], .pro-cours .bg-white\/\[0\.08\], .pro-cours .glass, .pro-cours .glass-strong, .pro-cours .fenetre {
+  background: #FFFFFF !important; border-radius: 20px;
+  box-shadow: 0 2px 14px -6px rgba(31, 42, 68, 0.10);
+}
+.pro-cours .text-gold { color: #8A5A1E !important; }
+.pro-cours select, .pro-cours input, .pro-cours textarea { border-color: #E2D5BE !important; }
+.pro-cours select:focus, .pro-cours input:focus, .pro-cours textarea:focus { border-color: #C9A96A !important; box-shadow: 0 0 0 3px rgba(222,194,163,0.30) !important; }
+.pro-cours .entete-navy { background: rgba(255,255,255,0.85) !important; border-color: #E8E6E1 !important; }
+/* Espace Entreprise (SheetFlow) : même menu que la Console Admin — l'onglet actif suit aria-current. */
+.pro-nav-item[aria-current="page"] {
+  background: linear-gradient(135deg, rgba(222,194,163,0.28), rgba(201,169,106,0.14));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(222,194,163,0.45);
+}

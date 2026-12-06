@@ -59,7 +59,7 @@ export default function VendreSurZayado() {
     const { isLoggedIn, vendeurStatut } = useProfils();
     const action =
         vendeurStatut === 'actif' ? (
-            <BoutonEspace espace="app" chemin="/espace-vendeur" className="ps-btn ps-btn--lg">
+            <BoutonEspace espace="marketplace" chemin="/espace-vendeur" className="ps-btn ps-btn--lg">
                 Ouvrir mon espace vendeur
             </BoutonEspace>
         ) : isLoggedIn ? (

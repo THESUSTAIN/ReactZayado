@@ -6,7 +6,6 @@ export const EMAIL_CONTACT = 'contact@zayado.net';
 
 // Pages existantes de l'application Zayado (mêmes textes légaux partout).
 export const LIENS_APP = {
-    espaceVendeur: `${URL_APP}/espace-vendeur`,
     confidentialite: `${URL_APP}/legal/confidentialite`,
     conditions: `${URL_APP}/legal/cgu`,
     mentions: `${URL_APP}/legal/mentions-legales`,

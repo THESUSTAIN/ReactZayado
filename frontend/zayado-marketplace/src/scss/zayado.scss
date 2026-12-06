@@ -798,3 +798,37 @@ button.ps-btn {
         &.info { background: #e3f2fd; color: #1565c0; }
     }
 }
+
+// ── Espace client (/espace-client) : cartes du tableau de bord ──
+.zy-carte-client {
+    height: 100%;
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #fff;
+    i {
+        font-size: 24px;
+        color: #294174;
+    }
+    &__titre {
+        margin: 10px 0 0;
+        color: #666;
+    }
+    &__valeur {
+        min-height: 32px;
+        margin: 0 0 8px;
+        font-size: 24px;
+        font-weight: 600;
+        color: #000;
+    }
+    a {
+        font-weight: 600;
+        color: #294174;
+    }
+}
+.zy-liste-rdv {
+    padding-left: 18px;
+    li {
+        margin-bottom: 6px;
+    }
+}

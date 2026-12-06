@@ -26,7 +26,7 @@ Un seul frontend, `frontend/zayado-frontend` (Vite + React 19, React Router, Rea
 
 | Espace | Routes | Point d'entrée | Graphe d'imports |
 |---|---|---|---|
-| Standard | `/`, `/plan-action`, `/radar`, `/pilotage`, `/vision-board`, `/app/*`, `/compte`, `/parametres`, `/espace-vendeur`… | `App.tsx` | le reste |
+| Standard | `/`, `/plan-action`, `/radar`, `/pilotage`, `/vision-board`, `/app/*`, `/compte`, `/parametres`… (`/espace-vendeur` redirige vers la Marketplace depuis 2026-12-07) | `App.tsx` | le reste |
 | Administration | `/admin` (une page à onglets) | `zy/pages/Admin.jsx` (798 l.) | 37 fichiers, ≈ 7 800 lignes |
 | Entreprise | `/entreprise`, `/entreprise/rejoindre` | `zy/pages/Entreprise.jsx` (2 047 l.) | 73 fichiers, ≈ 11 700 lignes |
 | Connexion | `/login` | `zy/pages/Login.jsx` (519 l.) | 9 fichiers |

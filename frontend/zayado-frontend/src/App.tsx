@@ -16,6 +16,8 @@ const RepriseCapture = lazy(() => import("@/pages/tunnel/TunnelReprise").then((m
 const RepriseRdv = lazy(() => import("@/pages/tunnel/TunnelReprise").then((m) => ({ default: m.RepriseRdv })));
 const RepriseMerci = lazy(() => import("@/pages/tunnel/TunnelReprise").then((m) => ({ default: m.RepriseMerci })));
 const TemoignagePublic = lazy(() => import("@/zy/pages/TemoignagePublic"));
+// Espace vendeur déplacé dans la Marketplace : ouverture avec la session en cours (code à usage unique).
+const VERS_ESPACE_VENDEUR = `/auth/vers/marketplace?chemin=${encodeURIComponent("/espace-vendeur")}`;
 // Relais de session vers admin.zayado.net / entreprise.zayado.net (sans interface, aucun raccourci ne l'utilise avant la bascule).
 const VersEspace = lazy(() => import("@/pages/auth/VersEspace"));
 const RetourEspace = lazy(() => import("@/pages/auth/RetourEspace"));
@@ -70,7 +72,6 @@ const ZY = {
   Achat: lazy(() => import("@/zy/pages/Achat")),
   Parametres: lazy(() => import("@/zy/pages/Parametres")),
   Programmes: lazy(() => import("@/zy/pages/Programmes")),
-  Marketplace: lazy(() => import("@/zy/pages/Marketplace")),
   ConnexionExterne: lazy(() => import("@/zy/pages/ConnexionExterne")),
   PublicVision: lazy(() => import("@/zy/pages/PublicVision")),
   Pricing: lazy(() => import("@/zy/pages/Pricing")),
@@ -276,7 +277,7 @@ export default function App() {
         <Route path="/app/processus" element={<Zy><ZY.Processus /></Zy>} />
         <Route path="/app/collaborateurs" element={<Zy><ZY.Collaborateur /></Zy>} />
         <Route path="/app/diagnostic" element={<Zy><ZY.Diagnostic enApp /></Zy>} />
-        <Route path="/app/marketplace" element={<Navigate to="/espace-vendeur" replace />} />
+        <Route path="/app/marketplace" element={<Navigate to={VERS_ESPACE_VENDEUR} replace />} />
         {/* Un seul diagnostic public : le tunnel (capture → Kit → Fast-Track). Le diagnostic d'équilibre reste dans l'appli. */}
         <Route path="/diagnostic" element={<VersBoutique chemin="/pages/diagnostic" />} />
         <Route path="/onboarding" element={<Zy><ZY.Onboarding /></Zy>} />
@@ -287,7 +288,8 @@ export default function App() {
         <Route path="/acheter" element={<Zy><ZY.Achat /></Zy>} />
         <Route path="/parametres" element={<Zy><ZY.Parametres /></Zy>} />
         <Route path="/programmes" element={<Zy><ZY.Programmes /></Zy>} />
-        <Route path="/espace-vendeur" element={<Zy><ZY.Marketplace /></Zy>} />
+        {/* L'espace vendeur vit dans la Marketplace (frontend/zayado-marketplace, /espace-vendeur) : passage avec la session en cours. */}
+        <Route path="/espace-vendeur" element={<Navigate to={VERS_ESPACE_VENDEUR} replace />} />
         <Route path="/connexion-externe" element={<Zy><ZY.ConnexionExterne /></Zy>} />
         <Route path="/v/:token" element={<Zy publique><ZY.PublicVision /></Zy>} />
         <Route path="/pricing" element={<Zy publique><ZY.Pricing /></Zy>} />

@@ -62,7 +62,7 @@ export default function UserInformation() {
                             Accéder à Zayado App
                         </BoutonEspace>
                         {vendeurStatut === 'actif' ? (
-                            <BoutonEspace espace="app" chemin="/espace-vendeur" className="ps-btn ps-btn--outline">
+                            <BoutonEspace espace="marketplace" chemin="/espace-vendeur" className="ps-btn ps-btn--outline">
                                 Gérer ma boutique
                             </BoutonEspace>
                         ) : (

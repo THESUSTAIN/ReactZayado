@@ -13,7 +13,15 @@ Next.js 15 (App Router) · React 19 · Ant Design 6 · Redux Toolkit · SCSS.
 | Panier, favoris, comparateur | `/account/shopping-cart`, `/account/wishlist`, `/account/compare` | prix et stock relus à chaque affichage (`/api/catalogue/produits?ids=…`) |
 | Commande et paiement multi-vendeurs | `/account/checkout`, `/account/payment-success` | `POST /api/marketplace/commandes`, `POST /api/marketplace/commandes/{id}/verifier` |
 | Suivi des commandes | `/account/orders`, `/account/orders/[id]` | `GET /api/marketplace/commandes[/{id}]` |
-| Vendre sur Zayado | `/vendor/become-a-vendor` | espace vendeur de l'application (`NEXT_PUBLIC_URL_APP/espace-vendeur`) |
+| Vendre sur Zayado | `/vendor/become-a-vendor`, `/vendor/onboarding` | `POST /api/marketplace/vendeur/demande` |
+| Espace client (profil CLIENT) | `/espace-client` (tableau de bord), `/account/*` | commandes, rendez-vous, messages (`/api/marketplace/*`) |
+| Espace vendeur (profil VENDEUR, déplacé de Zayado App) | `/espace-vendeur?onglet=…` | `/api/vendeur/*` |
+| Espace administrateur (ADMIN Marketplace) | `/espace-admin` | `/api/admin/marketplace/*` |
+
+Les trois espaces sont gardés par `src/zayado/GardeEspace.jsx` (droits lus dans `GET /api/marketplace/moi` → `tableaux_de_bord` ;
+sans session : connexion puis retour ; sans droit : accueil) et chaque API revérifie le profil côté serveur.
+Les espaces pro (`src/espace-pro`) utilisent Tailwind 4, confiné à l'élément `.zy-pro` par `postcss/portee-zy-pro.js` :
+la vitrine Martfury n'en reçoit aucun style.
 | Nouveautés par e-mail | toutes les pages | `POST /api/leads` (source `marketplace-newsletter`) |
 
 **Commande** (`marketplace_commandes_ext.py`) : le serveur relit chaque produit (en ligne, vendeur actif, stock),
