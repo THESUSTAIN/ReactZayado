@@ -290,3 +290,19 @@ Zayado App Email Settings (chacun : Paramètres + Email Templates), Journal des 
 - Clients du vendeur : calculés depuis les ventes payées et les conversations ; e-mail jamais montré ; notes et étiquettes.
 - Messagerie directe : option payante par vendeur, activée par un ADMIN Marketplace (pas de paiement réel pour l'instant),
   rafraîchissement toutes les 5 s, 20 messages par minute au plus.
+
+## U. Catégories filtrées et prise de rendez-vous pour les services (2026-12-06)
+
+- Catégories (Admin › Marketplace, ADMIN Marketplace) : filtre Toutes / Produits / Services, description éditable ;
+  une catégorie « tous » apparaît dans les deux filtres.
+- Service réservable : case « Prise de rendez-vous en ligne » sur la fiche (durée obligatoire, prévenance en heures,
+  horizon en jours). Module `marketplace_rdv_ext` : disponibilités hebdomadaires, absences, rendez-vous.
+- Espace vendeur (App) : onglet « Rendez-vous » (horaires de la semaine, absences, rendez-vous à venir / passés,
+  annulation avec motif envoyé au client, « réalisé »). Le client y apparaît en « Prénom N. », jamais par son e-mail.
+- Vitrine : sur une fiche réservable, le choix du créneau remplace « Ajouter au panier » (les autres boutons renvoient
+  à la fiche). Le créneau est gardé 30 min, la ligne de panier le porte jusqu'à la commande, confirmé au paiement,
+  libéré en cas d'échec. Page « Mes rendez-vous » (/account/appointments) avec annulation dans le délai.
+- SQL Hostinger : `bases_de_donnees/schemas/migrations_manuelles/2026-12-06_marketplace_rendez_vous.sql`
+  (après `2026-12-06_marketplace_offre.sql`).
+- Limite locale : Mollie (mode test) refuse un webhook en localhost, le paiement d'essai ne peut pas aller au bout en
+  local ; la confirmation au paiement est couverte par `tests/test_marketplace_rdv.py`.

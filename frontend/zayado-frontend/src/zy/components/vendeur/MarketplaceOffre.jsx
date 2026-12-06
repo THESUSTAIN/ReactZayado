@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Archive, Check, Loader2, MessageCircle, Plus, Search, Send, Star, Store, Tag, Users } from "lucide-react";
+import { Archive, CalendarClock, Check, Loader2, MessageCircle, Plus, Search, Send, Star, Store, Tag, Trash2, Users, X } from "lucide-react";
 import { GlassCard } from "@/zy/components/kairos/GlassCard";
 import { call } from "@/zy/lib/part2Api";
 
@@ -287,6 +287,136 @@ export function MessagerieVendeur({ ouvrirId, onOuvert }) {
           </GlassCard>
         </button>
       ))}
+    </div>
+  );
+}
+
+// ═══════════════ Rendez-vous (2026-12-06) ═══════════════
+// Le vendeur règle ses horaires de la semaine et ses absences ; le serveur en déduit les créneaux proposés aux clients
+// (durée du service, délai de prévenance, horizon). Un créneau n'est pris qu'une fois la commande payée.
+const JOURS_FR = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const STATUT_RDV = {
+  confirme: ["Confirmé", "bg-emerald-400/15 text-emerald-300"],
+  en_attente: ["En attente de paiement", "bg-amber-400/15 text-amber-300"],
+  annule: ["Annulé", "bg-rose-400/15 text-rose-300"],
+  realise: ["Réalisé", "bg-sky-400/15 text-sky-300"],
+};
+const ABSENCE_VIDE = { du: "", au: "", motif: "" };
+
+export function AgendaVendeur() {
+  const [agenda, setAgenda] = useState(null);
+  const [plages, setPlages] = useState([]);
+  const [modifie, setModifie] = useState(false);
+  const [absence, setAbsence] = useState(ABSENCE_VIDE);
+  const [periode, setPeriode] = useState("avenir");
+  const [rdv, setRdv] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const chargerAgenda = useCallback(() => call("/vendeur/agenda").then((r) => { setAgenda(r); setPlages(r.disponibilites); setModifie(false); }).catch(erreur), []);
+  const chargerRdv = useCallback(() => { setRdv(null); return call(`/vendeur/rendez-vous?periode=${periode}`).then((r) => setRdv(r.items)).catch(erreur); }, [periode]);
+  useEffect(() => { chargerAgenda(); }, [chargerAgenda]);
+  useEffect(() => { chargerRdv(); }, [chargerRdv]);
+
+  const agir = async (fn, ok) => {
+    setBusy(true);
+    try { await fn(); if (ok) toast.success(ok); } catch (e) { erreur(e); } finally { setBusy(false); }
+  };
+  const changer = (i, champ, v) => { setPlages(plages.map((p, k) => (k === i ? { ...p, [champ]: v } : p))); setModifie(true); };
+  const ajouterPlage = (jour) => { setPlages([...plages, { jour, debut: "09:00", fin: "12:00" }]); setModifie(true); };
+  const retirerPlage = (i) => { setPlages(plages.filter((_, k) => k !== i)); setModifie(true); };
+  const enregistrerPlages = () => agir(async () => {
+    const r = await call("/vendeur/agenda/disponibilites", "PUT", { items: plages.map((p) => ({ jour: Number(p.jour), debut: p.debut, fin: p.fin })) });
+    setAgenda(r); setPlages(r.disponibilites); setModifie(false);
+  }, "Horaires enregistrés");
+  const ajouterAbsence = () => agir(async () => {
+    // Journées entières, heure locale du navigateur (le serveur stocke en UTC).
+    const debut = new Date(`${absence.du}T00:00:00`); const fin = new Date(`${absence.au || absence.du}T23:59:59`);
+    await call("/vendeur/agenda/absences", "POST", { debut: debut.toISOString(), fin: fin.toISOString(), motif: absence.motif });
+    setAbsence(ABSENCE_VIDE); await chargerAgenda();
+  }, "Absence ajoutée");
+  const supprimerAbsence = (a) => agir(async () => { await call(`/vendeur/agenda/absences/${a.id}`, "DELETE"); await chargerAgenda(); }, "Absence supprimée");
+  const annuler = (r) => {
+    const motif = window.prompt("Motif de l'annulation (envoyé au client) :", "");
+    if (motif === null) return;
+    if (!motif.trim()) { toast.error("Le motif est obligatoire : il est envoyé au client."); return; }
+    agir(async () => { await call(`/vendeur/rendez-vous/${r.id}/annuler`, "POST", { motif }); await chargerRdv(); }, "Rendez-vous annulé, le client est prévenu");
+  };
+  const realise = (r) => agir(async () => { await call(`/vendeur/rendez-vous/${r.id}/realise`, "POST"); await chargerRdv(); }, "Rendez-vous marqué réalisé");
+
+  if (!agenda) return <Loader2 className="animate-spin text-gold" />;
+  return (
+    <div className="space-y-3" data-testid="vendeur-agenda">
+      <GlassCard className="space-y-1">
+        <p className="flex items-center gap-2 text-sm font-semibold text-offwhite"><CalendarClock size={15} className="text-gold" /> Rendez-vous</p>
+        <p className="text-xs text-offwhite/60">Indiquez vos horaires de la semaine et vos absences. Pour chaque service où la « prise de rendez-vous en ligne » est cochée, vos clients choisissent un créneau libre sur la fiche ; il est confirmé dès que la commande est payée. Heures du fuseau {agenda.fuseau}.</p>
+      </GlassCard>
+
+      <GlassCard className="space-y-2" data-testid="agenda-horaires">
+        <p className="text-sm font-semibold text-offwhite">Mes horaires de la semaine</p>
+        {JOURS_FR.map((nom, jour) => {
+          const duJour = plages.map((p, i) => [p, i]).filter(([p]) => Number(p.jour) === jour);
+          return (
+            <div key={jour} className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-2 text-xs">
+              <span className="w-20 font-semibold text-offwhite/80">{nom}</span>
+              {duJour.length === 0 && <span className="text-offwhite/40">Fermé</span>}
+              {duJour.map(([p, i]) => (
+                <span key={i} className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1">
+                  <input type="time" step={900} className="bg-transparent text-offwhite outline-none" value={p.debut} onChange={(e) => changer(i, "debut", e.target.value)} data-testid="agenda-plage-debut" />
+                  <span>–</span>
+                  <input type="time" step={900} className="bg-transparent text-offwhite outline-none" value={p.fin} onChange={(e) => changer(i, "fin", e.target.value)} data-testid="agenda-plage-fin" />
+                  <button onClick={() => retirerPlage(i)} className="ml-1 text-rose-300" aria-label="Retirer la plage"><X size={12} /></button>
+                </span>
+              ))}
+              <button onClick={() => ajouterPlage(jour)} className="inline-flex items-center gap-1 text-gold" data-testid={`agenda-ajouter-${jour}`}><Plus size={12} /> plage</button>
+            </div>
+          );
+        })}
+        <button disabled={busy || !modifie} onClick={enregistrerPlages} className={`${BTN} bg-gold text-navy-900`} data-testid="agenda-enregistrer">Enregistrer mes horaires</button>
+      </GlassCard>
+
+      <GlassCard className="space-y-2" data-testid="agenda-absences">
+        <p className="text-sm font-semibold text-offwhite">Absences et congés</p>
+        <div className="flex flex-wrap items-end gap-2 text-xs">
+          <label>Du<br /><input type="date" className={`${CHAMP} w-40`} value={absence.du} onChange={(e) => setAbsence({ ...absence, du: e.target.value })} data-testid="absence-du" /></label>
+          <label>Au (inclus)<br /><input type="date" className={`${CHAMP} w-40`} value={absence.au} min={absence.du} onChange={(e) => setAbsence({ ...absence, au: e.target.value })} data-testid="absence-au" /></label>
+          <label className="min-w-[12rem] flex-1">Motif (privé)<br /><input className={CHAMP} maxLength={200} value={absence.motif} onChange={(e) => setAbsence({ ...absence, motif: e.target.value })} /></label>
+          <button disabled={busy || !absence.du} onClick={ajouterAbsence} className={`${BTN} bg-gold text-navy-900`} data-testid="absence-ajouter">Ajouter</button>
+        </div>
+        {agenda.absences.length === 0 ? <p className="text-xs text-offwhite/45">Aucune absence à venir.</p> : agenda.absences.map((a) => (
+          <div key={a.id} className="flex items-center gap-2 border-t border-white/5 pt-1.5 text-xs" data-testid="absence-ligne">
+            <span>{date(a.debut)} → {date(a.fin)}</span><span className="text-offwhite/50">{a.motif}</span>
+            <button onClick={() => supprimerAbsence(a)} className="ml-auto text-rose-300" aria-label="Supprimer l'absence"><Trash2 size={13} /></button>
+          </div>
+        ))}
+      </GlassCard>
+
+      <GlassCard className="space-y-2" data-testid="agenda-rendez-vous">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold text-offwhite">Mes rendez-vous</p>
+          <span className="ml-auto flex gap-1">
+            {[["avenir", "À venir"], ["passes", "Passés"]].map(([k, l]) => (
+              <button key={k} onClick={() => setPeriode(k)} className={`${BTN} ${periode === k ? "bg-gold text-navy-900" : "border border-white/15 text-offwhite"}`}>{l}</button>
+            ))}
+          </span>
+        </div>
+        {!rdv ? <Loader2 className="animate-spin text-gold" /> : rdv.length === 0 ? <p className="text-xs text-offwhite/45">{periode === "avenir" ? "Aucun rendez-vous à venir." : "Aucun rendez-vous passé."}</p> : rdv.map((r) => {
+          const [lib, cls] = STATUT_RDV[r.statut] || [r.statut, "bg-white/10"];
+          return (
+            <div key={r.id} className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-2 text-xs" data-testid="agenda-rdv">
+              <span className="font-semibold text-offwhite">{r.debut_local}</span>
+              <span>{r.titre}</span>
+              <span className="text-offwhite/60">· {r.client_nom} · {MODALITES[r.modalite] || r.modalite}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>{lib}</span>
+              {r.note_client && <span className="w-full text-offwhite/50">« {r.note_client} »</span>}
+              {r.statut === "annule" && r.motif_annulation && <span className="w-full text-offwhite/45">Annulé par {r.annule_par === "vendeur" ? "vous" : "le client"} : {r.motif_annulation}</span>}
+              <span className="ml-auto flex gap-1">
+                {r.statut === "confirme" && new Date(r.debut) <= new Date() && <button disabled={busy} onClick={() => realise(r)} className={`${BTN} border border-white/15 text-offwhite`}><Check size={12} className="inline" /> Réalisé</button>}
+                {["confirme", "en_attente"].includes(r.statut) && new Date(r.fin) >= new Date() && <button disabled={busy} onClick={() => annuler(r)} className={`${BTN} border border-rose-400/30 text-rose-300`} data-testid="agenda-rdv-annuler">Annuler</button>}
+              </span>
+            </div>
+          );
+        })}
+      </GlassCard>
     </div>
   );
 }

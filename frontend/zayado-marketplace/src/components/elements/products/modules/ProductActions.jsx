@@ -4,6 +4,7 @@ import { Modal, notification } from 'antd';
 import { useSelector } from 'react-redux';
 import ProductDetailQuickView from '~/components/elements/detail/ProductDetailQuickView';
 import useEcomerce from '~/hooks/useEcomerce';
+import { exigeCreneau } from '~/zayado/rendezvous';
 
 const ProductActions = ({ product }) => {
     const ecomerce = useSelector(({ ecomerce }) => ecomerce);
@@ -14,6 +15,10 @@ const ProductActions = ({ product }) => {
     function ajouterAuPanier(e) {
         e.preventDefault();
         if (epuise) return;
+        if (exigeCreneau(product)) {
+            window.location.assign(`/product/${product.id}#creneaux`);
+            return;
+        }
         addItem({ id: product.id, quantity: 1 }, ecomerce.cartItems, 'cart');
         notification.success({ message: 'Ajouté au panier', description: product.title, duration: 3 });
     }

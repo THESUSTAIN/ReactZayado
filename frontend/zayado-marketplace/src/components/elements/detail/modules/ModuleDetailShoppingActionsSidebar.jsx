@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { connect } from 'react-redux';
 import useEcomerce from '~/hooks/useEcomerce';
+import { exigeCreneau } from '~/zayado/rendezvous';
 import { notification } from 'antd';
 
 const ModuleDetailShoppingActionsSidebar = ({ ecomerce, product }) => {
@@ -9,6 +10,10 @@ const ModuleDetailShoppingActionsSidebar = ({ ecomerce, product }) => {
 
     function handleAddItemToCart(e) {
         e.preventDefault();
+        if (exigeCreneau(product)) {
+            document.getElementById('creneaux')?.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
         addItem(
             { id: product.id, quantity: quantity },
             ecomerce.cartItems,

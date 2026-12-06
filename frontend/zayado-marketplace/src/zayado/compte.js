@@ -29,6 +29,7 @@ export function jetonPresent() {
 export function messageErreur(e, defaut = 'Une erreur est survenue. Réessayez dans un instant.') {
     const d = e?.response?.data?.detail;
     if (typeof d === 'string') return d;
+    if (d && typeof d.message === 'string') return d.message;
     if (Array.isArray(d) && d[0]?.msg) return 'Vérifiez les informations saisies.';
     if (e?.response?.status === 429) return 'Trop de tentatives. Réessayez dans quelques minutes.';
     if (!e?.response) return 'Connexion au service impossible. Vérifiez votre réseau.';

@@ -10,8 +10,8 @@ import { call } from "@/zy/lib/part2Api";
 import { PhotosProduit } from "@/zy/components/pro/PhotosProduit";
 import { TableauVendeur, ReversementsVendeur, SuiviCommande, ActionsProduit, CommandesMarketplace } from "@/zy/components/vendeur/VendeurDokan";
 import { DeploiementBoutique } from "@/zy/components/admin/DeploiementBoutique";
-import { LayoutDashboard, Wallet, Users, MessageCircle, Briefcase } from "lucide-react";
-import { BoutiquesVendeur, ClientsVendeur, MessagerieVendeur, MODALITES } from "@/zy/components/vendeur/MarketplaceOffre";
+import { LayoutDashboard, Wallet, Users, MessageCircle, Briefcase, CalendarClock } from "lucide-react";
+import { AgendaVendeur, BoutiquesVendeur, ClientsVendeur, MessagerieVendeur, MODALITES } from "@/zy/components/vendeur/MarketplaceOffre";
 
 const CHAMP = "w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-offwhite outline-none focus:border-gold/50";
 const BTN = "rounded-xl px-3 py-2 text-xs font-semibold transition disabled:opacity-60";
@@ -31,7 +31,7 @@ const STATUT_CMD = {
   rembourse: ["Remboursé", "bg-rose-400/15 text-rose-300"],
 };
 const VIDE = { titre: "", description: "", prix: "", stock: "", sku: "", categorie: "", categorie_id: "", boutique_id: "",
-  type: "produit", service: { modalite: "", duree_minutes: "", zone: "" }, images: [] };
+  type: "produit", service: { modalite: "", duree_minutes: "", zone: "", rdv: false, delai_heures: 24, horizon_jours: 30 }, images: [] };
 const RAYONS = ["Corps", "Âme", "Rituel", "Organisation", "Pack"];
 
 function Statut({ s }) {
@@ -167,7 +167,8 @@ export default function Marketplace() {
       stock: form.type === "service" || form.stock === "" ? null : Number(form.stock), sku: form.sku || null,
       categorie: form.categorie_id ? null : (form.categorie || null), categorie_id: form.categorie_id || null,
       boutique_id: form.boutique_id || null, type: form.type || "produit",
-      service: form.type === "service" ? { ...form.service, duree_minutes: form.service?.duree_minutes ? Number(form.service.duree_minutes) : null } : null,
+      service: form.type === "service" ? { ...form.service, duree_minutes: form.service?.duree_minutes ? Number(form.service.duree_minutes) : null,
+        rdv: !!form.service?.rdv, delai_heures: Number(form.service?.delai_heures ?? 24) || 0, horizon_jours: Number(form.service?.horizon_jours ?? 30) || 30 } : null,
       images: form.images || [],
     };
     if (form.id) await call(`/vendeur/produits/${form.id}`, "PUT", corps);
@@ -199,7 +200,7 @@ export default function Marketplace() {
 
   const modifier = (p) => setForm({ ...p, stock: p.stock ?? "", sku: p.sku || "", categorie: p.categorie || "", categorie_id: p.categorie_id || "",
     boutique_id: p.boutique_id || "", type: p.type || "produit",
-    service: { modalite: "", duree_minutes: "", zone: "", ...(p.service || {}) }, images: [...(p.images || [])] });
+    service: { modalite: "", duree_minutes: "", zone: "", rdv: false, delai_heures: 24, horizon_jours: 30, ...(p.service || {}) }, images: [...(p.images || [])] });
   const cats = categories.filter((c) => c.type === "tous" || c.type === (form?.type || "produit"));
   const nomCat = (c) => { const parent = c.parent_id && categories.find((x) => x.id === c.parent_id); return parent ? `${parent.nom} › ${c.nom}` : c.nom; };
 
@@ -235,6 +236,7 @@ export default function Marketplace() {
     { key: "produits", label: "Produits et services", icon: <Package size={16} /> },
     { key: "boutiques", label: "Mes boutiques", icon: <Store size={16} /> },
     { key: "clients", label: "Mes clients", icon: <Users size={16} /> },
+    { key: "agenda", label: "Rendez-vous", icon: <CalendarClock size={16} /> },
     { key: "messages", label: "Messages", icon: <MessageCircle size={16} />, badge: nonLus },
     { key: "commandes", label: "Commandes", icon: <ShoppingBag size={16} />, badge: (cmd.compteurs?.paye || 0) },
     { key: "reversements", label: "Reversements", icon: <Wallet size={16} /> },
@@ -261,6 +263,7 @@ export default function Marketplace() {
       {onglet === "tableau" && <TableauVendeur onAller={setOnglet} />}
       {onglet === "reversements" && <ReversementsVendeur />}
       {onglet === "boutiques" && <BoutiquesVendeur onChange={charger} />}
+      {onglet === "agenda" && <AgendaVendeur />}
       {onglet === "clients" && <ClientsVendeur onEcrire={(c) => { setConversationAOuvrir(c.conversation_id); setOnglet("messages"); }} />}
       {onglet === "messages" && <MessagerieVendeur ouvrirId={conversationAOuvrir} onOuvert={() => setConversationAOuvrir(null)} />}
 
@@ -406,12 +409,27 @@ export default function Marketplace() {
                         <option value="" className="bg-navy-800">Choisir…</option>
                         {Object.entries(MODALITES).map(([k, l]) => <option key={k} value={k} className="bg-navy-800">{l}</option>)}
                       </select></div>
-                    <div><label className="mb-1 block text-[11px] text-offwhite/70">Durée (minutes)</label>
+                    <div><label className="mb-1 block text-[11px] text-offwhite/70">Durée (minutes){form.service?.rdv ? " *" : ""}</label>
                       <input className={CHAMP} inputMode="numeric" value={form.service?.duree_minutes ?? ""} onChange={(e) => setForm({ ...form, service: { ...form.service, duree_minutes: e.target.value.replace(/\D/g, "") } })} /></div>
                     {form.service?.modalite && form.service.modalite !== "en_ligne" && (
                       <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">Zone d'intervention * (ville, département…)</label>
                         <input className={CHAMP} value={form.service?.zone || ""} onChange={(e) => setForm({ ...form, service: { ...form.service, zone: e.target.value } })} /></div>
                     )}
+                    <div className="sm:col-span-2 rounded-xl border border-white/10 p-3">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-offwhite">
+                        <input type="checkbox" checked={!!form.service?.rdv} onChange={(e) => setForm({ ...form, service: { ...form.service, rdv: e.target.checked } })} data-testid="market-service-rdv" />
+                        Prise de rendez-vous en ligne
+                      </label>
+                      <p className="mt-1 text-[11px] text-offwhite/55">Le client choisit un créneau libre selon vos horaires (onglet « Rendez-vous ») avant de payer. La durée est alors obligatoire.</p>
+                      {form.service?.rdv && (
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          <div><label className="mb-1 block text-[11px] text-offwhite/70">Prévenance (heures avant le créneau)</label>
+                            <input className={CHAMP} inputMode="numeric" value={form.service?.delai_heures ?? ""} onChange={(e) => setForm({ ...form, service: { ...form.service, delai_heures: e.target.value.replace(/\D/g, "") } })} data-testid="market-service-delai" /></div>
+                          <div><label className="mb-1 block text-[11px] text-offwhite/70">Réservable jusqu'à (jours à l'avance)</label>
+                            <input className={CHAMP} inputMode="numeric" value={form.service?.horizon_jours ?? ""} onChange={(e) => setForm({ ...form, service: { ...form.service, horizon_jours: e.target.value.replace(/\D/g, "") } })} data-testid="market-service-horizon" /></div>
+                        </div>
+                      )}
+                    </div>
                   </>
                 )}
                 <div className="sm:col-span-2"><label className="mb-1 block text-[11px] text-offwhite/70">{form.type === "service" ? "Photos (conseillées)" : "Photos * (au moins une)"}</label>

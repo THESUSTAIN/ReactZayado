@@ -10,7 +10,7 @@ export async function configuration() {
 
 export async function creerCommande(lignes, adresse) {
     const { data } = await http.post('/marketplace/commandes', {
-        lignes: lignes.map((l) => ({ produit_id: l.id, quantite: l.quantity })),
+        lignes: lignes.map((l) => ({ produit_id: l.id, quantite: l.quantity, ...(l.rendez_vous_id ? { rendez_vous_id: l.rendez_vous_id } : {}) })),
         adresse,
         cgv_acceptees: true,
     });
@@ -34,6 +34,7 @@ export function estimerFrais(lignes, conf) {
     if (!conf) return 0;
     const parBoutique = {};
     lignes.forEach((l) => {
+        if (l.zy_type === 'service') return; // pas d'envoi pour un service
         const b = l.product_store?.slug || '?';
         parBoutique[b] = (parBoutique[b] || 0) + l.total;
     });

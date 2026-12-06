@@ -11,6 +11,7 @@ import { SelecteurProfil } from '~/zayado/acces';
 const LIENS = [
     { text: 'Mon compte', url: '/account/user-information', icon: 'icon-user' },
     { text: 'Mes commandes', url: '/account/orders', icon: 'icon-papers' },
+    { text: 'Mes rendez-vous', url: '/account/appointments', icon: 'icon-calendar-full' },
     { text: 'Mes messages', url: '/account/messages', icon: 'icon-bubble' },
     { text: 'Mon panier', url: '/account/shopping-cart', icon: 'icon-bag2' },
     { text: 'Mes favoris', url: '/account/wishlist', icon: 'icon-heart' },

@@ -13,6 +13,7 @@ Principe :
     confirmé tant que la prévenance n'est pas dépassée. Pas de remboursement automatique : le vendeur est prévenu.
 """
 
+import json
 import logging
 import os
 import re
@@ -23,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, Integer, String, Text, select
+from sqlalchemy import JSON, DateTime, Integer, String, Text, column, select, table
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -128,6 +129,28 @@ def rdv_json(r: MarketplaceRendezVous, vue: str = "client") -> dict:
     if vue == "vendeur":
         out["client_id"] = r.client_id
     return out
+
+
+_COMMANDES = table("commerce_orders", column("id"), column("metadata_json", JSON))
+
+
+async def _noms_clients(db: AsyncSession, commandes: set) -> dict:
+    """Nom affichable du client (« Prénom N. ») tiré de l'adresse de sa commande ; jamais son e-mail."""
+    if not commandes:
+        return {}
+    res = {}
+    for cid, meta in (await db.execute(select(_COMMANDES.c.id, _COMMANDES.c.metadata_json)
+                                       .where(_COMMANDES.c.id.in_(commandes)))).all():
+        if isinstance(meta, str):
+            try:
+                meta = json.loads(meta)
+            except ValueError:
+                meta = {}
+        nom = (((meta or {}).get("adresse") or {}).get("nom") or "").strip()
+        if nom:
+            parties = nom.split()
+            res[cid] = parties[0] + (f" {parties[-1][0]}." if len(parties) > 1 else "")
+    return res
 
 
 # ── Appelés par les commandes (marketplace_commandes_ext) ──
@@ -400,7 +423,13 @@ def install_marketplace_rdv(g: dict) -> None:
         else:
             req = req.where(MarketplaceRendezVous.fin >= maintenant).order_by(MarketplaceRendezVous.debut)
         rows = (await db.execute(req.limit(300))).scalars().all()
-        return {"items": [rdv_json(r, "vendeur") for r in rows], "fuseau": str(fuseau())}
+        noms = await _noms_clients(db, {r.commande_id for r in rows if r.commande_id})
+        items = []
+        for r in rows:
+            out = rdv_json(r, "vendeur")
+            out["client_nom"] = noms.get(r.commande_id) or f"Client {r.client_id.replace('-', '')[:6].upper()}"
+            items.append(out)
+        return {"items": items, "fuseau": str(fuseau())}
 
     async def _mon_rdv(db, u, rid: str) -> MarketplaceRendezVous:
         r = await db.get(MarketplaceRendezVous, rid)

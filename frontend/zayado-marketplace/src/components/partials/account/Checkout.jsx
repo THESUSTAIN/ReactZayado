@@ -111,6 +111,9 @@ export default function Checkout() {
                                     {erreur.problemes.map((p) => (
                                         <li key={p.produit_id}>
                                             {titre(p)} : {p.motif}
+                                            {/cr[ée]neau/i.test(p.motif || '') && (
+                                                <> <a href={`/product/${p.produit_id}#creneaux`}>Choisir un créneau</a></>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -173,6 +176,7 @@ export default function Checkout() {
                                                 <img src={getStrapiImageURL(l.thumbnail)} alt="" width="48" height="48" />
                                                 <span>
                                                     {l.title} <small>× {l.quantity}</small>
+                                                    {l.creneau && <small className="zy-recap__creneau" data-testid="mp-checkout-creneau">Rendez-vous le {l.creneau}</small>}
                                                 </span>
                                                 <strong>{prix(l.total)}</strong>
                                             </div>

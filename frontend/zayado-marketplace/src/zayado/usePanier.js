@@ -26,9 +26,12 @@ export default function usePanier() {
             .map((item) => {
                 const p = products.find((x) => x.id === item.id);
                 if (!p) return null;
-                const max = typeof p.stock_level === 'number' ? p.stock_level : Infinity;
+                const rdv = p.zy_type === 'service' && p.zy_service?.rdv;
+                const max = rdv ? 1 : typeof p.stock_level === 'number' ? p.stock_level : Infinity;
                 const quantite = Math.max(1, Math.min(item.quantity || 1, max));
-                return { ...p, quantity: quantite, max, total: Math.round(p.price * quantite * 100) / 100 };
+                // Service sur rendez-vous : le créneau réservé suit la ligne jusqu'à la commande.
+                const creneau = rdv ? { rendez_vous_id: item.rendez_vous_id || null, creneau: item.creneau || null } : {};
+                return { ...p, ...creneau, quantity: quantite, max, total: Math.round(p.price * quantite * 100) / 100 };
             })
             .filter(Boolean);
     }, [cartItems, products, cle]);

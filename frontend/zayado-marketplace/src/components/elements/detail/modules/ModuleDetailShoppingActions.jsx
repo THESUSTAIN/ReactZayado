@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { notification } from 'antd';
 import useEcomerce from '~/hooks/useEcomerce';
+import { ChoixCreneau, exigeCreneau } from '~/zayado/rendezvous';
 
 /** Quantité (bornée au stock connu), ajout au panier, favoris, comparateur. */
 const ModuleDetailShoppingActions = ({ product, extended = false }) => {
@@ -27,6 +28,15 @@ const ModuleDetailShoppingActions = ({ product, extended = false }) => {
         e.preventDefault();
         addItem({ id: product.id }, ecomerce.compareItems, 'compare');
         notification.success({ message: 'Ajouté au comparateur', description: product.title, duration: 3 });
+    }
+
+    // Service sur rendez-vous : le client choisit d'abord son créneau (il est ensuite ajouté au panier).
+    if (exigeCreneau(product)) {
+        return (
+            <div className={`ps-product__shopping zy-shopping-rdv${extended ? ' extend' : ''}`}>
+                <ChoixCreneau product={product} />
+            </div>
+        );
     }
 
     return (

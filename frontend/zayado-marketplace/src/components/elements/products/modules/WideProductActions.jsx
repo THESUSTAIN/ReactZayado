@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { notification } from 'antd';
 import useProduct from '~/hooks/useProduct';
 import useEcomerce from '~/hooks/useEcomerce';
+import { exigeCreneau } from '~/zayado/rendezvous';
 
 const WideProductActions = ({ product }) => {
     const ecomerce = useSelector(({ ecomerce }) => ecomerce);
@@ -12,6 +13,10 @@ const WideProductActions = ({ product }) => {
     function handleAddItemToCart(e) {
         e.preventDefault();
         if (product.is_out_of_stock) return;
+        if (exigeCreneau(product)) {
+            window.location.assign(`/product/${product.id}#creneaux`);
+            return;
+        }
         addItem({ id: product.id, quantity: 1 }, ecomerce.cartItems, 'cart');
         notification.success({ message: 'Ajouté au panier', description: product.title, duration: 3 });
     }

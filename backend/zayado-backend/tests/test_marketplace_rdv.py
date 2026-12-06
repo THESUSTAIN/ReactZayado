@@ -58,6 +58,8 @@ def test_creneaux_reservation_paiement_annulation(client, compte, env):
     assert mes[0]["statut"] == "confirme" and mes[0]["commande_id"] == corps["commande"]["id"]
     vendeur = client.get("/api/vendeur/rendez-vous", headers=hv).json()["items"]
     assert vendeur[0]["id"] == rdv["id"] and vendeur[0]["note_client"] == "Premier rendez-vous"
+    # Nom affichable (« Prénom N. » ou « Client XXXXXX »), jamais l'e-mail du client.
+    assert vendeur[0]["client_nom"] and "@" not in vendeur[0]["client_nom"] and "@" not in str(vendeur[0])
     assert client.post(f"/api/vendeur/rendez-vous/{rdv['id']}/annuler", headers=hv, json={}).status_code == 422
     assert client.post(f"/api/marketplace/rendez-vous/{rdv['id']}/annuler", headers=autre, json={}).status_code == 404
     assert client.post(f"/api/marketplace/rendez-vous/{rdv['id']}/annuler", headers=hc, json={"motif": "Empêchement"}).json()["statut"] == "annule"

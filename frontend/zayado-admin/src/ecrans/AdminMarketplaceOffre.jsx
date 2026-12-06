@@ -18,10 +18,15 @@ const VIDE = { nom: "", type: "produit", parent_id: "", description: "", ordre: 
 export function CategoriesMarketplace() {
   const [items, setItems] = useState(null);
   const [form, setForm] = useState(null);
+  const [filtre, setFiltre] = useState("tous");
   const charger = useCallback(() => apiGet("/admin/marketplace/categories").then((d) => setItems(d.items)).catch((e) => toast.error(errorMessage(e))), []);
   useEffect(() => { charger(); }, [charger]);
+  // Filtre Produits / Services : une catégorie « tous » apparaît dans les deux.
+  const garde = (c) => filtre === "tous" || c.type === filtre || c.type === "tous";
   const racines = (items || []).filter((c) => !c.parent_id);
-  const enfants = (id) => (items || []).filter((c) => c.parent_id === id);
+  const enfants = (id) => (items || []).filter((c) => c.parent_id === id && garde(c));
+  const visibles = racines.filter((c) => garde(c) || enfants(c.id).length > 0);
+  const compte = (t) => (items || []).filter((c) => t === "tous" || c.type === t || c.type === "tous").length;
 
   async function enregistrer() {
     const corps = { ...form, parent_id: form.parent_id || null, ordre: Number(form.ordre) || 0 };
@@ -59,7 +64,15 @@ export function CategoriesMarketplace() {
     <Carte data-testid="admin-mp-categories">
       <div className="flex flex-wrap items-center gap-2">
         <p className="flex items-center gap-2 text-sm font-semibold"><FolderTree size={16} />Catégories des produits et services</p>
-        {!form && <button className={`${BOUTON} ml-auto bg-[#294174] text-white`} onClick={() => setForm({ ...VIDE })} data-testid="admin-mp-categorie-nouvelle"><Plus size={13} />Nouvelle catégorie</button>}
+        {!form && <button className={`${BOUTON} ml-auto bg-[#294174] text-white`} onClick={() => setForm({ ...VIDE, type: filtre === "tous" ? "produit" : filtre })} data-testid="admin-mp-categorie-nouvelle"><Plus size={13} />Nouvelle catégorie</button>}
+      </div>
+      <div className="mt-3 flex gap-1" role="tablist" data-testid="admin-mp-categories-filtre">
+        {[["tous", "Toutes"], ["produit", "Produits"], ["service", "Services"]].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={filtre === k} onClick={() => setFiltre(k)}
+            className={`${BOUTON} ${filtre === k ? "bg-[#DEC2A3] text-[#0b1a3d]" : "border border-white/15"}`}>
+            {l} <span className="opacity-60">{items ? compte(k) : ""}</span>
+          </button>
+        ))}
       </div>
       <p className="mt-1 text-xs text-offwhite/55">Deux niveaux au plus (catégorie, sous-catégorie). Les vendeurs choisissent parmi les catégories actives, selon le type de fiche.</p>
       {form && (
@@ -74,6 +87,7 @@ export function CategoriesMarketplace() {
               <option value="" className="bg-[#0b1a3d]">Aucune (catégorie principale)</option>
               {racines.filter((c) => c.id !== form.id).map((c) => <option key={c.id} value={c.id} className="bg-[#0b1a3d]">{c.nom}</option>)}
             </select></label>
+          <label className="text-[11px]">Description<br /><input className={`${CHAMP} w-56`} maxLength={500} value={form.description || ""} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
           <label className="text-[11px]">Ordre<br /><input className={`${CHAMP} w-16`} inputMode="numeric" value={form.ordre} onChange={(e) => setForm({ ...form, ordre: e.target.value })} /></label>
           <label className="flex items-center gap-1.5 text-[11px]"><input type="checkbox" checked={form.actif} onChange={(e) => setForm({ ...form, actif: e.target.checked })} />Active</label>
           <button className={`${BOUTON} bg-[#DEC2A3] text-[#0b1a3d]`} disabled={form.nom.trim().length < 2} onClick={enregistrer} data-testid="admin-mp-categorie-enregistrer">Enregistrer</button>
@@ -81,7 +95,8 @@ export function CategoriesMarketplace() {
         </div>
       )}
       {!items ? <Loader2 className="mt-4 animate-spin" size={18} /> : (
-        <div className="mt-3">{racines.map((c) => [ligne(c, 0), ...enfants(c.id).map((e) => ligne(e, 1))])}</div>
+        visibles.length === 0 ? <p className="mt-3 text-sm text-offwhite/55">Aucune catégorie pour ce type.</p>
+          : <div className="mt-3">{visibles.map((c) => [ligne(c, 0), ...enfants(c.id).map((e) => ligne(e, 1))])}</div>
       )}
     </Carte>
   );

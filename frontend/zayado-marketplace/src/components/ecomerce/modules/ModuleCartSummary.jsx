@@ -18,6 +18,11 @@ const ModuleCartSummary = ({ source = [], sousTotal = 0 }) => (
                                 {item.title}
                                 <br />× {item.quantity}
                             </Link>
+                            {item.zy_service?.rdv && (
+                                <small className="d-block">
+                                    {item.creneau ? `Rendez-vous le ${item.creneau}` : <Link href={`/product/${item.id}#creneaux`}>Choisir un créneau</Link>}
+                                </small>
+                            )}
                         </span>
                     </li>
                 ))}

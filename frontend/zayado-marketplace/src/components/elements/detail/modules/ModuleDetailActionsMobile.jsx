@@ -3,6 +3,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import useEcomerce from '~/hooks/useEcomerce';
+import { exigeCreneau } from '~/zayado/rendezvous';
 
 const ModuleDetailActionsMobile = ({ product }) => {
     const { addItem } = useEcomerce();
@@ -19,6 +20,10 @@ const ModuleDetailActionsMobile = ({ product }) => {
                 onClick={(e) => {
                     e.preventDefault();
                     if (epuise) return;
+                    if (exigeCreneau(product)) {
+                        document.getElementById('creneaux')?.scrollIntoView({ behavior: 'smooth' });
+                        return;
+                    }
                     addItem({ id: product.id, quantity: 1 }, ecomerce.cartItems, 'cart');
                     router.push('/account/shopping-cart');
                 }}>

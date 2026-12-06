@@ -752,3 +752,49 @@ button.ps-btn {
     }
     .zy-envoi { display: flex; gap: 8px; margin-top: 10px; textarea { flex: 1; min-height: 60px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; } }
 }
+
+// Prise de rendez-vous (services)
+.zy-shopping-rdv { display: block; }
+.zy-creneaux {
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    h4 { margin-bottom: 12px; font-size: 16px; }
+    .zy-creneaux__semaine { display: flex; gap: 6px; align-items: stretch; overflow-x: auto; padding-bottom: 4px; }
+    .zy-creneaux__nav {
+        border: 1px solid #ddd; background: #fff; border-radius: 6px; padding: 0 10px; font-size: 18px;
+        &:disabled { opacity: .3; cursor: not-allowed; }
+    }
+    .zy-creneaux__jour {
+        flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        border: 1px solid #ddd; background: #fff; border-radius: 6px; padding: 6px 4px; font-size: 12px; line-height: 1.2;
+        strong { font-size: 13px; color: $zy-nuit; }
+        small { color: #888; }
+        &.actif { border-color: $zy-nuit; background: $zy-nuit; color: #fff; strong, small { color: #fff; } }
+        &:disabled { opacity: .4; cursor: not-allowed; }
+    }
+    .zy-creneaux__heures { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .zy-creneaux__heure {
+        border: 1px solid #ccc; background: #fff; border-radius: 16px; padding: 4px 12px; font-size: 13px;
+        &.actif { border-color: $zy-nuit; background: $zy-nuit; color: #fff; }
+    }
+    .zy-creneaux__confirmer {
+        textarea { width: 100%; min-height: 60px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
+    }
+    .zy-creneaux__aide { margin: 10px 0 0; font-size: 12px; color: #777; }
+}
+.zy-recap__creneau { display: block; color: #2e7d32; }
+.zy-rdv {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 0; border-top: 1px solid #eee;
+    .zy-rdv__quand { font-weight: 600; min-width: 130px; }
+    .zy-rdv__quoi { flex: 1; min-width: 200px; p { margin: 4px 0 0; font-size: 13px; } }
+    .zy-rdv__statut {
+        font-size: 12px; padding: 2px 10px; border-radius: 12px; background: #eee;
+        &.success { background: #e8f5e9; color: #2e7d32; }
+        &.warning { background: #fff8e1; color: #a66b00; }
+        &.error { background: #fdecea; color: #b3261e; }
+        &.info { background: #e3f2fd; color: #1565c0; }
+    }
+}
