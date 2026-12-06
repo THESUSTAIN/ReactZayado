@@ -109,6 +109,12 @@ def test_send_email_passe_par_le_fournisseur_choisi(client, compte, env, email_p
     monkeypatch.setattr(E, "_smtp_envoyer", refus)
     r = client.post("/api/admin/email/tester", headers=h)
     assert r.status_code == 502 and "authentification" in r.json()["detail"] and "mdp-smtp" not in r.text
+    # Destinataire de test facultatif : adresse saisie, sinon l'administrateur ; adresse invalide refusée.
+    monkeypatch.setattr(E, "_smtp_envoyer", faux_smtp)
+    r = client.post("/api/admin/email/tester", headers=h, json={"destinataire": "Essai@Exemple.test"})
+    assert r.status_code == 200 and r.json()["destinataire"] == "essai@exemple.test" and envoyes[-1][5] == "essai@exemple.test"
+    assert client.post("/api/admin/email/tester", headers=h, json={"destinataire": ""}).json()["destinataire"].endswith("@zayado.test")
+    assert client.post("/api/admin/email/tester", headers=h, json={"destinataire": "pas-une-adresse"}).status_code == 422
 
 
 def test_sans_aucun_service_le_lien_magique_n_est_pas_operationnel(client, compte, env, email_propre, monkeypatch):

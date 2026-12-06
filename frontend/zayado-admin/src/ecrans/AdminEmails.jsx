@@ -259,6 +259,7 @@ function Editeur({ application, id, liste, onRetour, onOuvrir }) {
   const [apercu, setApercu] = useState(null);
   const [envoi, setEnvoi] = useState("");
   const [copie, setCopie] = useState("");
+  const [destTest, setDestTest] = useState("");
   const visuel = useRef(null);
   const zoneHtml = useRef(null);
   const zoneTexte = useRef(null);
@@ -317,7 +318,7 @@ function Editeur({ application, id, liste, onRetour, onOuvrir }) {
   }
   const tester = async () => {
     if (modifie && !(await enregistrer())) return;
-    await action("tester", () => apiPost(`${url}/tester`, { version: "brouillon" }), (r) => `E-mail d'essai envoyé à ${r.destinataire}.`);
+    await action("tester", () => apiPost(`${url}/tester`, { version: "brouillon", destinataire: destTest.trim() }), (r) => `E-mail d'essai envoyé à ${r.destinataire}.`);
   };
   const restaurer = (numero, publierAussi) => {
     if (!window.confirm(publierAussi ? `Republier la version ${numero} ? Elle sera envoyée dès maintenant.` : `Recopier la version ${numero} dans le brouillon ? Le brouillon actuel sera remplacé.`)) return;
@@ -437,6 +438,11 @@ function Editeur({ application, id, liste, onRetour, onOuvrir }) {
               {envoi === "tester" ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}Envoyer un e-mail de test
             </button>
             <button type="button" className={SECONDAIRE} disabled={!!envoi} onClick={supprimer}><Trash2 size={15} />Supprimer</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="email" className={`${CHAMP.replace("w-full", "w-auto")} max-w-xs`} value={destTest} onChange={(e) => setDestTest(e.target.value)}
+                   placeholder="Destinataire de test (facultatif)" aria-label="Destinataire de test (facultatif)" data-testid="emails-destinataire-test"
+                   title="Vide : l'e-mail de test part vers votre adresse d'administrateur." />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select className={`${CHAMP.replace("w-full", "w-auto")} max-w-xs`} value={copie} onChange={(e) => setCopie(e.target.value)} data-testid="emails-copie">

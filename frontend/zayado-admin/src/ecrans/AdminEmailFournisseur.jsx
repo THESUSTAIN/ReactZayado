@@ -27,6 +27,7 @@ export default function AdminEmailFournisseur({ onChange }) {
   const [mode, setMode] = useState("");
   const [valeurs, setValeurs] = useState({});
   const [envoi, setEnvoi] = useState("");
+  const [destTest, setDestTest] = useState("");
 
   const appliquer = useCallback((c, garderChoix = false) => {
     setConfig(c);
@@ -89,7 +90,7 @@ export default function AdminEmailFournisseur({ onChange }) {
     if (!r.ok) throw new Error(r.message);
     return r;
   }), (r) => r.message);
-  const tester = () => action("tester", () => apiPost("/admin/email/tester"), (r) => `E-mail d'essai envoyé à ${r.destinataire}.`);
+  const tester = () => action("tester", () => apiPost("/admin/email/tester", { destinataire: destTest.trim() }), (r) => `E-mail d'essai envoyé à ${r.destinataire}.`);
   const effacer = () => window.confirm(`Effacer les identifiants enregistrés pour ${f.libelle} ?`)
     && action("effacer", () => apiDelete(`/admin/email/${fournisseur}/identifiants`), "Identifiants effacés.");
 
@@ -206,6 +207,8 @@ export default function AdminEmailFournisseur({ onChange }) {
               {envoi === "verifier" ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}Vérifier la connexion
             </button>
           ) : null}
+          <input type="email" className={`${CHAMP.replace("w-full", "w-64")}`} value={destTest} onChange={(e) => setDestTest(e.target.value)}
+                 placeholder="Destinataire de test (facultatif)" aria-label="Destinataire de test (facultatif)" data-testid="email-destinataire-test" />
           <button type="button" onClick={tester} disabled={!!envoi || !config.operationnel} className={`${BOUTON} bg-white/10 text-offwhite`} data-testid="email-tester">
             {envoi === "tester" ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}Envoyer un e-mail d'essai
           </button>
@@ -214,7 +217,7 @@ export default function AdminEmailFournisseur({ onChange }) {
           ) : null}
         </div>
         <p className="text-[11px] text-offwhite/50">
-          L'e-mail d'essai part vers votre adresse d'administrateur avec le service actif. Les liens magiques s'activent séparément pour la Marketplace et pour Zayado App (Configuration des SSO) ; chaque application a ses propres paramètres d'expédition et templates.
+          L'e-mail d'essai part avec le service actif vers le destinataire de test indiqué, ou à défaut vers votre adresse d'administrateur. Les liens magiques s'activent séparément pour la Marketplace et pour Zayado App (Configuration des SSO) ; chaque application a ses propres paramètres d'expédition et templates.
           {config.selection.maj_le ? ` Service choisi le ${dateFr(config.selection.maj_le)}${config.selection.maj_par ? ` par ${config.selection.maj_par}` : ""}.` : ""}
         </p>
       </form>

@@ -109,6 +109,18 @@ def test_versions_publier_restaurer_dupliquer(client, compte, propre):
     assert client.post(f"{url}/dupliquer", headers=h, json={"langue": "en"}).status_code == 409
 
 
+def test_envoi_de_test_d_un_template_vers_un_destinataire_facultatif(client, compte, env, propre, monkeypatch):
+    admin, h = compte(role="admin")
+    envoyes = _smtp(client, h, env, monkeypatch)
+    m = client.post("/api/admin/email/apps/app/modeles", headers=h, json={"cle": "lien_magique", "langue": "fr"}).json()
+    url = f"/api/admin/email/apps/app/modeles/{m['id']}/tester"
+    r = client.post(url, headers=h, json={"destinataire": "testeur@exemple.test"})
+    assert r.status_code == 200 and r.json()["destinataire"] == "testeur@exemple.test" and envoyes[-1]["To"] == "testeur@exemple.test"
+    assert envoyes[-1]["Subject"].startswith("[Essai] ")
+    assert client.post(url, headers=h, json={}).json()["destinataire"] == admin
+    assert client.post(url, headers=h, json={"destinataire": "faux"}).status_code == 422
+
+
 def test_lien_magique_template_et_duree_propres_a_chaque_application(client, compte, env, propre, monkeypatch):
     _, h = compte(role="admin")
     env(URL_ESPACE_MARKETPLACE=MP)

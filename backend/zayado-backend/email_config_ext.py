@@ -822,13 +822,18 @@ def install_email_config(g: dict) -> None:
         await rafraichir(db, ttl=0)
         return {"ok": ok, "message": message, "config": await _vue(db)}
 
+    class EssaiIn(BaseModel):
+        destinataire: str = Field(default="", max_length=255)
+
     @api.post("/admin/email/tester")
-    async def email_tester(db: AsyncSession = Depends(get_db), _r=admin):
-        """Envoie un e-mail d'essai à l'administrateur connecté, par le fournisseur choisi."""
+    async def email_tester(body: Optional[EssaiIn] = None, db: AsyncSession = Depends(get_db), _r=admin):
+        """Envoie un e-mail d'essai par le fournisseur choisi : au destinataire indiqué, sinon à l'administrateur connecté."""
         await rafraichir(db, ttl=0)
-        a = await _email(db, _uid())
+        a = ((body.destinataire if body else "") or "").strip().lower() or await _email(db, _uid())
         if not a:
             raise HTTPException(400, "Adresse de l'administrateur introuvable.")
+        if not _EMAIL.match(a):
+            raise HTTPException(422, "Adresse du destinataire de test invalide.")
         f, m = selection()
         nom = "automatique (Brevo, puis relais)" if f == AUTOMATIQUE else f"{FOURNISSEURS[f]['libelle']} ({LIBELLES_MODE[m]})"
         html = (f"<p>Bonjour,</p><p>Cet e-mail d'essai a été envoyé par Zayado avec le fournisseur <b>{nom}</b>.</p>"

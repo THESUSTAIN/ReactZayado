@@ -573,15 +573,18 @@ def install_email_modeles(g: dict) -> None:
 
     class TesterIn(BaseModel):
         version: str = Field(default="brouillon", max_length=10)  # brouillon | publiee
+        destinataire: str = Field(default="", max_length=255)    # facultatif : sinon l'administrateur connecté
 
     @api.post("/admin/email/apps/{application}/modeles/{mid}/tester")
     async def email_modele_tester(application: str, mid: str, body: TesterIn, db: AsyncSession = Depends(get_db), _r=admin):
-        """Envoie le template (valeurs d'exemple) à l'administrateur connecté, avec les paramètres de cette application."""
+        """Envoie le template (valeurs d'exemple) au destinataire indiqué, sinon à l'administrateur connecté."""
         a = _app(application)
         m = await _modele(db, a, mid)
-        dest = await _email_de(db, _uid())
+        dest = body.destinataire.strip().lower() or await _email_de(db, _uid())
         if not dest:
             raise HTTPException(400, "Adresse de l'administrateur introuvable.")
+        if not _EMAIL.match(dest):
+            raise HTTPException(422, "Adresse du destinataire de test invalide.")
         params = await parametres(a, db)
         contenu = {"sujet": m.sujet, "html": m.html, "texte": m.texte, "envelopper": m.envelopper}
         if body.version == "publiee":
