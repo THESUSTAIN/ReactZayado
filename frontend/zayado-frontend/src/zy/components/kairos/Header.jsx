@@ -38,7 +38,7 @@ import NotifsAppareil from "./NotifsAppareil";
 import { openChat } from "./GlobalChat";
 import { startTour } from "./GuidedTour";
 import { apiGet } from "@/lib/api";
-import { MenuAvatar, RechercheGlobale, SelecteurEspace } from "@/components/vision/menus";
+import { MenuAvatar, RechercheGlobale, SelecteurEspace, AccesMarketplace } from "@/components/vision/menus";
 
 const THEME_KEY = "kairos_theme";
 
@@ -458,6 +458,7 @@ export function Header({ variante = "complet" } = {}) {
         </button>
         <RechercheGlobale />
         <SelecteurEspace className="ml-auto hidden md:inline-flex" />
+        <AccesMarketplace className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0" data-testid="header-actions">{blocActions}</div>
         <MenuAvatar prenom={user.firstName || ""} offre={planHeader ? NOMS_OFFRES[planHeader] || "" : ""} />
       </div>

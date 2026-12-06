@@ -693,3 +693,8 @@ body.theme-clair .verre, body.theme-clair .verre-haut, body.theme-clair .glass {
 .legal-clair .bg-white\/\[0\.04\] { background-color: #FFFFFF !important; box-shadow: 0 2px 14px -8px rgba(31, 42, 68, 0.12); }
 .legal-clair h1, .legal-clair h2 { letter-spacing: -0.01em; }
 .legal-clair a:not([class*="text-"]) { color: #8A7258; }
+
+/* CTA « Accéder à la Marketplace » : bouton plein, bleu Zayado, repérable au premier coup d'œil. */
+.acces-marketplace { align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #294174; color: #FFFFFF; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 4px 14px rgba(13,31,56,.25); transition: filter .18s, transform .18s; }
+.acces-marketplace:hover { filter: brightness(1.12); transform: translateY(-1px); color: #FFFFFF; }
+body.theme-clair .acces-marketplace { background: #294174; color: #FFFFFF; border-color: transparent; }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { FeuillePlus, MenuAvatar, RechercheGlobale, SelecteurEspace, useMoi } from "@/components/vision/menus";
+import { FeuillePlus, MenuAvatar, RechercheGlobale, SelecteurEspace, AccesMarketplace, useMoi } from "@/components/vision/menus";
 import { Header as EnteteZayado } from "@/zy/components/kairos/Header";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -181,6 +181,7 @@ export function BarreHaute({ prenom, offre }: { prenom: string; offre: string })
       </Link>
       <RechercheGlobale />
       <SelecteurEspace className="ml-auto hidden md:inline-flex" />
+      <AccesMarketplace className="hidden md:inline-flex" />
       {/* Check-in, chat et cloche : les mêmes partout. */}
       <EnteteZayado variante="actions" />
       <MenuAvatar prenom={prenom} offre={offre} />

@@ -92,6 +92,12 @@ export function MenuAdmin({ titre, sousTitre, items, actif, onChange, iconesGrou
       </nav>
 
       <div className="mt-2 space-y-1 px-2 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+        {/* Accès Marketplace : bouton mis en avant, toujours visible en tête du bas de menu. */}
+        <button onClick={allerMarketplace} data-testid="pro-menu-marketplace"
+                className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold shadow-md transition hover:brightness-105"
+                style={{ background: "linear-gradient(135deg,#C9A96A,#DEC2A3)", color: "#1F2A44" }}>
+          <ShoppingBag size={18} /><span>Accéder à la Marketplace</span>
+        </button>
         {connecte && moi && (
           <div className="flex items-center gap-3 px-2 py-2" data-testid="pro-menu-user">
             <div
@@ -109,9 +115,6 @@ export function MenuAdmin({ titre, sousTitre, items, actif, onChange, iconesGrou
         <button onClick={basculerTheme} data-testid="pro-theme" className="pro-nav-item w-full">
           {theme === "clair" ? <Moon size={18} /> : <Sun size={18} />}
           <span className="text-sm">{theme === "clair" ? "Mode sombre" : "Mode clair"}</span>
-        </button>
-        <button onClick={allerMarketplace} data-testid="pro-menu-marketplace" className="pro-nav-item w-full">
-          <ShoppingBag size={18} /><span className="text-sm">Accéder à la Marketplace</span>
         </button>
         {retour && (
           <button onClick={() => (retour.href ? window.location.assign(retour.href) : navigate(retour.to))} data-testid="pro-menu-retour" className="pro-nav-item w-full">

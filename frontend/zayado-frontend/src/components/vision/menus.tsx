@@ -228,6 +228,7 @@ export function FeuillePlus({ ouverte, onFermer, exclure = [] }: { ouverte: bool
             </Link>
           ) : null}
           {!q ? <SelecteurEspace className="fp-espace flex w-full justify-between [&>a]:flex-1 [&>a]:justify-center" /> : null}
+          {!q ? <AccesMarketplace pleineLargeur /> : null}
           {!q ? (
             <section className="fp-section" data-testid="plus-favoris">
               <div className="flex items-center justify-between">
@@ -371,6 +372,21 @@ export function useEspaces() {
     ...(admin ? [{ cle: "admin", nom: "Admin", chemin: "/admin", actif: pathname.startsWith("/admin"), Icone: Shield, verrou: false }] : []),
   ];
   return espaces;
+}
+
+/** CTA « Accéder à la Marketplace » : toujours visible, à côté des espaces (ordinateur) et dans le menu « Plus » (téléphone).
+    /auth/vers/marketplace ouvre la Marketplace avec la session en cours (code à usage unique), sans nouvelle connexion. */
+export function AccesMarketplace({ className = "", pleineLargeur = false }: { className?: string; pleineLargeur?: boolean }) {
+  return (
+    <Link to="/auth/vers/marketplace" data-testid={pleineLargeur ? "acces-marketplace-menu" : "acces-marketplace"}
+      title="Accéder à la Marketplace" aria-label="Accéder à la Marketplace"
+      className={`acces-marketplace ${pleineLargeur ? "flex w-full justify-center" : className ? "" : "inline-flex"} ${className}`}>
+      <Store className="size-4" />
+      {pleineLargeur ? <span>Accéder à la Marketplace</span> : (
+        <><span className="hidden xl:inline">Accéder à la Marketplace</span><span className="xl:hidden">Marketplace</span></>
+      )}
+    </Link>
+  );
 }
 
 export function SelecteurEspace({ className = "" }: { className?: string }) {
