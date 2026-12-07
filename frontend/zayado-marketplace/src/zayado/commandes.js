@@ -1,7 +1,7 @@
 /** Commandes de la marketplace : appels à l'API Zayado (marketplace_commandes_ext). */
 import http from '~/services/httpService';
 
-export const ETAPES = { attente_paiement: 'En attente de paiement', a_preparer: 'En préparation', expediee: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' };
+export const ETAPES = { attente_paiement: 'En attente de paiement', a_preparer: 'En préparation', expediee: 'Expédiée', livree: 'Livrée', annulee: 'Annulée', remboursee: 'Remboursée' };
 
 export async function configuration() {
     const { data } = await http.get('/catalogue/configuration');

@@ -51,7 +51,8 @@ QUANTITE_MAX = 99
 ETAPES = ("a_preparer", "expediee", "livree")
 STATUTS_COMMANDE = {"pending": "En attente de paiement", "open": "En attente de paiement", "paid": "Payée",
                     "failed": "Paiement refusé", "canceled": "Paiement annulé", "expired": "Paiement expiré",
-                    "a_verifier": "Paiement à vérifier par Zayado"}
+                    "a_verifier": "Paiement à vérifier par Zayado",
+                    "refunded": "Remboursée", "partially_refunded": "Remboursée en partie"}
 TAUX_COMMISSION_DEFAUT = 15.0  # identique à vendeur_dokan_ext.TAUX_DEFAUT (taux par défaut de la plateforme)
 
 
@@ -261,7 +262,8 @@ def install_marketplace_commandes(g: dict) -> None:
 
     async def _ventes_vendeur(db, uid: str, **_) -> list:
         rows = (await db.execute(select(MarketplaceLigne).where(MarketplaceLigne.vendeur_id == uid,
-                                                                MarketplaceLigne.payee_le.is_not(None)))).scalars()
+                                                                MarketplaceLigne.payee_le.is_not(None),
+                                                                MarketplaceLigne.statut != "remboursee"))).scalars()
         res = []
         for l in rows:
             montant = float(l.total) + float(l.frais_port or 0)
@@ -445,7 +447,8 @@ def install_marketplace_commandes(g: dict) -> None:
             raise HTTPException(422, "Étape inconnue.")
         lignes = (await db.execute(select(MarketplaceLigne).where(MarketplaceLigne.commande_id == cid,
                                                                   MarketplaceLigne.vendeur_id == u.id,
-                                                                  MarketplaceLigne.payee_le.is_not(None)))).scalars().all()
+                                                                  MarketplaceLigne.payee_le.is_not(None),
+                                                                  MarketplaceLigne.statut != "remboursee"))).scalars().all()
         if not lignes:
             raise HTTPException(404, "Commande introuvable.")
         # Services seuls : « expédiée » se lit « en cours », sans transporteur ; « livrée » se lit « réalisée ».

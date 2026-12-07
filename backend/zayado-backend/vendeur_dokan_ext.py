@@ -24,7 +24,7 @@ from services_partages.socle.contexte import uid_courant as _uid
 from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 from services_partages.socle.db import Base, get_db
 from services_partages.socle.temps import utcnow
-from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, vendeur_actif
+from marketplace_acces_ext import MarketplaceProfil, admin_marketplace, journaliser, vendeur_actif
 
 PAYEES = ("paid", "partially_refunded")
 ETAPES = ("preparee", "expediee", "livree")
@@ -431,13 +431,17 @@ def install_vendeur_dokan(g: dict) -> None:
 
     @api.put("/admin/vendeurs/commission")
     async def admin_taux_defaut(body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
-        await _set_param(db, "commission_defaut", body.taux if body.taux is not None else TAUX_DEFAUT)
+        taux = body.taux if body.taux is not None else TAUX_DEFAUT
+        await _set_param(db, "commission_defaut", taux)
+        await journaliser(db, _uid(), "finances.commission_defaut", None, f"{float(taux):.2f} %")
         await db.commit()
         return {"ok": True}
 
     @api.put("/admin/vendeurs/{uid}/commission")
     async def admin_taux_vendeur(uid: str, body: TauxIn, db: AsyncSession = Depends(get_db), _r=Depends(_admin_mp)):
         await _set_param(db, f"commission:{uid}", body.taux)  # null = revenir au taux global
+        await journaliser(db, _uid(), "finances.commission_vendeur", uid,
+                          "taux global" if body.taux is None else f"{float(body.taux):.2f} %")
         await db.commit()
         return {"ok": True}
 
@@ -481,5 +485,7 @@ def install_vendeur_dokan(g: dict) -> None:
             await _notifier(db, r.user_id, "Reversement payé", f"{float(r.montant):.2f} € viré sur {r.iban_masque}.", f"reversement-paye-{r.id}")
         elif vers == "refuse":
             await _notifier(db, r.user_id, "Reversement refusé", r.note or "", f"reversement-refuse-{r.id}")
+        await journaliser(db, _uid(), f"finances.reversement_{action}", r.user_id,
+                          f"{float(r.montant):.2f} € · {r.note or ''}".strip(" ·"))
         await db.commit()
         return _rev(r)

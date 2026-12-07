@@ -30,7 +30,9 @@ def test_inventaire_identique_au_referentiel():
     #   messagerie directe (5) (2026-12-06)
     # + 11 routes : prise de rendez-vous des services (créneaux, réservation, agenda, absences, rendez-vous) (2026-12-06)
     # + GET /api/admin/marketplace/synthese (2026-12-07, tableau de bord de /espace-admin)
-    assert len(actuel["routes"]) == 761
+    # + 11 routes : gestionnaire d'entités de /espace-admin (comptes ×2, boutique ×2, commande ×3, portefeuille,
+    #   rendez-vous ×2, agenda vendeur) (2026-12-07)
+    assert len(actuel["routes"]) == 772
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)

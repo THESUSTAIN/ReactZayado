@@ -820,6 +820,22 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/boutiques/{bid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/boutiques/{bid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/boutiques/{bid}/{action}",
   "methodes": [
    "POST"
@@ -884,6 +900,30 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/commandes/{cid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/commandes/{cid}/lignes/{lid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/commandes/{cid}/rembourser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/journal",
   "methodes": [
    "GET"
@@ -897,6 +937,30 @@
    "GET"
   ],
   "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/portefeuilles/{uid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/rendez-vous",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/rendez-vous/{rid}/statut",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_admin_ext"
  },
  {
   "acces": "connecte",
@@ -916,6 +980,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/utilisateurs",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/utilisateurs/{uid}",
   "methodes": [
    "GET"
@@ -924,11 +996,27 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/utilisateurs/{uid}/compte",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_admin_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/vendeurs",
   "methodes": [
    "GET"
   ],
   "module": "marketplace_acces_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/vendeurs/{uid}/agenda",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_admin_ext"
  },
  {
   "acces": "connecte",

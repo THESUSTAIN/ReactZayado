@@ -1,0 +1,357 @@
+/*
+ * Administration de la Marketplace (/espace-admin) — mise en page du modèle « Martfury Admin » (nouthemes,
+ * martfury-admin-react-3.0.0 : .martfury-admin › .ps-main › .ps-main__sidebar / .ps-main__wrapper, header--dashboard,
+ * ps-card, ps-items-listing) reprise aux couleurs Zayado. Tout est préfixé par .martfury-admin : aucune règle
+ * ne touche la vitrine (qui partage les noms .ps-* du thème Martfury).
+ * La racine HTML de la vitrine est à 62.5 % : toutes les tailles sont en px.
+ */
+$zy-navy: #0f1b3a;
+$zy-navy-2: #18264d;
+$zy-primaire: #294174;
+$zy-or: #dec2a3;
+$zy-or-fonce: #b8956c;
+$zy-fond: #f4f6fb;
+$zy-texte: #4a5368;
+$zy-titre: #0f1b3a;
+$zy-bord: #e3e8f2;
+
+.martfury-admin {
+    font-size: 14px;
+    line-height: 1.6;
+    color: $zy-texte;
+    background-color: $zy-fond;
+    min-height: 100vh;
+
+    h1, h2, h3, h4, h5 {
+        color: $zy-titre;
+        font-weight: 600;
+    }
+    h3 { font-size: 22px; }
+    h4 { font-size: 17px; }
+    a { color: $zy-primaire; }
+
+    // ── Cadre : barre latérale fixe + contenu (modèle .ps-main) ──
+    .ps-main {
+        padding-top: 60px;
+
+        .ps-main__sidebar { display: none; }
+        .ps-main__wrapper { padding: 24px 16px; min-width: 0; }
+
+        @media screen and (min-width: 1200px) {
+            display: flex;
+            align-items: stretch;
+            padding-top: 0;
+            min-height: 100vh;
+            padding-left: 280px;
+
+            .ps-main__sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                display: block;
+                width: 280px;
+                height: 100%;
+                padding: 28px 0 24px 20px;
+                background-color: $zy-navy;
+                overflow-y: auto;
+                z-index: 20;
+            }
+            .ps-main__wrapper { flex: 1; padding: 30px 40px; }
+        }
+        @media screen and (min-width: 1680px) {
+            .ps-main__wrapper { padding: 44px 64px; }
+        }
+    }
+
+    // ── Barre latérale (modèle .ps-sidebar) ──
+    .ps-sidebar {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        color: rgba(#fff, 0.75);
+
+        .ps-sidebar__top { padding-right: 20px; margin-bottom: 26px; }
+        .ps-sidebar__content { flex: 1; }
+        .ps-sidebar__footer {
+            padding: 18px 20px 0 0;
+            margin-top: 24px;
+            border-top: 1px solid rgba(#fff, 0.1);
+        }
+    }
+
+    .ps-block--user-wellcome {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+
+        .ps-block__left img { width: 44px; height: 44px; object-fit: contain; }
+        .ps-block__avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: $zy-or;
+            color: $zy-navy;
+            font-weight: 700;
+        }
+        p { margin: 0; color: rgba(#fff, 0.6); font-size: 13px; line-height: 1.3; }
+        strong { display: block; color: #fff; font-size: 16px; font-weight: 600; word-break: break-all; }
+    }
+
+    .ps-block--earning-count {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(#fff, 0.06);
+        small { color: rgba(#fff, 0.6); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+        h3 { margin: 2px 0 0; color: $zy-or; font-size: 24px; }
+    }
+
+    .zy-admin-menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            a, button {
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                width: 100%;
+                padding: 11px 16px;
+                border: 0;
+                border-radius: 10px 0 0 10px;
+                background: transparent;
+                color: rgba(#fff, 0.75);
+                font-size: 15px;
+                font-weight: 500;
+                text-align: left;
+                cursor: pointer;
+                transition: background 0.2s, color 0.2s;
+                i { font-size: 18px; width: 20px; text-align: center; }
+                .menu__compteur {
+                    margin-left: auto;
+                    margin-right: 12px;
+                    min-width: 22px;
+                    padding: 0 7px;
+                    border-radius: 11px;
+                    background: $zy-or;
+                    color: $zy-navy;
+                    font-size: 12px;
+                    font-weight: 700;
+                    text-align: center;
+                }
+                &:hover { color: #fff; background: rgba(#fff, 0.06); }
+            }
+            &.active > a {
+                color: $zy-navy;
+                background: $zy-fond;
+                font-weight: 600;
+                i { color: $zy-primaire; }
+            }
+        }
+        &.zy-admin-menu--secondaire li a { font-size: 13px; padding: 8px 16px; }
+    }
+
+    // ── En-tête de page (modèle header--dashboard) ──
+    .header--dashboard {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 30px;
+
+        .header__left {
+            h3 { margin: 0; }
+            p { margin: 2px 0 0; color: #8a93a8; }
+        }
+        .header__right { display: flex; align-items: center; gap: 18px; }
+        .header__site-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: $zy-titre;
+            text-transform: uppercase;
+            font-size: 13px;
+            i { font-size: 18px; }
+            &:hover { color: $zy-primaire; }
+        }
+    }
+
+    .zy-admin-entete-mobile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 60px;
+        padding: 0 16px;
+        background: $zy-navy;
+        color: #fff;
+        button { border: 0; background: transparent; color: #fff; font-size: 22px; cursor: pointer; }
+        img { max-height: 32px; }
+        @media screen and (min-width: 1200px) { display: none; }
+    }
+
+    .ps-drawer--mobile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1100;
+        width: 300px;
+        max-width: 90vw;
+        height: 100%;
+        padding: 24px 0 24px 16px;
+        background: $zy-navy;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        &.active { transform: translateX(0); }
+    }
+    .zy-admin-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        background: rgba(#000, 0.5);
+    }
+
+    // ── Cartes et listes (modèle ps-card, ps-items-listing) ──
+    .ps-card {
+        margin-bottom: 24px;
+        padding: 22px 24px;
+        border: 1px solid $zy-bord;
+        border-radius: 14px;
+        background: #fff;
+
+        .ps-card__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            h4 { margin: 0; }
+        }
+        .ps-card__footer { margin-top: 16px; }
+    }
+
+    .ps-block--stat {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 100%;
+        padding: 20px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid $zy-bord;
+
+        .ps-block__left span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba($zy-primaire, 0.1);
+            color: $zy-primaire;
+            i { font-size: 22px; }
+        }
+        &.or .ps-block__left span { background: rgba($zy-or, 0.35); color: $zy-or-fonce; }
+        .ps-block__content {
+            p { margin: 0; color: #8a93a8; font-size: 13px; font-weight: 500; }
+            h4 { margin: 0; font-size: 24px; }
+            small { display: block; color: #8a93a8; font-size: 12px; }
+        }
+    }
+
+    .ps-items-listing {
+        .ps-section__header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .ps-section__filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .ps-section__actions { display: flex; gap: 10px; }
+        .ps-section__footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            p { margin: 0; }
+        }
+    }
+
+    // Tableaux (modèle ps-table) appliqués aux tableaux antd
+    .ant-table {
+        font-size: 14px;
+        .ant-table-thead > tr > th { color: #8a93a8; background: #fff; font-weight: 500; }
+        .ant-table-tbody > tr:nth-child(even) > td { background: #f6f8fc; }
+    }
+
+    .zy-statut {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 20px;
+        white-space: nowrap;
+        background: #eef1f7;
+        color: $zy-texte;
+        &.success { background: #e3f7ef; color: #11845b; }
+        &.warning { background: #fff4de; color: #a26600; }
+        &.danger { background: #fde8ea; color: #c22433; }
+        &.info { background: #e6edfb; color: $zy-primaire; }
+        &.or { background: rgba($zy-or, 0.4); color: #7a5a35; }
+    }
+
+    .zy-admin-fiche {
+        dl { margin: 0; }
+        .zy-admin-ligne {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 0;
+            border-bottom: 1px dashed $zy-bord;
+            &:last-child { border-bottom: 0; }
+            dt { color: #8a93a8; font-weight: 500; }
+            dd { margin: 0; text-align: right; color: $zy-titre; word-break: break-word; }
+        }
+    }
+
+    .zy-admin-journal {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        li {
+            padding: 8px 0 8px 14px;
+            border-left: 2px solid $zy-bord;
+            position: relative;
+            &:before {
+                content: '';
+                position: absolute;
+                left: -5px;
+                top: 14px;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: $zy-or;
+            }
+            small { display: block; color: #8a93a8; }
+        }
+    }
+
+    .zy-admin-vide { padding: 24px 0; color: #8a93a8; text-align: center; }
+
+    .ant-btn-primary:not(:disabled) { background: $zy-primaire; }
+}

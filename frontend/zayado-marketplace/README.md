@@ -16,13 +16,22 @@ Next.js 15 (App Router) · React 19 · Ant Design 6 · Redux Toolkit · SCSS.
 | Vendre sur Zayado | `/vendor/become-a-vendor`, `/vendor/onboarding` | `POST /api/marketplace/vendeur/demande` |
 | Espace client (profil CLIENT) | `/espace-client` (tableau de bord), `/account/*` | commandes, rendez-vous, messages (`/api/marketplace/*`) |
 | Espace vendeur (profil VENDEUR, déplacé de Zayado App) | `/espace-vendeur?onglet=…` | `/api/vendeur/*` |
-| Espace administrateur (ADMIN Marketplace) | `/espace-admin` | `/api/admin/marketplace/*` |
+| Espace administrateur (ADMIN Marketplace) | `/espace-admin`, `/espace-admin/{utilisateurs,boutiques,commandes,portefeuilles,rendez-vous,journal}[/{id}]` | `/api/admin/marketplace/*`, `/api/admin/vendeurs/*` |
+| Nouveautés par e-mail | toutes les pages | `POST /api/leads` (source `marketplace-newsletter`) |
 
 Les trois espaces sont gardés par `src/zayado/GardeEspace.jsx` (droits lus dans `GET /api/marketplace/moi` → `tableaux_de_bord` ;
 sans session : connexion puis retour ; sans droit : accueil) et chaque API revérifie le profil côté serveur.
 Les espaces pro (`src/espace-pro`) utilisent Tailwind 4, confiné à l'élément `.zy-pro` par `postcss/portee-zy-pro.js` :
 la vitrine Martfury n'en reçoit aucun style.
-| Nouveautés par e-mail | toutes les pages | `POST /api/leads` (source `marketplace-newsletter`) |
+
+**Administration** (`src/espace-pro/admin`, `src/app/espace-admin`) : mise en page du modèle *Martfury Admin*
+(`templete/.../martfury-admin-react-3.0.0` : barre latérale fixe, `header--dashboard`, `ps-card`, `ps-items-listing`)
+reprise aux couleurs Zayado dans `martfury-admin.scss`, entièrement préfixée par `.martfury-admin`. Un seul cadre
+(`CadreAdmin.jsx`, garde ADMIN Marketplace) pour toutes les sous-pages, tableaux et fenêtres antd. Gestionnaire
+d'entités : utilisateurs (création, suspension du compte, accès client, décisions vendeur, rôle admin, historique),
+boutiques (fiche, modification, suspension, produits et commandes), commandes (paiement, étape de chaque ligne,
+remboursement enregistré : le virement retour se fait chez le prestataire), portefeuilles (soldes, taux de commission,
+retraits, historique par vendeur), rendez-vous (statut, annulation avec motif, agenda du vendeur), journal d'activité.
 
 **Commande** (`marketplace_commandes_ext.py`) : le serveur relit chaque produit (en ligne, vendeur actif, stock),
 recalcule prix et frais de port, crée UNE commande (`commerce_orders`, kind `marketplace`) et une ligne par produit
