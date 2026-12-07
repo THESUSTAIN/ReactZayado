@@ -922,6 +922,16 @@
     "nullable": false,
     "type": "DATETIME"
    },
+   "geo_faq": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "geo_resume": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
    "id": {
     "cle": true,
     "nullable": false,
@@ -956,6 +966,21 @@
     "cle": false,
     "nullable": false,
     "type": "VARCHAR(500)"
+   },
+   "seo_image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "seo_indexer": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "seo_mots_cles": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
    },
    "seo_titre": {
     "cle": false,
@@ -1142,6 +1167,16 @@
     "nullable": false,
     "type": "BOOLEAN"
    },
+   "geo_faq": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "geo_resume": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
    "id": {
     "cle": true,
     "nullable": false,
@@ -1166,6 +1201,21 @@
     "cle": false,
     "nullable": false,
     "type": "VARCHAR(500)"
+   },
+   "seo_image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "seo_indexer": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "seo_mots_cles": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
    },
    "seo_titre": {
     "cle": false,
@@ -1197,6 +1247,41 @@
   "index": [
    "ix_cms_pages_slug",
    "ix_cms_pages_statut"
+  ]
+ },
+ "cms_redirections": {
+  "application": "zayado",
+  "colonnes": {
+   "cible_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cible_type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "source": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_redirections_cible_id",
+   "ix_cms_redirections_source"
   ]
  },
  "cms_versions": {

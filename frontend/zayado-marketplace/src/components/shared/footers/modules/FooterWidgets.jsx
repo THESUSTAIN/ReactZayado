@@ -48,19 +48,19 @@ const FooterWidgets = () => (
             <h4 className="widget-title">Zayado</h4>
             <ul className="ps-list--link">
                 <li>
-                    <Link href="/page/a-propos">À propos</Link>
+                    <Link href="/a-propos">À propos</Link>
                 </li>
                 <li>
                     <Link href="/blog">Le blog</Link>
                 </li>
                 <li>
-                    <Link href="/page/comment-fonctionne-zayado">Comment fonctionne la marketplace</Link>
+                    <Link href="/comment-fonctionne-zayado">Comment fonctionne la marketplace</Link>
                 </li>
                 <li>
-                    <Link href="/page/faq">Questions fréquentes</Link>
+                    <Link href="/faq">Questions fréquentes</Link>
                 </li>
                 <li>
-                    <Link href="/page/contact">Contact</Link>
+                    <Link href="/contact">Contact</Link>
                 </li>
             </ul>
         </aside>

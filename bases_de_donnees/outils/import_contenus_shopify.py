@@ -109,9 +109,15 @@ MODELE_SANS_PAGE = {
 ALIAS_PAGES = {"vision-act": "visionact", "diagnostic": "testez-votre-projet",
                # la lettre « Les Notes de la maison » = la rubrique du même nom dans le blog (articles « note »)
                "notes-de-la-maison": "/blog?categorie=notes-de-la-maison"}
+# Premier segment des routes de la vitrine (= ADRESSES_RESERVEES de marketplace_cms_ext) : jamais une page du CMS.
+ROUTES_VITRINE = {
+    "account", "api", "auth", "blog", "category", "espace-admin", "espace-client", "espace-vendeur", "login",
+    "page", "product", "search", "shop", "store", "stores", "vendor", "static", "_next", "favicon-ico",
+    "robots-txt", "sitemap-xml", "admin", "app",
+}
 POLITIQUES = {
-    "legal-notice": "/page/mentions-legales", "terms-of-service": "/page/cgu-marketplace",
-    "refund-policy": "/page/livraison-retours", "shipping-policy": "/page/livraison-retours",
+    "legal-notice": "/mentions-legales", "terms-of-service": "/cgu-marketplace",
+    "refund-policy": "/livraison-retours", "shipping-policy": "/livraison-retours",
     "privacy-policy": "https://app.zayado.net/legal/confidentialite",
 }
 
@@ -202,7 +208,7 @@ class Contexte:
                 elif h in PAGE_FONCTIONNELLE:
                     out = PAGE_FONCTIONNELLE[h]
                 else:
-                    out = f"/page/{PAGE_EXISTANTE.get(h, h)}"
+                    out = f"/{PAGE_EXISTANTE.get(h, h)}"
                     if h == "contact" and requete:
                         out += "?" + requete
             elif chemin in ("/blogs/journal", "/blogs/journal/"):
@@ -210,9 +216,9 @@ class Contexte:
             elif re.match(r"^/blogs/journal/tagged/([^/]+)$", chemin):
                 out = "/blog?tag=" + chemin.rsplit("/", 1)[1]
             elif re.match(r"^/blogs/journal/([^/]+)$", chemin):
-                out = "/blog/" + chemin.rsplit("/", 1)[1]
+                out = "/" + chemin.rsplit("/", 1)[1]
             elif re.match(r"^/policies/([^/]+)$", chemin):
-                out = POLITIQUES.get(chemin.rsplit("/", 1)[1], "/page/mentions-legales")
+                out = POLITIQUES.get(chemin.rsplit("/", 1)[1], "/mentions-legales")
             elif chemin in ("/account", "/account/"):
                 out = "/espace-client"
             elif chemin == "/":
@@ -699,7 +705,7 @@ def principal(source: str) -> dict:
                       "seo_titre": titre[:255], "seo_description": seo_description(contenu),
                       "statut": "publie" if publie else "brouillon", "systeme": slug in PAGE_EXISTANTE.values(),
                       "publie_le": sql_date(r["Date de publication"]) if publie else None, "origine": f"/pages/{h}"})
-        ligne.update({"cas": "existante" if h in PAGE_EXISTANTE else "nouvelle", "marketplace": f"/page/{slug}",
+        ligne.update({"cas": "existante" if h in PAGE_EXISTANTE else "nouvelle", "marketplace": f"/{slug}",
                       "caracteres": len(contenu)})
         inventaire_pages.append(ligne)
 
@@ -758,7 +764,7 @@ def principal(source: str) -> dict:
         " ".join(ctx.lien(u) for m in menus for u in urls_menus(m["items"]))
     for p in pages:
         if p["statut"] is None:
-            lie = f"/page/{p['slug']})" in textes_publies or re.search(rf"/page/{re.escape(p['slug'])}(\s|$|\?)", textes_publies)
+            lie = re.search(rf"(^|[\s(])/{re.escape(p['slug'])}([\s)?#]|$)", textes_publies)
             p["statut"] = "publie" if lie else "brouillon"
             p["publie_le"] = "2026-12-05 12:00:00" if lie else None
             for o in modeles_orphelins:
@@ -770,9 +776,8 @@ def principal(source: str) -> dict:
     for x in pages + articles:
         for u in re.findall(r"\]\((/[^)\s]*)\)", x["contenu"]):
             chemin = u.split("?")[0].split("#")[0]
-            m = re.match(r"^/page/([^/]+)$", chemin)
-            m2 = re.match(r"^/blog/([^/]+)$", chemin)
-            if (m and m.group(1) not in {p["slug"] for p in pages}) or (m2 and m2.group(1) not in ctx.articles_connus):
+            m = re.match(r"^/([^/]+)$", chemin)
+            if m and m.group(1) not in ROUTES_VITRINE and m.group(1) not in {p["slug"] for p in pages} | ctx.articles_connus:
                 casses.setdefault(u, set()).add(x["slug"])
 
     # ── Images : copie dans la vitrine ──
@@ -786,15 +791,15 @@ def principal(source: str) -> dict:
     redirections = []
     for r in pages_csv:
         h = r["URL de la page"].rstrip("/").rsplit("/", 1)[1]
-        redirections.append({"source": f"/pages/{h}", "destination": PAGE_FONCTIONNELLE.get(h) or f"/page/{PAGE_EXISTANTE.get(h, h)}"})
+        redirections.append({"source": f"/pages/{h}", "destination": PAGE_FONCTIONNELLE.get(h) or f"/{PAGE_EXISTANTE.get(h, h)}"})
     for nom, (slug, _) in MODELE_SANS_PAGE.items():
         if not any(x["source"] == f"/pages/{slug}" for x in redirections):
-            redirections.append({"source": f"/pages/{slug}", "destination": f"/page/{slug}"})
+            redirections.append({"source": f"/pages/{slug}", "destination": f"/{slug}"})
     for alias, cible in ALIAS_PAGES.items():
-        redirections.append({"source": f"/pages/{alias}", "destination": cible if cible.startswith("/") else f"/page/{cible}"})
+        redirections.append({"source": f"/pages/{alias}", "destination": cible if cible.startswith("/") else f"/{cible}"})
     redirections += [{"source": "/blogs/journal", "destination": "/blog"},
                      {"source": "/blogs/journal/tagged/:tag", "destination": "/blog?tag=:tag"},
-                     {"source": "/blogs/journal/:slug", "destination": "/blog/:slug"}]
+                     {"source": "/blogs/journal/:slug", "destination": "/:slug"}]
     redirections += [{"source": f"/policies/{k}", "destination": v} for k, v in POLITIQUES.items()]
     os.makedirs(os.path.dirname(FICHIER_REDIRECTIONS), exist_ok=True)
     with open(FICHIER_REDIRECTIONS, "w", encoding="utf-8", newline="\n") as f:
@@ -945,7 +950,7 @@ def ecrire_rapport(r: dict):
     w("| Modèle | Adresse Marketplace | Titre donné | Statut | Caractères |")
     w("|---|---|---|---|---|")
     for o in r["modeles_orphelins"]:
-        w(f"| {o['modele']} | /page/{o['slug']} | {o['titre']} | {o.get('statut', '')} | {o['caracteres']} |")
+        w(f"| {o['modele']} | /{o['slug']} | {o['titre']} | {o.get('statut', '')} | {o['caracteres']} |")
     w("")
     if r["modeles_non_utilises"]:
         w("Modèles du thème non repris (doublons ou outils interactifs sans texte) : "
@@ -976,10 +981,10 @@ def ecrire_rapport(r: dict):
         w("")
     w("## Adresses")
     w("")
-    w("- Pages : `/pages/{adresse}` (Shopify) → `/page/{adresse}` (Marketplace), même adresse sauf : "
-      + ", ".join(f"`/pages/{k}` → `/page/{v}`" for k, v in PAGE_EXISTANTE.items() if k != v)
-      + ", " + ", ".join(f"`/pages/{k}` → `{v if v.startswith('/') else '/page/' + v}`" for k, v in ALIAS_PAGES.items()) + ".")
-    w("- Articles : `/blogs/journal/{adresse}` → `/blog/{adresse}` ; `/blogs/journal` → `/blog` ; "
+    w("- Pages : `/pages/{adresse}` (Shopify) → `/{adresse}` (Marketplace, à la racine), même adresse sauf : "
+      + ", ".join(f"`/pages/{k}` → `/{v}`" for k, v in PAGE_EXISTANTE.items() if k != v)
+      + ", " + ", ".join(f"`/pages/{k}` → `{v if v.startswith('/') else '/' + v}`" for k, v in ALIAS_PAGES.items()) + ".")
+    w("- Articles : `/blogs/journal/{adresse}` → `/{adresse}` (à la racine) ; `/blogs/journal` → `/blog` ; "
       "`/blogs/journal/tagged/{tag}` → `/blog?tag={tag}`.")
     w("- Les anciennes adresses Shopify sont redirigées (308) par la vitrine : "
       "`frontend/zayado-marketplace/src/zayado/cms/redirections-shopify.json`, lu par `next.config.js`.")

@@ -1,10 +1,11 @@
 'use client';
 /**
  * Briques du CMS de /espace-admin : champ image (adresse ou envoi via POST /vendeur/images), éditeur de contenu avec
- * aperçu (même rendu que la vitrine), liste des versions avec restauration, conversions de dates.
+ * aperçu (même rendu que la vitrine), bloc « Référencement SEO / GEO » avec baguettes magiques (IA), liste des
+ * versions avec restauration, conversions de dates.
  */
 import React, { useRef, useState } from 'react';
-import { Button, Input, Popconfirm, Segmented, message } from 'antd';
+import { Button, Form, Input, Popconfirm, Segmented, Switch, Tooltip, message } from 'antd';
 import { call } from '~/espace-pro/lib/api';
 import ContenuCms, { AIDE_BALISAGE } from '~/zayado/ContenuCms';
 import { date } from '../commun';
@@ -147,4 +148,129 @@ export async function agir(promesse, succes) {
         message.error(e.message);
         return null;
     }
+}
+
+/** Valeurs vides du bloc SEO / GEO (formulaires de page et d'article). */
+export const SEO_VIDE = { seo_titre: '', seo_description: '', seo_mots_cles: '', seo_image: '', seo_indexer: true, geo_resume: '', geo_faq: [] };
+
+const CHAMPS_IA = ['seo_titre', 'seo_description', 'seo_mots_cles', 'geo_resume', 'geo_faq'];
+
+/** Longueur conseillée d'un champ : vert dans la cible, orange en dehors. */
+function Jauge({ valeur, min, max }) {
+    const n = (valeur || '').length;
+    const ok = n >= min && n <= max;
+    return (
+        <small className={`zy-seo-jauge ${n === 0 ? '' : ok ? 'ok' : 'hors'}`}>
+            {n} caractère{n > 1 ? 's' : ''} · conseillé {min} à {max}
+        </small>
+    );
+}
+
+/**
+ * Bloc « Référencement SEO / GEO » d'un formulaire antd (page ou article). Chaque baguette demande à l'IA
+ * (POST /admin/marketplace/cms/ia/seo, à partir du titre et du contenu en cours) et remplit son champ ;
+ * « Tout remplir » remplit tout le bloc. Rien n'est enregistré avant « Enregistrer ».
+ */
+export function BlocSeoGeo({ form, type, adresseDeBase = '/', surChangement }) {
+    const [envoi, setEnvoi] = useState('');
+    const valeurs = Form.useWatch((v) => v, form) || {};
+    const proposer = async (champs) => {
+        const v = form.getFieldsValue(true);
+        setEnvoi(champs.length > 1 ? 'tout' : champs[0]);
+        try {
+            const r = await call('/admin/marketplace/cms/ia/seo', 'POST', {
+                type, titre: v.titre || '', resume: v.resume || '', contenu: v.contenu || '', adresse: v.slug || '',
+            });
+            const maj = Object.fromEntries(champs.filter((c) => r[c] !== undefined && (c !== 'geo_faq' || r[c].length)).map((c) => [c, r[c]]));
+            form.setFieldsValue(maj);
+            surChangement?.();
+            message.success(champs.length > 1 ? 'Référencement proposé par l’IA : relisez puis enregistrez.' : 'Proposition de l’IA insérée.');
+        } catch (e) {
+            message.error(e.message);
+        } finally {
+            setEnvoi('');
+        }
+    };
+    const baguette = (champ, libelle) => (
+        <Tooltip title={`${libelle} : proposition de l'IA à partir du contenu`}>
+            <Button size="small" type="text" className="zy-baguette" loading={envoi === champ} disabled={!!envoi && envoi !== champ}
+                onClick={() => proposer([champ])} data-testid={`ia-${champ}`} aria-label={`Remplir « ${libelle} » avec l'IA`}>
+                {envoi === champ ? null : <i className="icon-magic-wand" />}
+            </Button>
+        </Tooltip>
+    );
+    const etiquette = (texte, champ) => (
+        <span className="zy-seo-etiquette">
+            {texte} {baguette(champ, texte)}
+        </span>
+    );
+    const adresse = `${adresseDeBase.replace(/\/$/, '')}/${valeurs.slug || '…'}`;
+    return (
+        <div className="zy-seo" data-testid="bloc-seo-geo">
+            <div className="zy-seo__entete">
+                <p>
+                    <strong>SEO</strong> : apparaître et donner envie de cliquer dans Google. <strong>GEO</strong> : être repris
+                    et cité par les assistants IA (ChatGPT, Perplexity, Gemini, Google AI Overviews).
+                </p>
+                <Button type="primary" ghost loading={envoi === 'tout'} disabled={!!envoi && envoi !== 'tout'} onClick={() => proposer(CHAMPS_IA)}
+                    icon={envoi === 'tout' ? null : <i className="icon-magic-wand" />} data-testid="ia-tout">
+                    Tout remplir avec l&apos;IA
+                </Button>
+            </div>
+
+            <div className="zy-seo__apercu" data-testid="apercu-google">
+                <small>Aperçu dans Google</small>
+                <span className="zy-seo__apercu-url">{adresse}</span>
+                <span className="zy-seo__apercu-titre">{valeurs.seo_titre || valeurs.titre || 'Titre de la page'}</span>
+                <span className="zy-seo__apercu-desc">{valeurs.seo_description || valeurs.resume || 'La description apparaît ici.'}</span>
+            </div>
+
+            <h5>Moteurs de recherche (SEO)</h5>
+            <Form.Item name="seo_titre" label={etiquette('Titre pour les moteurs', 'seo_titre')} extra={<Jauge valeur={valeurs.seo_titre} min={30} max={60} />}>
+                <Input maxLength={255} placeholder="Laissez vide pour reprendre le titre" data-testid="seo-titre" />
+            </Form.Item>
+            <Form.Item name="seo_description" label={etiquette('Description pour les moteurs', 'seo_description')} extra={<Jauge valeur={valeurs.seo_description} min={120} max={155} />}>
+                <Input.TextArea rows={2} maxLength={500} data-testid="seo-description" />
+            </Form.Item>
+            <Form.Item name="seo_mots_cles" label={etiquette('Mots-clés', 'seo_mots_cles')} extra="Expressions recherchées, séparées par des virgules.">
+                <Input maxLength={255} data-testid="seo-mots-cles" />
+            </Form.Item>
+            <Form.Item name="seo_image" label="Image de partage (réseaux sociaux)" extra="1200 × 630 conseillé. Vide : image de l'article ou image Zayado.">
+                <ChampImage testid="seo-image" />
+            </Form.Item>
+            <Form.Item name="seo_indexer" label="Indexation" valuePropName="checked">
+                <Switch checkedChildren="Visible dans les moteurs" unCheckedChildren="Masquée (noindex)" data-testid="seo-indexer" />
+            </Form.Item>
+
+            <h5>Assistants IA (GEO)</h5>
+            <Form.Item name="geo_resume" label={etiquette('En bref', 'geo_resume')}
+                extra="2 à 4 phrases qui répondent directement à la question du lecteur. Affiché en tête de la page et repris tel quel par les IA.">
+                <Input.TextArea rows={3} maxLength={2000} showCount data-testid="geo-resume" />
+            </Form.Item>
+            <div className="zy-seo-etiquette zy-seo__faq-titre">Questions fréquentes {baguette('geo_faq', 'Questions fréquentes')}</div>
+            <small className="zy-cms-aide" style={{ marginBottom: 10 }}>Affichées en bas de la page et publiées en données structurées FAQPage.</small>
+            <Form.List name="geo_faq">
+                {(lignes, { add, remove }) => (
+                    <div data-testid="geo-faq">
+                        {lignes.map(({ key, name }) => (
+                            <div key={key} className="zy-seo__faq">
+                                <Form.Item name={[name, 'question']} rules={[{ required: true, message: 'Question manquante' }]}>
+                                    <Input placeholder="Question" maxLength={300} />
+                                </Form.Item>
+                                <Form.Item name={[name, 'reponse']} rules={[{ required: true, message: 'Réponse manquante' }]}>
+                                    <Input.TextArea placeholder="Réponse" rows={2} maxLength={2000} />
+                                </Form.Item>
+                                <Button size="small" danger type="text" onClick={() => { remove(name); surChangement?.(); }}>Retirer</Button>
+                            </div>
+                        ))}
+                        {lignes.length < 12 ? (
+                            <Button size="small" onClick={() => { add({ question: '', reponse: '' }); surChangement?.(); }} data-testid="geo-faq-ajouter">
+                                <i className="icon-plus" /> Ajouter une question
+                            </Button>
+                        ) : null}
+                    </div>
+                )}
+            </Form.List>
+        </div>
+    );
 }

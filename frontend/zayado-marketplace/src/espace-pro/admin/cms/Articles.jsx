@@ -1,7 +1,8 @@
 'use client';
 /**
  * CMS · Blog : liste des articles et catégories d'articles (onglets), éditeur d'article avec aperçu, statut
- * (brouillon / publié / archivé), référencement et historique des versions avec restauration.
+ * (brouillon / publié / archivé), adresse libre à la racine du site (« /{adresse} »), bloc « Référencement SEO / GEO »
+ * avec baguettes IA et historique des versions avec restauration.
  * API : /admin/marketplace/cms/articles[/{aid}[/statut|/versions/{vid}/restaurer]] et /cms/categories-articles.
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -10,7 +11,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Col, Form, Input, InputNumber, Modal, Popconfirm, Row, Segmented, Select, Spin, Table, Tabs } from 'antd';
 import { call } from '~/espace-pro/lib/api';
 import { Badge, Carte, EnTete, Fiche, date, useApi } from '../commun';
-import { ChampImage, EditeurContenu, Versions, agir } from './outils';
+import { BlocSeoGeo, ChampImage, EditeurContenu, SEO_VIDE, Versions, agir } from './outils';
+import { adresseArticle } from '~/zayado/cms/adresses';
 
 const BASE = '/admin/marketplace/cms';
 
@@ -131,7 +133,7 @@ export function ListeArticles() {
     );
 }
 
-const VIDE = { titre: '', slug: '', resume: '', contenu: '', image: '', auteur: '', tags: '', categorie_ids: [], seo_titre: '', seo_description: '' };
+const VIDE = { titre: '', slug: '', resume: '', contenu: '', image: '', auteur: '', tags: '', categorie_ids: [], ...SEO_VIDE };
 
 export function EditeurArticle({ aid }) {
     const nouveau = aid === 'nouveau';
@@ -183,7 +185,7 @@ export function EditeurArticle({ aid }) {
                 ) : null}
                 {!nouveau && a.statut === 'publie' ? (
                     <>
-                        <Button href={`/blog/${a.slug}`} target="_blank" data-testid="article-voir">Voir sur le site</Button>
+                        <Button href={adresseArticle(a)} target="_blank" data-testid="article-voir">Voir sur le site</Button>
                         <Button onClick={() => statut('brouillon', 'Article retiré du blog.')} loading={envoi === 'brouillon'} data-testid="article-depublier">Dépublier</Button>
                     </>
                 ) : null}
@@ -202,15 +204,19 @@ export function EditeurArticle({ aid }) {
                             <Form.Item name="resume" label="Résumé" extra="Affiché dans la liste des articles."><Input.TextArea rows={2} maxLength={2000} data-testid="article-resume" /></Form.Item>
                             <Form.Item name="contenu" label="Texte de l'article"><EditeurContenu testid="article-contenu" /></Form.Item>
                         </Carte>
-                        <Carte titre="Référencement">
-                            <Form.Item name="slug" label="Adresse" extra="Laissez vide pour la déduire du titre."><Input addonBefore="/blog/" maxLength={200} /></Form.Item>
-                            <Form.Item name="seo_titre" label="Titre pour les moteurs de recherche"><Input maxLength={255} showCount /></Form.Item>
-                            <Form.Item name="seo_description" label="Description pour les moteurs de recherche"><Input.TextArea rows={2} maxLength={500} showCount /></Form.Item>
+                        <Carte titre="Adresse">
+                            <Form.Item name="slug" label="Adresse de l'article"
+                                extra="Adresse à la racine du site, libre : /mon-article ou /rubrique/mon-article. Vide : déduite du titre. Si vous la changez, l’ancienne redirige vers la nouvelle.">
+                                <Input addonBefore="/" maxLength={180} placeholder="ex. financer-sa-creation" data-testid="article-slug" />
+                            </Form.Item>
+                        </Carte>
+                        <Carte titre="Référencement SEO / GEO" testid="carte-seo">
+                            <BlocSeoGeo form={form} type="article" surChangement={() => setModifie(true)} />
                         </Carte>
                     </Col>
                     <Col xs={24} xl={8}>
                         <Carte titre="Publication">
-                            {!nouveau ? <Fiche lignes={[['Statut', <Badge key="s" statut={a.statut} />], ['Publié le', date(a.publie_le, true)], ['Adresse', `/blog/${a.slug}`]]} /> : null}
+                            {!nouveau ? <Fiche lignes={[['Statut', <Badge key="s" statut={a.statut} />], ['Publié le', date(a.publie_le, true)], ['Adresse', adresseArticle(a)]]} /> : null}
                             <Button type="primary" htmlType="submit" block loading={envoi === 'enregistrer'} data-testid="article-enregistrer">
                                 {nouveau ? 'Créer le brouillon' : 'Enregistrer'}
                             </Button>
@@ -219,7 +225,7 @@ export function EditeurArticle({ aid }) {
                             <Form.Item name="categorie_ids" label="Catégories">
                                 <Select mode="multiple" allowClear options={(cats?.items || []).map((c) => ({ value: c.id, label: c.nom }))} placeholder="Aucune" data-testid="article-categories" />
                             </Form.Item>
-                            <Form.Item name="tags" label="Mots-clés" extra="Séparés par des virgules."><Input maxLength={255} /></Form.Item>
+                            <Form.Item name="tags" label="Étiquettes du blog" extra="Séparées par des virgules (filtres du blog)."><Input maxLength={255} /></Form.Item>
                             <Form.Item name="auteur" label="Signature"><Input maxLength={120} placeholder="L'équipe Zayado" /></Form.Item>
                         </Carte>
                         <Carte titre="Image à la une">

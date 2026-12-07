@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from marketplace_cms_ext import SLUGS_SYSTEME
+from marketplace_cms_ext import ADRESSES_RESERVEES, SLUGS_SYSTEME
 
 RACINE = Path(__file__).resolve().parents[3]
 SQL = RACINE / "bases_de_donnees" / "schemas" / "migrations_manuelles" / "2026-12-07_marketplace_cms_contenus_shopify.sql"
@@ -50,23 +50,29 @@ def test_pages_et_articles_importes():
 
 def test_liens_internes_menent_a_un_contenu():
     texte = _sql().replace("\\n", "\n")
-    pages, articles = _slugs("cms_pages") | SLUGS_SYSTEME, _slugs("cms_articles")
+    contenus = _slugs("cms_pages") | SLUGS_SYSTEME | _slugs("cms_articles")
+    assert not re.search(r"\]\(/(page|blog)/", texte), "ancien préfixe /page/ ou /blog/ dans un lien"
     for c in re.findall(r"\]\((/[^)\s]*)\)", texte):
-        chemin = c.split("?")[0].split("#")[0]
-        if chemin.startswith("/page/"):
-            assert chemin[6:] in pages, c
-        elif chemin.startswith("/blog/"):
-            assert chemin[6:] in articles, c
+        chemin = c.split("?")[0].split("#")[0].strip("/")
+        if chemin and chemin.split("/")[0] not in ADRESSES_RESERVEES and "." not in chemin:
+            assert chemin in contenus, c          # pages et articles à la racine : « /{adresse} »
+
+
+def test_adresses_libres_sans_collision():
+    pages, articles = _slugs("cms_pages"), _slugs("cms_articles")
+    assert not pages & articles, "même adresse pour une page et un article"
+    assert not {s.split("/")[0] for s in pages | articles} & ADRESSES_RESERVEES
 
 
 def test_redirections_des_anciennes_adresses():
     r = json.loads(REDIRECTIONS.read_text(encoding="utf-8"))
     sources = {x["source"]: x["destination"] for x in r}
-    assert sources["/pages/vendre-sur-zayado"] == "/page/devenir-vendeur"
+    assert sources["/pages/vendre-sur-zayado"] == "/devenir-vendeur"
     assert sources["/pages/favoris"] == "/account/wishlist"
-    assert sources["/blogs/journal/:slug"] == "/blog/:slug"
-    pages = _slugs("cms_pages") | SLUGS_SYSTEME
+    assert sources["/blogs/journal/:slug"] == "/:slug"
+    contenus = _slugs("cms_pages") | SLUGS_SYSTEME | _slugs("cms_articles")
     for src, dest in sources.items():
         assert src.startswith(("/pages/", "/blogs/", "/policies/")), src
-        if dest.startswith("/page/"):
-            assert dest[6:] in pages, (src, dest)
+        chemin = dest.split("?")[0].strip("/")
+        if dest.startswith("/") and ":" not in dest and chemin and chemin.split("/")[0] not in ADRESSES_RESERVEES:
+            assert chemin in contenus, (src, dest)

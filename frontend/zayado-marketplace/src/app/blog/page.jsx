@@ -8,6 +8,7 @@ import http from '~/services/httpService';
 import BreadCrumb from '~/components/elements/BreadCrumb';
 import PageContainer from '~/components/layouts/PageContainer';
 import FooterDefault from '~/components/shared/footers/FooterDefault';
+import { adresseArticle } from '~/zayado/cms/adresses';
 
 const date = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
@@ -58,7 +59,7 @@ function Blog() {
                     <div className="zy-blog__grille">
                         {res.items.map((a) => (
                             <article key={a.id} className="zy-blog__carte" data-testid="blog-carte">
-                                <Link href={`/blog/${a.slug}`} className="zy-blog__image">
+                                <Link href={adresseArticle(a)} className="zy-blog__image">
                                     {a.image ? <img src={a.image} alt="" loading="lazy" /> : null}
                                 </Link>
                                 <div className="zy-blog__corps">
@@ -66,7 +67,7 @@ function Blog() {
                                         {date(a.publie_le)}
                                         {a.categorie_ids.map(nomCat).filter(Boolean).length ? ` · ${a.categorie_ids.map(nomCat).filter(Boolean).join(', ')}` : ''}
                                     </small>
-                                    <h3><Link href={`/blog/${a.slug}`}>{a.titre}</Link></h3>
+                                    <h3><Link href={adresseArticle(a)}>{a.titre}</Link></h3>
                                     {a.resume ? <p>{a.resume}</p> : null}
                                 </div>
                             </article>

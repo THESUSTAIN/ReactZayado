@@ -16,11 +16,21 @@ attributes / variants) et réécrit ici en Python, sur les tables de la Marketpl
 Contenu rédactionnel : texte balisé simple (titres « ## », listes « - », liens [texte](url), images ![alt](url)),
 affiché par la vitrine SANS HTML injecté. Les adresses (images, liens) sont limitées à http(s) et aux chemins « / ».
 
-Lecture publique (vitrine) : /api/cms/bannieres, /api/cms/articles, /api/cms/articles/{slug},
-/api/cms/categories-articles, /api/cms/pages/{slug}, /api/cms/produits/{pid}/options — contenu publié seulement.
+Adresses (2026-12-07, demande de l'utilisateur) : pages ET articles sont servis à la racine de la vitrine,
+« /{adresse} », adresse choisie librement par l'ADMIN (un ou plusieurs segments : « financement/aide-creation »).
+Une adresse est unique entre pages et articles et ne peut pas commencer par une route de la vitrine
+(ADRESSES_RESERVEES). Quand une adresse change, l'ancienne est gardée (`cms_redirections`) et redirige vers la
+nouvelle. Bloc « Référencement SEO / GEO » : titre, description, mots-clés, image de partage, indexation, résumé
+pour les moteurs IA et questions-réponses (FAQPage) ; POST /admin/marketplace/cms/ia/seo les propose par l'IA.
+
+Lecture publique (vitrine) : /api/cms/adresse?chemin=… (page, article ou redirection), /api/cms/bannieres,
+/api/cms/articles, /api/cms/articles/{slug}, /api/cms/categories-articles, /api/cms/pages/{slug},
+/api/cms/produits/{pid}/options — contenu publié seulement.
 Administration : /api/admin/marketplace/cms/* — ADMIN Marketplace uniquement, chaque action journalisée.
 """
 
+import asyncio
+import json
 import logging
 import re
 import uuid
@@ -60,6 +70,14 @@ PAGES_SYSTEME = [
     ("boutique-vendeur", "Boutique d'un vendeur", False),
 ]
 SLUGS_SYSTEME = {s for s, _, _ in PAGES_SYSTEME}
+# Premier segment interdit pour une adresse de page ou d'article : routes de la vitrine
+# (frontend/zayado-marketplace/src/app) et chemins techniques. « page » et « blog » : anciennes adresses redirigées.
+ADRESSES_RESERVEES = {
+    "account", "api", "auth", "blog", "category", "espace-admin", "espace-client", "espace-vendeur", "login",
+    "page", "product", "search", "shop", "store", "stores", "vendor", "static", "_next", "favicon-ico",
+    "robots-txt", "sitemap-xml", "admin", "app",
+}
+ADRESSE_MAX, SEGMENTS_MAX, FAQ_MAX = 180, 5, 12
 VERSIONS_GARDEES = 30
 
 
@@ -79,6 +97,44 @@ def url_sure(u: str) -> str:
     if (u.startswith("/") and not u.startswith("//")) or re.match(r"^https?://[^\s<>\"']+$", u, re.I):
         return u
     raise HTTPException(422, f"Adresse refusée : {u[:80]} (http(s):// ou chemin commençant par /).")
+
+
+def normaliser_adresse(brut: str) -> str:
+    """« /Aide/Financement 2026 » → « aide/financement-2026 » : segments en minuscules sans accents, séparés par « / »."""
+    segments = [slugifier(x) for x in (brut or "").replace("\\", "/").split("/")]
+    return "/".join(x for x in segments if x)
+
+
+def verifier_adresse(adresse: str) -> str:
+    if not adresse:
+        raise HTTPException(422, "Adresse invalide.")
+    segments = adresse.split("/")
+    if len(adresse) > ADRESSE_MAX or len(segments) > SEGMENTS_MAX:
+        raise HTTPException(422, f"Adresse trop longue ({ADRESSE_MAX} caractères et {SEGMENTS_MAX} segments au plus).")
+    if segments[0] in ADRESSES_RESERVEES:
+        raise HTTPException(409, f"L'adresse « /{adresse} » est réservée à la Marketplace (/{segments[0]}).")
+    return adresse
+
+
+def _faq(liste) -> list:
+    out = []
+    for x in liste or []:
+        q = str((x or {}).get("question", "")).strip()[:300] if isinstance(x, dict) else ""
+        r = str((x or {}).get("reponse", "")).strip()[:2000] if isinstance(x, dict) else ""
+        if q and r:
+            out.append({"question": q, "reponse": r})
+    return out[:FAQ_MAX]
+
+
+def client_ia(systeme: str):
+    """Client IA texte (llm_mammouth, comme le reste de Zayado) : Mammouth AI avec MAMMOTH_API_KEY, sinon la clé
+    Emergent ; None si aucune clé n'est configurée."""
+    from llm_mammouth import EmergentChat, MammouthChat, cle_emergent, cle_mammouth
+    if cle_mammouth():
+        return MammouthChat(api_key=cle_mammouth(), system_message=systeme, max_tokens=1500)
+    if cle_emergent():
+        return EmergentChat(system_message=systeme, session_id=f"cms-seo-{uuid.uuid4().hex[:8]}")
+    return None
 
 
 def _liens_du_contenu(texte: str) -> None:
@@ -144,6 +200,11 @@ class CmsArticle(Base):
     categorie_ids: Mapped[list] = mapped_column(JSON, default=list)
     seo_titre: Mapped[str] = mapped_column(String(255), default="")
     seo_description: Mapped[str] = mapped_column(String(500), default="")
+    seo_mots_cles: Mapped[str] = mapped_column(String(255), default="")
+    seo_image: Mapped[str] = mapped_column(String(500), default="")
+    seo_indexer: Mapped[bool] = mapped_column(Boolean, default=True)
+    geo_resume: Mapped[str] = mapped_column(Text, default="")
+    geo_faq: Mapped[list] = mapped_column(JSON, default=list)
     statut: Mapped[str] = mapped_column(String(20), default="brouillon", index=True)
     publie_le: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -159,6 +220,11 @@ class CmsPage(Base):
     contenu: Mapped[str] = mapped_column(Text, default="")
     seo_titre: Mapped[str] = mapped_column(String(255), default="")
     seo_description: Mapped[str] = mapped_column(String(500), default="")
+    seo_mots_cles: Mapped[str] = mapped_column(String(255), default="")
+    seo_image: Mapped[str] = mapped_column(String(500), default="")
+    seo_indexer: Mapped[bool] = mapped_column(Boolean, default=True)
+    geo_resume: Mapped[str] = mapped_column(Text, default="")
+    geo_faq: Mapped[list] = mapped_column(JSON, default=list)
     statut: Mapped[str] = mapped_column(String(20), default="brouillon", index=True)
     systeme: Mapped[bool] = mapped_column(Boolean, default=False)
     editable: Mapped[bool] = mapped_column(Boolean, default=True)   # page système fonctionnelle : contenu non éditable
@@ -166,6 +232,16 @@ class CmsPage(Base):
     cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     maj_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     maj_par: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+
+
+class CmsRedirection(Base):
+    """Ancienne adresse d'une page ou d'un article → son adresse actuelle (redirection permanente de la vitrine)."""
+    __tablename__ = "cms_redirections"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_id)
+    source: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    cible_type: Mapped[str] = mapped_column(String(20))            # page | article
+    cible_id: Mapped[str] = mapped_column(String(36), index=True)
+    cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class CmsVersion(Base):
@@ -241,9 +317,14 @@ class CategorieArticleIn(BaseModel):
     ordre: int = Field(default=0, ge=0, le=9999)
 
 
+class FaqIn(BaseModel):
+    question: str = Field(default="", max_length=300)
+    reponse: str = Field(default="", max_length=2000)
+
+
 class ArticleIn(BaseModel):
     titre: str = Field(min_length=3, max_length=255)
-    slug: str = Field(default="", max_length=200)
+    slug: str = Field(default="", max_length=250)
     resume: str = Field(default="", max_length=2000)
     contenu: str = Field(default="", max_length=200000)
     image: str = Field(default="", max_length=500)
@@ -252,14 +333,32 @@ class ArticleIn(BaseModel):
     categorie_ids: list[str] = Field(default_factory=list, max_length=20)
     seo_titre: str = Field(default="", max_length=255)
     seo_description: str = Field(default="", max_length=500)
+    seo_mots_cles: str = Field(default="", max_length=255)
+    seo_image: str = Field(default="", max_length=500)
+    seo_indexer: bool = True
+    geo_resume: str = Field(default="", max_length=2000)
+    geo_faq: list[FaqIn] = Field(default_factory=list, max_length=FAQ_MAX)
 
 
 class PageIn(BaseModel):
     titre: str = Field(min_length=2, max_length=255)
-    slug: str = Field(default="", max_length=180)
+    slug: str = Field(default="", max_length=250)
     contenu: str = Field(default="", max_length=200000)
     seo_titre: str = Field(default="", max_length=255)
     seo_description: str = Field(default="", max_length=500)
+    seo_mots_cles: str = Field(default="", max_length=255)
+    seo_image: str = Field(default="", max_length=500)
+    seo_indexer: bool = True
+    geo_resume: str = Field(default="", max_length=2000)
+    geo_faq: list[FaqIn] = Field(default_factory=list, max_length=FAQ_MAX)
+
+
+class SeoIaIn(BaseModel):
+    type: str = Field(default="page", max_length=10)              # page | article
+    titre: str = Field(default="", max_length=255)
+    resume: str = Field(default="", max_length=2000)
+    contenu: str = Field(default="", max_length=200000)
+    adresse: str = Field(default="", max_length=250)
 
 
 class AttributIn(BaseModel):
@@ -327,12 +426,18 @@ def categorie_json(c: CmsCategorieArticle, nombre: Optional[int] = None) -> dict
     return out
 
 
+def seo_json(c) -> dict:
+    """Champs SEO / GEO (colonnes ajoutées après coup : NULL sur une base migrée → valeurs par défaut)."""
+    return {"seo_mots_cles": c.seo_mots_cles or "", "seo_image": c.seo_image or "",
+            "seo_indexer": c.seo_indexer is not False, "geo_resume": c.geo_resume or "", "geo_faq": _faq(c.geo_faq)}
+
+
 def article_json(a: CmsArticle, complet: bool = True) -> dict:
     out = {"id": a.id, "slug": a.slug, "titre": a.titre, "resume": a.resume, "image": a.image, "auteur": a.auteur,
            "tags": [t.strip() for t in (a.tags or "").split(",") if t.strip()], "categorie_ids": a.categorie_ids or [],
            "statut": a.statut, "publie_le": _iso(a.publie_le), "maj_le": _iso(a.maj_le)}
     if complet:
-        out.update({"contenu": a.contenu, "seo_titre": a.seo_titre, "seo_description": a.seo_description})
+        out.update({"contenu": a.contenu, "seo_titre": a.seo_titre, "seo_description": a.seo_description, **seo_json(a)})
     return out
 
 
@@ -340,7 +445,7 @@ def page_json(p: CmsPage, complet: bool = True) -> dict:
     out = {"id": p.id, "slug": p.slug, "titre": p.titre, "statut": p.statut, "systeme": bool(p.systeme),
            "editable": bool(p.editable), "publie_le": _iso(p.publie_le), "maj_le": _iso(p.maj_le)}
     if complet:
-        out.update({"contenu": p.contenu, "seo_titre": p.seo_titre, "seo_description": p.seo_description})
+        out.update({"contenu": p.contenu, "seo_titre": p.seo_titre, "seo_description": p.seo_description, **seo_json(p)})
     return out
 
 
@@ -512,13 +617,36 @@ def install_marketplace_cms(g: dict) -> None:
 
     # ══════════ Articles ══════════
     async def _slug_libre(db, modele, souhaite: str, titre: str, ident: Optional[str]) -> str:
-        slug = slugifier(souhaite or titre)[:180]
-        if not slug:
-            raise HTTPException(422, "Adresse (slug) invalide.")
-        doublon = (await db.execute(select(modele).where(modele.slug == slug))).scalars().first()
-        if doublon and doublon.id != ident:
-            raise HTTPException(409, f"L'adresse « {slug} » est déjà utilisée.")
+        """Adresse libre à la racine de la vitrine, unique entre pages et articles, hors routes réservées."""
+        slug = verifier_adresse(normaliser_adresse(souhaite) or slugifier(titre))
+        for m in (CmsPage, CmsArticle):
+            doublon = (await db.execute(select(m).where(m.slug == slug))).scalars().first()
+            if doublon and not (m is modele and doublon.id == ident):
+                quoi = "une page" if m is CmsPage else "un article"
+                raise HTTPException(409, f"L'adresse « /{slug} » est déjà utilisée par {quoi} (« {doublon.titre} »).")
         return slug
+
+    async def _changer_adresse(db, type_: str, c, nouvelle: str) -> None:
+        """Pose la nouvelle adresse ; l'ancienne (si le contenu en avait une) redirige désormais vers lui."""
+        ancienne = c.slug
+        c.slug = nouvelle
+        await db.execute(CmsRedirection.__table__.delete().where(CmsRedirection.source == nouvelle))
+        if ancienne and ancienne != nouvelle:
+            r = (await db.execute(select(CmsRedirection).where(CmsRedirection.source == ancienne))).scalars().first()
+            if r is None:
+                db.add(CmsRedirection(id=_id(), source=ancienne, cible_type=type_, cible_id=c.id))
+            else:
+                r.cible_type, r.cible_id = type_, c.id
+
+    def _remplir_seo(c, body) -> None:
+        c.seo_titre, c.seo_description = body.seo_titre.strip(), body.seo_description.strip()
+        c.seo_mots_cles, c.seo_image = body.seo_mots_cles.strip(), url_sure(body.seo_image)
+        c.seo_indexer, c.geo_resume = bool(body.seo_indexer), body.geo_resume.strip()
+        c.geo_faq = _faq([f.model_dump() for f in body.geo_faq])
+
+    async def _effacer_redirections(db, type_: str, cible_id: str) -> None:
+        await db.execute(CmsRedirection.__table__.delete().where(CmsRedirection.cible_type == type_,
+                                                                CmsRedirection.cible_id == cible_id))
 
     async def _article(db, aid: str) -> CmsArticle:
         a = await db.get(CmsArticle, aid)
@@ -528,16 +656,16 @@ def install_marketplace_cms(g: dict) -> None:
 
     def _donnees_article(a: CmsArticle) -> dict:
         return {k: getattr(a, k) for k in ("titre", "slug", "resume", "contenu", "image", "auteur", "tags",
-                                           "categorie_ids", "seo_titre", "seo_description")}
+                                           "categorie_ids", "seo_titre", "seo_description", "seo_mots_cles", "seo_image", "seo_indexer", "geo_resume", "geo_faq")}
 
     async def _remplir_article(db, a: CmsArticle, body: ArticleIn) -> None:
         _liens_du_contenu(body.contenu)
         connues = set((await db.execute(select(CmsCategorieArticle.id))).scalars())
-        a.slug = await _slug_libre(db, CmsArticle, body.slug, body.titre, a.id)
+        await _changer_adresse(db, "article", a, await _slug_libre(db, CmsArticle, body.slug, body.titre, a.id))
         a.titre, a.resume, a.contenu = body.titre.strip(), body.resume.strip(), body.contenu
         a.image, a.auteur, a.tags = url_sure(body.image), body.auteur.strip(), body.tags.strip()
         a.categorie_ids = [i for i in dict.fromkeys(body.categorie_ids) if i in connues]
-        a.seo_titre, a.seo_description = body.seo_titre.strip(), body.seo_description.strip()
+        _remplir_seo(a, body)
 
     @api.get("/admin/marketplace/cms/articles")
     async def cms_articles(q: str = Query("", max_length=120), statut: str = Query("", max_length=20),
@@ -608,9 +736,9 @@ def install_marketplace_cms(g: dict) -> None:
         v = await db.get(CmsVersion, vid)
         if v is None or v.type != "article" or v.cible_id != aid:
             raise HTTPException(404, "Version introuvable.")
-        d = v.donnees or {}
-        await _remplir_article(db, a, ArticleIn(**{k: d.get(k, "") if k != "categorie_ids" else d.get(k) or []
-                                                    for k in ArticleIn.model_fields}))
+        d = {**_donnees_article(a), **{k: x for k, x in (v.donnees or {}).items() if x is not None}}
+        d["categorie_ids"], d["geo_faq"] = d.get("categorie_ids") or [], _faq(d.get("geo_faq"))
+        await _remplir_article(db, a, ArticleIn(**{k: d[k] if d[k] is not None else "" for k in ArticleIn.model_fields if k in d}))
         a.maj_le, a.maj_par = utcnow(), u.id
         await _versionner(db, "article", a.id, _donnees_article(a), u.id, f"Restauration de la version {v.numero}")
         await journaliser(db, u.id, "cms.article.restaure", a.id, f"{a.titre} · version {v.numero}")
@@ -626,6 +754,7 @@ def install_marketplace_cms(g: dict) -> None:
             raise HTTPException(409, "Article en ligne : repassez-le en brouillon ou archivez-le avant de le supprimer.")
         for v in (await db.execute(select(CmsVersion).where(CmsVersion.type == "article", CmsVersion.cible_id == aid))).scalars():
             await db.delete(v)
+        await _effacer_redirections(db, "article", a.id)
         await journaliser(db, u.id, "cms.article.supprime", a.id, a.titre)
         await db.delete(a)
         await db.commit()
@@ -639,11 +768,11 @@ def install_marketplace_cms(g: dict) -> None:
         return p
 
     def _donnees_page(p: CmsPage) -> dict:
-        return {k: getattr(p, k) for k in ("titre", "slug", "contenu", "seo_titre", "seo_description")}
+        return {k: getattr(p, k) for k in ("titre", "slug", "contenu", "seo_titre", "seo_description", "seo_mots_cles", "seo_image", "seo_indexer", "geo_resume", "geo_faq")}
 
     async def _remplir_page(db, p: CmsPage, body: PageIn) -> None:
         if p.systeme:
-            if body.slug and slugifier(body.slug) != p.slug:
+            if body.slug and normaliser_adresse(body.slug) != p.slug:
                 raise HTTPException(409, "Page système : son adresse ne peut pas changer.")
             if not p.editable and body.contenu.strip():
                 raise HTTPException(409, "Page système fonctionnelle : seuls le titre et le référencement se modifient.")
@@ -651,9 +780,10 @@ def install_marketplace_cms(g: dict) -> None:
             slug = await _slug_libre(db, CmsPage, body.slug, body.titre, p.id)
             if slug in SLUGS_SYSTEME:
                 raise HTTPException(409, f"L'adresse « {slug} » est réservée à une page système.")
-            p.slug = slug
+            await _changer_adresse(db, "page", p, slug)
         _liens_du_contenu(body.contenu)
-        p.titre, p.seo_titre, p.seo_description = body.titre.strip(), body.seo_titre.strip(), body.seo_description.strip()
+        p.titre = body.titre.strip()
+        _remplir_seo(p, body)
         if p.editable:
             p.contenu = body.contenu
 
@@ -715,8 +845,9 @@ def install_marketplace_cms(g: dict) -> None:
         v = await db.get(CmsVersion, vid)
         if v is None or v.type != "page" or v.cible_id != pid:
             raise HTTPException(404, "Version introuvable.")
-        d = v.donnees or {}
-        await _remplir_page(db, p, PageIn(**{k: d.get(k, "") for k in PageIn.model_fields}))
+        d = {**_donnees_page(p), **{k: x for k, x in (v.donnees or {}).items() if x is not None}}
+        d["geo_faq"] = _faq(d.get("geo_faq"))
+        await _remplir_page(db, p, PageIn(**{k: d[k] if d[k] is not None else "" for k in PageIn.model_fields if k in d}))
         p.maj_le, p.maj_par = utcnow(), u.id
         await _versionner(db, "page", p.id, _donnees_page(p), u.id, f"Restauration de la version {v.numero}")
         await journaliser(db, u.id, "cms.page.restauree", p.id, f"{p.titre} · version {v.numero}")
@@ -733,6 +864,7 @@ def install_marketplace_cms(g: dict) -> None:
             raise HTTPException(409, "Page en ligne : repassez-la en brouillon ou archivez-la avant de la supprimer.")
         for v in (await db.execute(select(CmsVersion).where(CmsVersion.type == "page", CmsVersion.cible_id == pid))).scalars():
             await db.delete(v)
+        await _effacer_redirections(db, "page", p.id)
         await journaliser(db, u.id, "cms.page.supprimee", p.id, p.titre)
         await db.delete(p)
         await db.commit()
@@ -937,6 +1069,63 @@ def install_marketplace_cms(g: dict) -> None:
         await db.commit()
         return await _detail(db, p)
 
+    # ══════════ Référencement SEO / GEO proposé par l'IA ══════════
+    SYSTEME_SEO = (
+        "Tu es l'expert SEO et GEO (référencement dans les moteurs de recherche ET dans les réponses des assistants "
+        "IA : ChatGPT, Perplexity, Gemini, Google AI Overviews) de Zayado Marketplace, place de marché française "
+        "de produits et de services. On te donne une page ou un article du site. Propose ses champs de référencement, "
+        "en français, à partir de CE contenu uniquement : n'invente aucun chiffre, prix, date, garantie, nom ni "
+        "promesse absent du texte.\n"
+        "Règles : seo_titre ≤ 60 caractères, mot-clé principal au début, sans le nom du site ; seo_description entre "
+        "120 et 155 caractères, concrète, qui donne envie de cliquer ; seo_mots_cles = 4 à 8 expressions recherchées, "
+        "séparées par des virgules ; geo_resume = 2 à 4 phrases (40 à 90 mots) qui répondent directement à la "
+        "question principale du lecteur, factuelles, autonomes et citables telles quelles par une IA ; geo_faq = 3 à "
+        "5 questions que les internautes posent réellement, avec des réponses de 1 à 3 phrases tirées du contenu.\n"
+        "Texte brut uniquement (ni HTML, ni Markdown). Réponds UNIQUEMENT en JSON : "
+        '{"seo_titre":"…","seo_description":"…","seo_mots_cles":"…","geo_resume":"…",'
+        '"geo_faq":[{"question":"…","reponse":"…"}]}'
+    )
+
+    def _texte_brut(t: str, n: int) -> str:
+        t = re.sub(r"<[^>]+>", " ", str(t or ""))
+        t = re.sub(r"[*#`>]+", "", t)
+        return re.sub(r"\s+", " ", t).strip()[:n]
+
+    def _json_llm(raw: str) -> dict:
+        txt = re.sub(r"^```(?:json)?|```$", "", (raw or "").strip(), flags=re.M).strip()
+        debut, fin = txt.find("{"), txt.rfind("}")
+        if debut < 0 or fin <= debut:
+            raise ValueError("réponse sans JSON")
+        return json.loads(txt[debut:fin + 1])
+
+    @api.post("/admin/marketplace/cms/ia/seo")
+    async def cms_ia_seo(body: SeoIaIn, db: AsyncSession = Depends(get_db)):
+        """Propose titre, description, mots-clés, résumé GEO et FAQ à partir du contenu (rien n'est enregistré)."""
+        u = await exiger_admin_mp(db)
+        contenu = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body.contenu or "")      # images sans intérêt pour le modèle
+        if len(re.sub(r"\s+", "", contenu + body.resume)) < 80:
+            raise HTTPException(422, "Rédigez d'abord le contenu (80 caractères au moins) : l'IA s'appuie dessus.")
+        client = client_ia(SYSTEME_SEO)
+        if client is None:
+            raise HTTPException(503, "IA non configurée : renseignez la clé MAMMOTH_API_KEY sur le serveur.")
+        from llm_mammouth import UserMessage
+        quoi = "ARTICLE DE BLOG" if body.type == "article" else "PAGE"
+        demande = (f"TYPE : {quoi}\nADRESSE : /{normaliser_adresse(body.adresse)}\nTITRE : {body.titre.strip()}\n"
+                   + (f"RÉSUMÉ : {body.resume.strip()[:1500]}\n" if body.resume.strip() else "")
+                   + f"CONTENU :\n{contenu[:12000]}")
+        try:
+            p = _json_llm(str(await asyncio.wait_for(client.send_message(UserMessage(text=demande)), timeout=60)))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Référencement IA échoué : %s", e)
+            raise HTTPException(502, "L'IA n'a pas pu proposer le référencement, réessayez dans un instant.")
+        faq = _faq([{"question": _texte_brut(x.get("question"), 300), "reponse": _texte_brut(x.get("reponse"), 2000)}
+                    for x in (p.get("geo_faq") or []) if isinstance(x, dict)])
+        await journaliser(db, u.id, "cms.ia.seo", None, body.titre[:120])
+        await db.commit()
+        return {"seo_titre": _texte_brut(p.get("seo_titre"), 70), "seo_description": _texte_brut(p.get("seo_description"), 300),
+                "seo_mots_cles": _texte_brut(p.get("seo_mots_cles"), 255), "geo_resume": _texte_brut(p.get("geo_resume"), 2000),
+                "geo_faq": faq}
+
     # ══════════ Lecture publique (vitrine) ══════════
     def _visible(b: CmsBanniere, maintenant) -> bool:
         def utc(d):
@@ -978,6 +1167,43 @@ def install_marketplace_cms(g: dict) -> None:
             raise HTTPException(404, "Article introuvable.")
         cats = (await db.execute(select(CmsCategorieArticle).where(CmsCategorieArticle.id.in_(a.categorie_ids or [])))).scalars().all() if a.categorie_ids else []
         return {**article_json(a), "categories": [categorie_json(c) for c in cats]}
+
+    @api.get("/cms/adresse")
+    async def public_adresse(chemin: str = Query("", max_length=300), db: AsyncSession = Depends(get_db)):
+        """Résout une adresse de la vitrine « /{chemin} » : page ou article publié, ou redirection d'une ancienne adresse."""
+        adresse = normaliser_adresse(chemin)
+        if not adresse:
+            raise HTTPException(404, "Adresse introuvable.")
+        exacte = adresse == chemin.strip("/")            # « /Aide » ou « /aide/ » → redirection vers « /aide »
+        await assurer_pages_systeme(db)
+        p = (await db.execute(select(CmsPage).where(CmsPage.slug == adresse, CmsPage.statut == "publie"))).scalars().first()
+        if p is not None:
+            return {"type": "page", **page_json(p)} if exacte else {"redirection": f"/{adresse}"}
+        a = (await db.execute(select(CmsArticle).where(CmsArticle.slug == adresse, CmsArticle.statut == "publie"))).scalars().first()
+        if a is not None:
+            if not exacte:
+                return {"redirection": f"/{adresse}"}
+            cats = (await db.execute(select(CmsCategorieArticle).where(CmsCategorieArticle.id.in_(a.categorie_ids or [])))).scalars().all() if a.categorie_ids else []
+            return {"type": "article", **article_json(a), "categories": [categorie_json(c) for c in cats]}
+        r = (await db.execute(select(CmsRedirection).where(CmsRedirection.source == adresse))).scalars().first()
+        if r is not None:
+            modele = CmsPage if r.cible_type == "page" else CmsArticle
+            cible = await db.get(modele, r.cible_id)
+            if cible is not None and cible.statut == "publie" and cible.slug != adresse:
+                return {"redirection": f"/{cible.slug}"}
+        raise HTTPException(404, "Adresse introuvable.")
+
+    @api.get("/cms/plan-du-site")
+    async def public_plan_du_site(db: AsyncSession = Depends(get_db)):
+        """Pages et articles publiés et indexables (sitemap.xml de la vitrine) ; pages fonctionnelles et 404 exclues."""
+        out = []
+        for p in (await db.execute(select(CmsPage).where(CmsPage.statut == "publie"))).scalars():
+            if p.seo_indexer is not False and p.editable and p.slug != "404" and (not p.systeme or (p.contenu or "").strip()):
+                out.append({"adresse": f"/{p.slug}", "type": "page", "maj_le": _iso(p.maj_le)})
+        for a in (await db.execute(select(CmsArticle).where(CmsArticle.statut == "publie"))).scalars():
+            if a.seo_indexer is not False:
+                out.append({"adresse": f"/{a.slug}", "type": "article", "maj_le": _iso(a.maj_le)})
+        return {"items": out}
 
     @api.get("/cms/pages/{slug}")
     async def public_page(slug: str, db: AsyncSession = Depends(get_db)):

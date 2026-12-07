@@ -13,7 +13,7 @@ Next.js 15 (App Router) · React 19 · Ant Design 6 · Redux Toolkit · SCSS.
 | Panier, favoris, comparateur | `/account/shopping-cart`, `/account/wishlist`, `/account/compare` | prix et stock relus à chaque affichage (`/api/catalogue/produits?ids=…`) |
 | Commande et paiement multi-vendeurs | `/account/checkout`, `/account/payment-success` | `POST /api/marketplace/commandes`, `POST /api/marketplace/commandes/{id}/verifier` |
 | Suivi des commandes | `/account/orders`, `/account/orders/[id]` | `GET /api/marketplace/commandes[/{id}]` |
-| Blog et pages de contenu | `/blog`, `/blog/[slug]`, `/page/[slug]` (à propos, contact, FAQ, pages libres) | `GET /api/cms/…` (`marketplace_cms_ext.py`, public, contenus publiés seulement) |
+| Blog et pages de contenu | `/blog` (liste) ; pages et articles à la racine, `/{adresse}` (`app/[...adresse]`, rendu serveur, JSON-LD) ; `/sitemap.xml`, `/robots.txt` | `GET /api/cms/adresse`, `/api/cms/plan-du-site`, `/api/cms/…` (`marketplace_cms_ext.py`, public, contenus publiés seulement) |
 | Vendre sur Zayado | `/vendor/become-a-vendor`, `/vendor/onboarding` | `POST /api/marketplace/vendeur/demande` |
 | Espace client (profil CLIENT) | `/espace-client` (tableau de bord), `/account/*` | commandes, rendez-vous, messages (`/api/marketplace/*`) |
 | Espace vendeur (profil VENDEUR, déplacé de Zayado App) | `/espace-vendeur?onglet=…` | `/api/vendeur/*` |
@@ -41,7 +41,7 @@ existante), attributs partagés, bannières par emplacement et période, blog (a
 référencement) et pages. Articles et pages : brouillon / publié / archivé, aperçu, une version par enregistrement
 (30 gardées) et restauration. Pages système (panier, commande, favoris, comparateur, suivi de commande, à propos,
 contact, FAQ, 404, devenir vendeur, boutique vendeur) : adresse figée, toujours en ligne, jamais supprimées ; les pages
-fonctionnelles n'ont que titre et référencement. Le texte suit un balisage simple (`##`, listes, `[lien](url)`,
+fonctionnelles n'ont que titre et référencement. Adresses : pages et articles sont servis à la racine (`/{adresse}`, un ou plusieurs segments), adresse libre et unique entre pages et articles, jamais une route de la vitrine (`ADRESSES_RESERVEES`) ; une adresse changée redirige (`cms_redirections`), `/page/…` et `/blog/…` redirigent vers la racine (`next.config.js`). Bloc « Référencement SEO / GEO » : titre, description, mots-clés, image de partage, indexation, « En bref » et questions fréquentes (FAQPage), avec baguettes magiques IA (`POST /api/admin/marketplace/cms/ia/seo`, clé `MAMMOTH_API_KEY`). Le texte suit un balisage simple (`##`, listes, `[lien](url)`,
 `![image](url)`) rendu par `src/zayado/ContenuCms.jsx` sans HTML injecté ; les liens autres que `/…` et `https://…`
 sont refusés. Les variantes sont exposées par `GET /api/cms/produits/{pid}/options` ; leur achat au panier arrive
 avec l'étape 5 (gabarits Martfury branchés sur les données).

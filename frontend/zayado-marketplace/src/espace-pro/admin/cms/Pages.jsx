@@ -2,7 +2,8 @@
 /**
  * CMS · Pages de la vitrine. Pages système (panier, commande, favoris, comparateur, suivi de commande, à propos,
  * contact, FAQ, 404, devenir vendeur, boutique d'un vendeur) : adresse figée, toujours en ligne, jamais supprimées ;
- * les pages fonctionnelles n'ont que titre et référencement. Pages libres : servies sur /page/{adresse}.
+ * les pages fonctionnelles n'ont que titre et référencement. Pages libres : servies à la racine, « /{adresse} »,
+ * adresse choisie librement (une ancienne adresse redirige). Bloc « Référencement SEO / GEO » avec baguettes IA.
  * API : /admin/marketplace/cms/pages[/{pid}[/statut|/versions/{vid}/restaurer]].
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -12,7 +13,7 @@ import { Alert, Button, Col, Form, Input, Popconfirm, Row, Segmented, Spin, Tabl
 import { call } from '~/espace-pro/lib/api';
 import { Badge, Carte, EnTete, Fiche, date, useApi } from '../commun';
 import { adressePage } from '~/zayado/cms/adresses';
-import { EditeurContenu, Versions, agir } from './outils';
+import { BlocSeoGeo, EditeurContenu, SEO_VIDE, Versions, agir } from './outils';
 
 const BASE = '/admin/marketplace/cms/pages';
 
@@ -60,7 +61,7 @@ export function ListePages() {
     );
 }
 
-const VIDE = { titre: '', slug: '', contenu: '', seo_titre: '', seo_description: '' };
+const VIDE = { titre: '', slug: '', contenu: '', ...SEO_VIDE };
 
 export function EditeurPage({ pid }) {
     const nouvelle = pid === 'nouvelle';
@@ -129,12 +130,13 @@ export function EditeurPage({ pid }) {
                                 <Form.Item name="contenu" label="Texte de la page"><EditeurContenu testid="page-contenu" /></Form.Item>
                             ) : null}
                         </Carte>
-                        <Carte titre="Référencement">
-                            <Form.Item name="slug" label="Adresse" extra={p?.systeme ? 'Adresse figée.' : 'Laissez vide pour la déduire du titre.'}>
-                                <Input addonBefore={p?.systeme ? null : "/page/"} maxLength={180} disabled={!!p?.systeme} data-testid="page-slug" />
+                        <Carte titre="Adresse">
+                            <Form.Item name="slug" label="Adresse de la page" extra={p?.systeme ? 'Adresse figée.' : 'Adresse à la racine du site, libre : /mon-adresse ou /rubrique/mon-adresse. Vide : déduite du titre. Si vous la changez, l’ancienne redirige vers la nouvelle.'}>
+                                <Input addonBefore="/" maxLength={180} disabled={!!p?.systeme} placeholder="ex. conditions-aide-au-financement" data-testid="page-slug" />
                             </Form.Item>
-                            <Form.Item name="seo_titre" label="Titre pour les moteurs de recherche"><Input maxLength={255} showCount /></Form.Item>
-                            <Form.Item name="seo_description" label="Description pour les moteurs de recherche"><Input.TextArea rows={2} maxLength={500} showCount /></Form.Item>
+                        </Carte>
+                        <Carte titre="Référencement SEO / GEO" testid="carte-seo">
+                            <BlocSeoGeo form={form} type="page" surChangement={() => setModifie(true)} />
                         </Carte>
                     </Col>
                     <Col xs={24} xl={8}>

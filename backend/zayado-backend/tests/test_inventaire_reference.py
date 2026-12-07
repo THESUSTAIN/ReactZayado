@@ -34,7 +34,9 @@ def test_inventaire_identique_au_referentiel():
     #   rendez-vous ×2, agenda vendeur) (2026-12-07)
     # + 38 routes : CMS de /espace-admin (bannières 4, catégories d'articles 4, articles 7, pages 7, attributs 4,
     #   catalogue et variantes 6) et lecture publique /api/cms/* (6) (2026-12-07)
-    assert len(actuel["routes"]) == 810
+    # + 3 routes : adresse libre (GET /api/cms/adresse), plan du site (GET /api/cms/plan-du-site) et référencement
+    #   proposé par l'IA (POST /api/admin/marketplace/cms/ia/seo) (2026-12-07)
+    assert len(actuel["routes"]) == 813
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
@@ -47,6 +49,7 @@ def test_inventaire_identique_au_referentiel():
     # + marketplace_disponibilites, marketplace_absences, marketplace_rendez_vous (2026-12-06, rendez-vous)
     # + cms_bannieres, cms_categories_articles, cms_articles, cms_pages, cms_versions, marketplace_attributs,
     #   marketplace_fiches_cms, marketplace_variantes (2026-12-07, CMS de /espace-admin)
-    assert len(actuel["tables"]) == 142
+    # + cms_redirections (2026-12-07, anciennes adresses des pages et articles)
+    assert len(actuel["tables"]) == 143
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

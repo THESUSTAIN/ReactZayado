@@ -23,8 +23,8 @@ def test_migrations_sur_base_vide_puis_rejouees():
     db = os.path.join(tempfile.mkdtemp(prefix="zayado-migrations-"), "vide.db")
     premier = _lancer(db)
     assert premier.returncode == 0, premier.stdout + premier.stderr
-    # 142 = 134 + 8 tables du CMS de /espace-admin (2026-12-07)
-    assert "142/142 tables présentes" in premier.stdout
+    # 143 = 134 + 8 tables du CMS de /espace-admin + cms_redirections (2026-12-07)
+    assert "143/143 tables présentes" in premier.stdout
     second = _lancer(db)
     assert second.returncode == 0, second.stdout + second.stderr
-    assert "142/142 tables présentes" in second.stdout
+    assert "143/143 tables présentes" in second.stdout

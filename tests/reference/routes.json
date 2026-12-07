@@ -1092,6 +1092,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/ia/seo",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/cms/pages",
   "methodes": [
    "GET"
@@ -2705,6 +2713,14 @@
  },
  {
   "acces": "public",
+  "chemin": "/api/cms/adresse",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
   "chemin": "/api/cms/articles",
   "methodes": [
    "GET"
@@ -2738,6 +2754,14 @@
  {
   "acces": "public",
   "chemin": "/api/cms/pages/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/plan-du-site",
   "methodes": [
    "GET"
   ],
