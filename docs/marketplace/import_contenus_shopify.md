@@ -11,7 +11,7 @@ Généré par `bases_de_donnees/outils/import_contenus_shopify.py` à partir de 
 - Pages créées depuis des modèles du thème sans page dans l'export : **19** (10 publiées car liées depuis le site, les autres en brouillon).
 - Articles détectés : **27** — intégrés : **27** (21 publiés, 6 en brouillon comme dans Shopify).
 - Catégories du blog (rubriques du Journal) : **6**.
-- Images utilisées par les pages et articles, intégrées dans la vitrine : **33** (`frontend/zayado-marketplace/public/static/img/zayado/contenus`). Images absentes de l'export : **20**.
+- Images utilisées par les pages et articles, intégrées dans la vitrine : **53** (`frontend/zayado-marketplace/public/static/img/zayado/contenus`). Images absentes de l'export : **0**.
 
 ## Pages
 
@@ -126,28 +126,28 @@ Modèles du thème non repris (doublons ou outils interactifs sans texte) : `tes
 
 | Adresse Shopify | Titre | Publié | Catégories | Image | Caractères |
 |---|---|---|---|---|---|
-| /blogs/journal/acheter-0-euro-apport | Reprendre une entreprise avec peu d'apport : est-ce possible ? | oui | Reprendre une entreprise, Trésorerie | CDN Shopify (absente de l'export) | 1324 |
-| /blogs/journal/acheter-ou-creer | Acheter ou créer : le calcul que personne ne fait | oui | Reprendre une entreprise, Trésorerie | CDN Shopify (absente de l'export) | 810 |
+| /blogs/journal/acheter-0-euro-apport | Reprendre une entreprise avec peu d'apport : est-ce possible ? | oui | Reprendre une entreprise, Trésorerie | locale | 1324 |
+| /blogs/journal/acheter-ou-creer | Acheter ou créer : le calcul que personne ne fait | oui | Reprendre une entreprise, Trésorerie | locale | 810 |
 | /blogs/journal/vendre-a-0-euro | Lancer, vendre, transmettre : l’entreprise à 0 euro, mythe ou méthode ? | non | Reprendre une entreprise, Clients | aucune | 725 |
-| /blogs/journal/note-equilibre | La note de la maison : l’équilibre n’est pas une récompense | oui | Énergie, Notes de la maison | CDN Shopify (absente de l'export) | 492 |
-| /blogs/journal/relancer-facture-impayee-3-relances | Relancer une facture impayée sans abîmer la relation client : 3 relances datées | oui | Trésorerie | CDN Shopify (absente de l'export) | 5129 |
-| /blogs/journal/tva-tresorerie-sous-compte | Séparer la TVA de sa trésorerie : la méthode du sous-compte | oui | Trésorerie | CDN Shopify (absente de l'export) | 4774 |
+| /blogs/journal/note-equilibre | La note de la maison : l’équilibre n’est pas une récompense | oui | Énergie, Notes de la maison | locale | 492 |
+| /blogs/journal/relancer-facture-impayee-3-relances | Relancer une facture impayée sans abîmer la relation client : 3 relances datées | oui | Trésorerie | locale | 5129 |
+| /blogs/journal/tva-tresorerie-sous-compte | Séparer la TVA de sa trésorerie : la méthode du sous-compte | oui | Trésorerie | locale | 4774 |
 | /blogs/journal/prevision-tresorerie-tpe-90-jours | Prévoir sa trésorerie sur 90 jours avec une simple feuille | oui | Trésorerie | locale | 4758 |
-| /blogs/journal/trouver-clients-independant-entreprises-qui-bougent | Trouver ses 10 premiers clients locaux sans publicité : repérez les entreprises qui bougent | oui | Clients | CDN Shopify (absente de l'export) | 4588 |
-| /blogs/journal/relancer-un-devis-sans-insister | Relancer un devis sans paraître insistant : 3 messages types, datés | oui | Clients | CDN Shopify (absente de l'export) | 4270 |
-| /blogs/journal/obtenir-recommandations-clients | Demander une recommandation à un client satisfait : le bon moment, la bonne phrase | oui | Clients | CDN Shopify (absente de l'export) | 4876 |
-| /blogs/journal/augmenter-ses-prix-freelance | Augmenter ses prix en freelance sans perdre ses clients | oui | Clients | CDN Shopify (absente de l'export) | 4734 |
-| /blogs/journal/burn-out-entrepreneur-signes | Prévenir l'épuisement quand on entreprend : 5 signaux à ne pas ignorer | oui | Énergie | CDN Shopify (absente de l'export) | 4574 |
-| /blogs/journal/rituel-fin-de-journee-deconnecter | Le rituel de fin de journée qui protège vos soirées | oui | Énergie | CDN Shopify (absente de l'export) | 4706 |
-| /blogs/journal/mieux-dormir-stress-travail | Dormir mieux quand on a la tête pleine de son entreprise | oui | Énergie | CDN Shopify (absente de l'export) | 4672 |
-| /blogs/journal/vacances-independant-partir-serein | Vacances d'indépendant : partir l'esprit tranquille quand on est seul·e | oui | Énergie | CDN Shopify (absente de l'export) | 5014 |
-| /blogs/journal/fatigue-visuelle-ecran-reglages-gratuits | Travailler sur écran sans fatiguer ses yeux : les gestes simples et gratuits | oui | Énergie | CDN Shopify (absente de l'export) | 5228 |
-| /blogs/journal/priorites-entrepreneur-tache-unique | Choisir une seule priorité par jour (et s'y tenir) | oui | Organisation | CDN Shopify (absente de l'export) | 4636 |
-| /blogs/journal/deleguer-taches-tpe-trois-premieres | Les 3 tâches à déléguer en premier quand on est débordé·e | oui | Organisation | CDN Shopify (absente de l'export) | 4892 |
-| /blogs/journal/organiser-sa-semaine-en-blocs | Organiser sa semaine en blocs : la méthode simple pour entrepreneurs débordés | oui | Organisation | CDN Shopify (absente de l'export) | 4577 |
-| /blogs/journal/revue-hebdomadaire-5-minutes | La revue hebdomadaire de 5 minutes pour reprendre la main | oui | Organisation | CDN Shopify (absente de l'export) | 4667 |
-| /blogs/journal/organiser-ses-mails-3-dossiers | Organiser ses mails : la boîte à 3 dossiers qui apaise vraiment | oui | Organisation | CDN Shopify (absente de l'export) | 5280 |
-| /blogs/journal/rediger-offre-commerciale-claire | Rédiger une offre commerciale que vos clients comprennent en 10 secondes | oui | Clients | CDN Shopify (absente de l'export) | 4853 |
+| /blogs/journal/trouver-clients-independant-entreprises-qui-bougent | Trouver ses 10 premiers clients locaux sans publicité : repérez les entreprises qui bougent | oui | Clients | locale | 4588 |
+| /blogs/journal/relancer-un-devis-sans-insister | Relancer un devis sans paraître insistant : 3 messages types, datés | oui | Clients | locale | 4270 |
+| /blogs/journal/obtenir-recommandations-clients | Demander une recommandation à un client satisfait : le bon moment, la bonne phrase | oui | Clients | locale | 4876 |
+| /blogs/journal/augmenter-ses-prix-freelance | Augmenter ses prix en freelance sans perdre ses clients | oui | Clients | locale | 4734 |
+| /blogs/journal/burn-out-entrepreneur-signes | Prévenir l'épuisement quand on entreprend : 5 signaux à ne pas ignorer | oui | Énergie | locale | 4574 |
+| /blogs/journal/rituel-fin-de-journee-deconnecter | Le rituel de fin de journée qui protège vos soirées | oui | Énergie | locale | 4706 |
+| /blogs/journal/mieux-dormir-stress-travail | Dormir mieux quand on a la tête pleine de son entreprise | oui | Énergie | locale | 4672 |
+| /blogs/journal/vacances-independant-partir-serein | Vacances d'indépendant : partir l'esprit tranquille quand on est seul·e | oui | Énergie | locale | 5014 |
+| /blogs/journal/fatigue-visuelle-ecran-reglages-gratuits | Travailler sur écran sans fatiguer ses yeux : les gestes simples et gratuits | oui | Énergie | locale | 5228 |
+| /blogs/journal/priorites-entrepreneur-tache-unique | Choisir une seule priorité par jour (et s'y tenir) | oui | Organisation | locale | 4636 |
+| /blogs/journal/deleguer-taches-tpe-trois-premieres | Les 3 tâches à déléguer en premier quand on est débordé·e | oui | Organisation | locale | 4892 |
+| /blogs/journal/organiser-sa-semaine-en-blocs | Organiser sa semaine en blocs : la méthode simple pour entrepreneurs débordés | oui | Organisation | locale | 4577 |
+| /blogs/journal/revue-hebdomadaire-5-minutes | La revue hebdomadaire de 5 minutes pour reprendre la main | oui | Organisation | locale | 4667 |
+| /blogs/journal/organiser-ses-mails-3-dossiers | Organiser ses mails : la boîte à 3 dossiers qui apaise vraiment | oui | Organisation | locale | 5280 |
+| /blogs/journal/rediger-offre-commerciale-claire | Rédiger une offre commerciale que vos clients comprennent en 10 secondes | oui | Clients | locale | 4853 |
 | /blogs/journal/temoignage-tesr-77cdf0 | Hhbkkknn bjjjb jkknnnn jjbvv jevhjj | non | — | aucune | 35 |
 | /blogs/journal/livres-qui-ont-inspire-zayado | Les livres qui ont inspiré Zayado et VisionAct | non | Organisation, Notes de la maison | locale | 3110 |
 | /blogs/journal/chatgpt-claude-visionact-ia-entrepreneur | ChatGPT, Claude ou VisionAct : quel outil d'IA pour piloter son entreprise ? | non | Organisation, Notes de la maison | locale | 2266 |
@@ -170,52 +170,47 @@ Modèles du thème non repris (doublons ou outils interactifs sans texte) : `tes
 | /static/img/zayado/contenus/photo-1507525428034-b723cf961d3e.jpg | page:les-saisons |
 | /static/img/zayado/contenus/photo-1512909006721-3d6018887383.jpg | page:mon-plan-zayado, page:pass-equipe |
 | /static/img/zayado/contenus/photo-1513201099705-a9746e1e201f.jpg | page:mon-plan-zayado |
+| /static/img/zayado/contenus/photo-1513470270416-d3ff6f16b22f.jpg | article:obtenir-recommandations-clients |
 | /static/img/zayado/contenus/photo-1516676839530-135a545cce02.jpg | page:a-propos, page:recuperer |
 | /static/img/zayado/contenus/photo-1517048676732-d65bc937f952.jpg | page:a-propos, page:cercle-des-dirigeants, page:contact, page:mon-plan-zayado |
 | /static/img/zayado/contenus/photo-1524178232363-1fb2b075b655.jpg | page:atelier-reprise |
 | /static/img/zayado/contenus/photo-1531058240690-006c446962d8.jpg | page:trouver-une-entreprise-a-reprendre |
 | /static/img/zayado/contenus/photo-1551288049-bebda4e38f71.jpg | article:chatgpt-claude-visionact-ia-entrepreneur, page:a-propos, page:mon-plan-zayado, page:optimiser-son-entreprise, page:tarifs-visionact |
 | /static/img/zayado/contenus/photo-1553877522-43269d4ea984.jpg | page:a-propos |
+| /static/img/zayado/contenus/photo-1554224154-22dec7ec8818.jpg | article:tva-tresorerie-sous-compte |
+| /static/img/zayado/contenus/photo-1554224155-6726b3ff858f-eea4ce41-6f49-4f9b-a401-ee61e2f1bce0.jpg | article:acheter-ou-creer |
+| /static/img/zayado/contenus/photo-1554224155-6726b3ff858f.jpg | article:relancer-facture-impayee-3-relances |
 | /static/img/zayado/contenus/photo-1554224155-cfa08c2a758f.jpg | page:avis-express-annonce |
 | /static/img/zayado/contenus/photo-1556740758-90de374c12ad.jpg | page:ceder-son-entreprise, page:diagnostic-cedant |
 | /static/img/zayado/contenus/photo-1557804506-669a67965ba0.jpg | page:accompagnement-confirme, page:creer, page:creer-ou-reprendre |
+| /static/img/zayado/contenus/photo-1558478551-1a378f63328e.jpg | article:deleguer-taches-tpe-trois-premieres |
+| /static/img/zayado/contenus/photo-1565728744382-61accd4aa148.jpg | article:augmenter-ses-prix-freelance |
 | /static/img/zayado/contenus/photo-1572021335469-31706a17aaef.jpg | page:deleguer |
 | /static/img/zayado/contenus/photo-1580674285054-bed31e145f59.jpg | page:a-propos, page:livraison-retours |
+| /static/img/zayado/contenus/photo-1581668181500-08c6a6e006f7.jpg | article:organiser-ses-mails-3-dossiers |
+| /static/img/zayado/contenus/photo-1585435465945-bef5a93f8849.jpg | article:organiser-sa-semaine-en-blocs |
 | /static/img/zayado/contenus/photo-1588196749597-9ff075ee6b5b.jpg | page:a-propos |
 | /static/img/zayado/contenus/photo-1599081594408-61c369d27808.jpg | page:faq-reprise |
 | /static/img/zayado/contenus/photo-1600880292203-757bb62b4baf.jpg | page:contact, page:esat-les-ateliers-de-jemmapes, page:vendre-sur-zayado |
 | /static/img/zayado/contenus/photo-1603201667141-5a2d4c673378.jpg | page:mon-equipe |
+| /static/img/zayado/contenus/photo-1604881988758-f76ad2f7aac1-ba88be81-90b2-4e5c-8d64-b91fefded84e.jpg | article:rediger-offre-commerciale-claire |
+| /static/img/zayado/contenus/photo-1604881988758-f76ad2f7aac1.jpg | article:trouver-clients-independant-entreprises-qui-bougent |
 | /static/img/zayado/contenus/photo-1608755727748-dfa2e44f255b.jpg | page:a-propos, page:box-entreprise-devis, page:contact, page:mon-plan-zayado |
+| /static/img/zayado/contenus/photo-1625407524139-e4a4dbdf871d.jpg | article:rituel-fin-de-journee-deconnecter |
 | /static/img/zayado/contenus/photo-1628348068343-c6a848d2b6dd.jpg | page:analyse-et-recherche |
+| /static/img/zayado/contenus/photo-1632124708137-789cf2dd4ac2.jpg | article:mieux-dormir-stress-travail |
 | /static/img/zayado/contenus/photo-1660796334938-cf0b03be7e6d.jpg | page:presta-partenaires-thesustain, page:prestataires-verifies |
 | /static/img/zayado/contenus/photo-1672380135241-c024f7fbfa13.jpg | page:a-propos, page:accompagnement-reprise, page:contact, page:mon-plan-zayado, page:repreneurs-accompagnes, page:reprise-video, page:reprises-accompagnees |
+| /static/img/zayado/contenus/photo-1683921045416-3c511862e8de.jpg | article:revue-hebdomadaire-5-minutes |
+| /static/img/zayado/contenus/photo-1683921045461-b8dc5ad37740.jpg | article:priorites-entrepreneur-tache-unique |
+| /static/img/zayado/contenus/photo-1707902665498-a202981fb5ac.jpg | article:acheter-0-euro-apport |
 | /static/img/zayado/contenus/photo-1709880945165-d2208c6ad2ec.jpg | article:prevision-tresorerie-tpe-90-jours, page:conditions-depot-250, page:depot-confirme, page:diagnostic-contrats-fournisseurs |
+| /static/img/zayado/contenus/photo-1714974528737-3e6c7e4d11af.jpg | article:relancer-un-devis-sans-insister |
+| /static/img/zayado/contenus/photo-1719822548190-9643b474d2e2.jpg | article:vacances-independant-partir-serein |
+| /static/img/zayado/contenus/photo-1757857637570-e41cabb74c06-acc5467a-afbf-4b6f-841b-6367a8df8dae.jpg | article:note-equilibre |
+| /static/img/zayado/contenus/photo-1757857637570-e41cabb74c06.jpg | article:burn-out-entrepreneur-signes |
+| /static/img/zayado/contenus/photo-1762160687270-1602d25749b6.jpg | article:fatigue-visuelle-ecran-reglages-gratuits |
 | /static/img/zayado/contenus/zayado-bureau-matin.png | page:a-propos |
-
-### Images absentes de l'export
-
-| Adresse d'origine | Utilisée par |
-|---|---|
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1513470270416-d3ff6f16b22f.jpg | article:obtenir-recommandations-clients |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1554224154-22dec7ec8818.jpg | article:tva-tresorerie-sous-compte |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1554224155-6726b3ff858f.jpg | article:relancer-facture-impayee-3-relances |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1554224155-6726b3ff858f_eea4ce41-6f49-4f9b-a401-ee61e2f1bce0.jpg | article:acheter-ou-creer |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1558478551-1a378f63328e.jpg | article:deleguer-taches-tpe-trois-premieres |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1565728744382-61accd4aa148.jpg | article:augmenter-ses-prix-freelance |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1581668181500-08c6a6e006f7.jpg | article:organiser-ses-mails-3-dossiers |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1585435465945-bef5a93f8849.jpg | article:organiser-sa-semaine-en-blocs |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1604881988758-f76ad2f7aac1.jpg | article:trouver-clients-independant-entreprises-qui-bougent |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1604881988758-f76ad2f7aac1_ba88be81-90b2-4e5c-8d64-b91fefded84e.jpg | article:rediger-offre-commerciale-claire |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1625407524139-e4a4dbdf871d.jpg | article:rituel-fin-de-journee-deconnecter |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1632124708137-789cf2dd4ac2.jpg | article:mieux-dormir-stress-travail |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1683921045416-3c511862e8de.jpg | article:revue-hebdomadaire-5-minutes |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1683921045461-b8dc5ad37740.jpg | article:priorites-entrepreneur-tache-unique |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1707902665498-a202981fb5ac.jpg | article:acheter-0-euro-apport |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1714974528737-3e6c7e4d11af.jpg | article:relancer-un-devis-sans-insister |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1719822548190-9643b474d2e2.jpg | article:vacances-independant-partir-serein |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1757857637570-e41cabb74c06.jpg | article:burn-out-entrepreneur-signes |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1757857637570-e41cabb74c06_acc5467a-afbf-4b6f-841b-6367a8df8dae.jpg | article:note-equilibre |
-| https://cdn.shopify.com/s/files/1/1088/6001/4933/articles/photo-1762160687270-1602d25749b6.jpg | article:fatigue-visuelle-ecran-reglages-gratuits |
 
 ## Adresses
 
@@ -237,6 +232,5 @@ Modèles du thème non repris (doublons ou outils interactifs sans texte) : `tes
 - Importer `2026-12-07_marketplace_cms_contenus_shopify.sql` sur Hostinger, après `2026-12-07_marketplace_cms.sql`, puis déployer la vitrine (les images et les redirections partent avec son build).
 - Relire les pages juridiques reprises telles quelles (mentions légales, CGU marketplace, conditions vendeurs, services, cookies, livraison et retours) : elles décrivent la boutique Shopify (hébergement Shopify, paiement Shopify, adresses zayado.net). Le pied de page de la vitrine garde ses liens vers les textes juridiques de l'App.
 - Relire les pages créées depuis des modèles sans page (tableau ci-dessus) et publier celles en brouillon si elles doivent être en ligne.
-- 20 images de couverture d'articles ne sont pas dans l'export : elles pointent vers le CDN Shopify et disparaîtront si la boutique Shopify ferme.
 - Les liens vers les produits et collections Shopify restent vers zayado.net tant que ces offres ne sont pas vendues dans la Marketplace.
 

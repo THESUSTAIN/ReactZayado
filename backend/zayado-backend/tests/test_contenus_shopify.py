@@ -35,6 +35,10 @@ def test_images_locales_presentes_dans_la_vitrine():
     assert len(images) >= 30
     manquantes = [i for i in images if not (PUBLIC / i.lstrip("/")).is_file()]
     assert not manquantes, manquantes
+    # couvertures d'articles téléchargées du CDN Shopify : plus aucune image servie par Shopify
+    inserts = [l for l in _sql().splitlines() if l.startswith("INSERT")]
+    assert not [l for l in inserts if "cdn.shopify.com" in l]
+    assert images >= set(re.findall(r"^UPDATE cms_articles SET image = '([^']+)'", _sql(), re.M))
 
 
 def test_pages_et_articles_importes():

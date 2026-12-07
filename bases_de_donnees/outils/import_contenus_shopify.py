@@ -746,6 +746,7 @@ def principal(source: str) -> dict:
         publie = bool(a.get("publishedAt"))
         articles.append({"id": ident("article", a["handle"]), "slug": a["handle"], "titre": a["title"].strip()[:255],
                          "resume": resume, "contenu": contenu, "image": image,
+                         "image_origine": (a["image"]["url"].split("?")[0] if a.get("image") else ""),
                          "auteur": ((a.get("author") or {}).get("name") or "")[:120], "tags": ", ".join(tags)[:255],
                          "categorie_ids": cats, "seo_titre": a["title"].strip()[:255],
                          "seo_description": (resume or seo_description(contenu))[:500],
@@ -854,6 +855,15 @@ def ecrire_sql(pages, articles, categories):
                           sql_txt(a["statut"]), sql_txt(a["publie_le"]), cree, maintenant, "NULL"])
         w(f"INSERT IGNORE INTO cms_articles ({cols}) VALUES ({vals});")
     w("")
+    # Couvertures d'abord servies depuis le CDN Shopify (import précédent) : désormais locales. Seule une
+    # couverture encore égale à l'adresse du CDN est remplacée ; une image choisie depuis dans le CMS reste.
+    cdn = [a for a in articles if a["image"].startswith("/") and a.get("image_origine", "").startswith("http")]
+    if cdn:
+        w("-- ── Couvertures d'articles téléchargées du CDN Shopify (servies par la vitrine)")
+        for a in cdn:
+            w(f"UPDATE cms_articles SET image = {sql_txt(a['image'])} WHERE id = {sql_txt(a['id'])} "
+              f"AND image = {sql_txt(a['image_origine'])};")
+        w("")
     w("-- ── Pages libres (nouvelles)")
     for p in pages:
         if p["systeme"]:
