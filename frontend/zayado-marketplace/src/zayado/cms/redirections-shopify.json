@@ -1,0 +1,426 @@
+[
+  {
+    "source": "/pages/contact",
+    "destination": "/page/contact"
+  },
+  {
+    "source": "/pages/liens",
+    "destination": "/page/liens"
+  },
+  {
+    "source": "/pages/mentions-legales",
+    "destination": "/page/mentions-legales"
+  },
+  {
+    "source": "/pages/favoris",
+    "destination": "/account/wishlist"
+  },
+  {
+    "source": "/pages/reprendre-une-entreprise",
+    "destination": "/page/reprendre-une-entreprise"
+  },
+  {
+    "source": "/pages/transmettre-son-entreprise",
+    "destination": "/page/transmettre-son-entreprise"
+  },
+  {
+    "source": "/pages/testez-votre-projet",
+    "destination": "/page/testez-votre-projet"
+  },
+  {
+    "source": "/pages/racheter-l-entreprise-de-son-patron",
+    "destination": "/page/racheter-l-entreprise-de-son-patron"
+  },
+  {
+    "source": "/pages/vendre-sur-zayado",
+    "destination": "/page/devenir-vendeur"
+  },
+  {
+    "source": "/pages/box-entreprise-devis",
+    "destination": "/page/box-entreprise-devis"
+  },
+  {
+    "source": "/pages/conditions-vendeurs",
+    "destination": "/page/conditions-vendeurs"
+  },
+  {
+    "source": "/pages/atelier-reprise",
+    "destination": "/page/atelier-reprise"
+  },
+  {
+    "source": "/pages/rendez-vous-confirme",
+    "destination": "/page/rendez-vous-confirme"
+  },
+  {
+    "source": "/pages/bienvenue-visionact",
+    "destination": "/page/bienvenue-visionact"
+  },
+  {
+    "source": "/pages/livraison-retours",
+    "destination": "/page/livraison-retours"
+  },
+  {
+    "source": "/pages/a-propos",
+    "destination": "/page/a-propos"
+  },
+  {
+    "source": "/pages/les-saisons",
+    "destination": "/page/les-saisons"
+  },
+  {
+    "source": "/pages/pass-equipe",
+    "destination": "/page/pass-equipe"
+  },
+  {
+    "source": "/pages/thesustain",
+    "destination": "/page/thesustain"
+  },
+  {
+    "source": "/pages/presta-partenaires-thesustain",
+    "destination": "/page/presta-partenaires-thesustain"
+  },
+  {
+    "source": "/pages/diagnostic-resultat",
+    "destination": "/page/diagnostic-resultat"
+  },
+  {
+    "source": "/pages/analyse-et-recherche",
+    "destination": "/page/analyse-et-recherche"
+  },
+  {
+    "source": "/pages/depot-confirme",
+    "destination": "/page/depot-confirme"
+  },
+  {
+    "source": "/pages/reprendre-avec-peu-d-apport",
+    "destination": "/page/reprendre-avec-peu-d-apport"
+  },
+  {
+    "source": "/pages/financer-une-reprise",
+    "destination": "/page/financer-une-reprise"
+  },
+  {
+    "source": "/pages/creer-ou-reprendre",
+    "destination": "/page/creer-ou-reprendre"
+  },
+  {
+    "source": "/pages/trouver-une-entreprise-a-reprendre",
+    "destination": "/page/trouver-une-entreprise-a-reprendre"
+  },
+  {
+    "source": "/pages/reprises-accompagnees",
+    "destination": "/page/reprises-accompagnees"
+  },
+  {
+    "source": "/pages/faq-reprise",
+    "destination": "/page/faq-reprise"
+  },
+  {
+    "source": "/pages/repreneurs-accompagnes",
+    "destination": "/page/repreneurs-accompagnes"
+  },
+  {
+    "source": "/pages/reprise-video",
+    "destination": "/page/reprise-video"
+  },
+  {
+    "source": "/pages/reprise-video-regarder",
+    "destination": "/page/reprise-video-regarder"
+  },
+  {
+    "source": "/pages/conditions-aide-au-financement",
+    "destination": "/page/conditions-aide-au-financement"
+  },
+  {
+    "source": "/pages/accompagnement-confirme",
+    "destination": "/page/accompagnement-confirme"
+  },
+  {
+    "source": "/pages/merci-7-verifications",
+    "destination": "/page/merci-7-verifications"
+  },
+  {
+    "source": "/pages/mon-plan-zayado",
+    "destination": "/page/mon-plan-zayado"
+  },
+  {
+    "source": "/pages/reserver-echange",
+    "destination": "/page/reserver-echange"
+  },
+  {
+    "source": "/pages/conditions-services",
+    "destination": "/page/conditions-services"
+  },
+  {
+    "source": "/pages/cgu-marketplace",
+    "destination": "/page/cgu-marketplace"
+  },
+  {
+    "source": "/pages/comment-fonctionne-zayado",
+    "destination": "/page/comment-fonctionne-zayado"
+  },
+  {
+    "source": "/pages/cookies",
+    "destination": "/page/cookies"
+  },
+  {
+    "source": "/pages/faq",
+    "destination": "/page/faq"
+  },
+  {
+    "source": "/pages/formulaire-retractation",
+    "destination": "/page/formulaire-retractation"
+  },
+  {
+    "source": "/pages/resilier",
+    "destination": "/page/resilier"
+  },
+  {
+    "source": "/pages/signaler-un-contenu",
+    "destination": "/page/signaler-un-contenu"
+  },
+  {
+    "source": "/pages/suivre-ma-commande",
+    "destination": "/page/suivre-ma-commande"
+  },
+  {
+    "source": "/pages/boutique-en-preparation",
+    "destination": "/page/boutique-en-preparation"
+  },
+  {
+    "source": "/pages/diagnostic-equilibre",
+    "destination": "/page/diagnostic-equilibre"
+  },
+  {
+    "source": "/pages/esat-les-ateliers-de-jemmapes",
+    "destination": "/page/esat-les-ateliers-de-jemmapes"
+  },
+  {
+    "source": "/pages/mon-espace",
+    "destination": "/espace-client"
+  },
+  {
+    "source": "/pages/mes-commandes",
+    "destination": "/account/orders"
+  },
+  {
+    "source": "/pages/mon-credit",
+    "destination": "/espace-client"
+  },
+  {
+    "source": "/pages/un-complement",
+    "destination": "/page/un-complement"
+  },
+  {
+    "source": "/pages/une-version-plus-simple",
+    "destination": "/page/une-version-plus-simple"
+  },
+  {
+    "source": "/pages/besoin-d-aide",
+    "destination": "/page/besoin-d-aide"
+  },
+  {
+    "source": "/pages/fidelite",
+    "destination": "/page/fidelite"
+  },
+  {
+    "source": "/pages/accessibilite",
+    "destination": "/page/accessibilite"
+  },
+  {
+    "source": "/pages/atelier-merci",
+    "destination": "/page/atelier-merci"
+  },
+  {
+    "source": "/pages/atelier-replay",
+    "destination": "/page/atelier-replay"
+  },
+  {
+    "source": "/pages/brochure-partenaires",
+    "destination": "/page/brochure-partenaires"
+  },
+  {
+    "source": "/pages/clarte-financiere",
+    "destination": "/page/clarte-financiere"
+  },
+  {
+    "source": "/pages/conditions-carte-cadeau-et-pass",
+    "destination": "/page/conditions-carte-cadeau-et-pass"
+  },
+  {
+    "source": "/pages/liste-attente-box",
+    "destination": "/page/liste-attente-box"
+  },
+  {
+    "source": "/pages/merci-accompagnement",
+    "destination": "/page/merci-accompagnement"
+  },
+  {
+    "source": "/pages/merci-accompagnement-suite",
+    "destination": "/page/merci-accompagnement-suite"
+  },
+  {
+    "source": "/pages/merci-methode-cedants",
+    "destination": "/page/merci-methode-cedants"
+  },
+  {
+    "source": "/pages/parcours-repreneur",
+    "destination": "/page/parcours-repreneur"
+  },
+  {
+    "source": "/pages/partenaires-prescripteurs",
+    "destination": "/page/partenaires-prescripteurs"
+  },
+  {
+    "source": "/pages/resultat-transmission",
+    "destination": "/page/resultat-transmission"
+  },
+  {
+    "source": "/pages/ceder-son-entreprise",
+    "destination": "/page/ceder-son-entreprise"
+  },
+  {
+    "source": "/pages/notre-impact",
+    "destination": "/page/notre-impact"
+  },
+  {
+    "source": "/pages/pub-cedant",
+    "destination": "/page/pub-cedant"
+  },
+  {
+    "source": "/pages/pub-repreneur",
+    "destination": "/page/pub-repreneur"
+  },
+  {
+    "source": "/pages/pub-creer-ou-reprendre",
+    "destination": "/page/pub-creer-ou-reprendre"
+  },
+  {
+    "source": "/pages/pub-createur",
+    "destination": "/page/pub-createur"
+  },
+  {
+    "source": "/pages/tester-mon-projet",
+    "destination": "/page/tester-mon-projet"
+  },
+  {
+    "source": "/pages/visionact",
+    "destination": "/page/visionact"
+  },
+  {
+    "source": "/pages/100-premiers-jours",
+    "destination": "/page/100-premiers-jours"
+  },
+  {
+    "source": "/pages/cercle-des-dirigeants",
+    "destination": "/page/cercle-des-dirigeants"
+  },
+  {
+    "source": "/pages/conditions-depot-250",
+    "destination": "/page/conditions-depot-250"
+  },
+  {
+    "source": "/pages/creer",
+    "destination": "/page/creer"
+  },
+  {
+    "source": "/pages/deleguer",
+    "destination": "/page/deleguer"
+  },
+  {
+    "source": "/pages/diagnostic-cedant",
+    "destination": "/page/diagnostic-cedant"
+  },
+  {
+    "source": "/pages/diagnostic-contrats-fournisseurs",
+    "destination": "/page/diagnostic-contrats-fournisseurs"
+  },
+  {
+    "source": "/pages/mon-equipe",
+    "destination": "/page/mon-equipe"
+  },
+  {
+    "source": "/pages/par-ou-commencer",
+    "destination": "/page/par-ou-commencer"
+  },
+  {
+    "source": "/pages/prestataires-verifies",
+    "destination": "/page/prestataires-verifies"
+  },
+  {
+    "source": "/pages/recuperer",
+    "destination": "/page/recuperer"
+  },
+  {
+    "source": "/pages/tarifs-visionact",
+    "destination": "/page/tarifs-visionact"
+  },
+  {
+    "source": "/pages/accompagnement-reprise",
+    "destination": "/page/accompagnement-reprise"
+  },
+  {
+    "source": "/pages/aide-au-financement",
+    "destination": "/page/aide-au-financement"
+  },
+  {
+    "source": "/pages/avis-express-annonce",
+    "destination": "/page/avis-express-annonce"
+  },
+  {
+    "source": "/pages/bilan-repreneur",
+    "destination": "/page/bilan-repreneur"
+  },
+  {
+    "source": "/pages/evaluation-reprise",
+    "destination": "/page/evaluation-reprise"
+  },
+  {
+    "source": "/pages/optimiser-son-entreprise",
+    "destination": "/page/optimiser-son-entreprise"
+  },
+  {
+    "source": "/pages/vision-act",
+    "destination": "/page/visionact"
+  },
+  {
+    "source": "/pages/diagnostic",
+    "destination": "/page/testez-votre-projet"
+  },
+  {
+    "source": "/pages/notes-de-la-maison",
+    "destination": "/blog?categorie=notes-de-la-maison"
+  },
+  {
+    "source": "/blogs/journal",
+    "destination": "/blog"
+  },
+  {
+    "source": "/blogs/journal/tagged/:tag",
+    "destination": "/blog?tag=:tag"
+  },
+  {
+    "source": "/blogs/journal/:slug",
+    "destination": "/blog/:slug"
+  },
+  {
+    "source": "/policies/legal-notice",
+    "destination": "/page/mentions-legales"
+  },
+  {
+    "source": "/policies/terms-of-service",
+    "destination": "/page/cgu-marketplace"
+  },
+  {
+    "source": "/policies/refund-policy",
+    "destination": "/page/livraison-retours"
+  },
+  {
+    "source": "/policies/shipping-policy",
+    "destination": "/page/livraison-retours"
+  },
+  {
+    "source": "/policies/privacy-policy",
+    "destination": "https://app.zayado.net/legal/confidentialite"
+  }
+]

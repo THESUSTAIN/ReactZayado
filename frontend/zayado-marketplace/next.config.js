@@ -12,6 +12,10 @@ const ENTETES_SECURITE = [
     { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
 ];
 
+// Anciennes adresses de la boutique Shopify (pages, Journal, politiques) → pages et articles du CMS.
+// Fichier généré par bases_de_donnees/outils/import_contenus_shopify.py.
+const REDIRECTIONS_SHOPIFY = require('./src/zayado/cms/redirections-shopify.json');
+
 module.exports = {
     output: 'standalone',
     poweredByHeader: false,
@@ -21,6 +25,9 @@ module.exports = {
     },
     eslint: { ignoreDuringBuilds: true },
     images: { unoptimized: true },
+    async redirects() {
+        return REDIRECTIONS_SHOPIFY.map(({ source, destination }) => ({ source, destination, permanent: true }));
+    },
     async headers() {
         return [{ source: '/:path*', headers: ENTETES_SECURITE }];
     },
