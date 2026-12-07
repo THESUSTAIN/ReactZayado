@@ -13,10 +13,11 @@ Next.js 15 (App Router) · React 19 · Ant Design 6 · Redux Toolkit · SCSS.
 | Panier, favoris, comparateur | `/account/shopping-cart`, `/account/wishlist`, `/account/compare` | prix et stock relus à chaque affichage (`/api/catalogue/produits?ids=…`) |
 | Commande et paiement multi-vendeurs | `/account/checkout`, `/account/payment-success` | `POST /api/marketplace/commandes`, `POST /api/marketplace/commandes/{id}/verifier` |
 | Suivi des commandes | `/account/orders`, `/account/orders/[id]` | `GET /api/marketplace/commandes[/{id}]` |
+| Blog et pages de contenu | `/blog`, `/blog/[slug]`, `/page/[slug]` (à propos, contact, FAQ, pages libres) | `GET /api/cms/…` (`marketplace_cms_ext.py`, public, contenus publiés seulement) |
 | Vendre sur Zayado | `/vendor/become-a-vendor`, `/vendor/onboarding` | `POST /api/marketplace/vendeur/demande` |
 | Espace client (profil CLIENT) | `/espace-client` (tableau de bord), `/account/*` | commandes, rendez-vous, messages (`/api/marketplace/*`) |
 | Espace vendeur (profil VENDEUR, déplacé de Zayado App) | `/espace-vendeur?onglet=…` | `/api/vendeur/*` |
-| Espace administrateur (ADMIN Marketplace) | `/espace-admin`, `/espace-admin/{utilisateurs,boutiques,commandes,portefeuilles,rendez-vous,journal}[/{id}]` | `/api/admin/marketplace/*`, `/api/admin/vendeurs/*` |
+| Espace administrateur (ADMIN Marketplace) | `/espace-admin`, `/espace-admin/{utilisateurs,boutiques,commandes,portefeuilles,rendez-vous,journal}[/{id}]`, `/espace-admin/cms/{catalogue,attributs,bannieres,articles,pages}[/{id}]` | `/api/admin/marketplace/*`, `/api/admin/vendeurs/*` |
 | Nouveautés par e-mail | toutes les pages | `POST /api/leads` (source `marketplace-newsletter`) |
 
 Les trois espaces sont gardés par `src/zayado/GardeEspace.jsx` (droits lus dans `GET /api/marketplace/moi` → `tableaux_de_bord` ;
@@ -33,6 +34,18 @@ boutiques (fiche, modification, suspension, produits et commandes), commandes (p
 remboursement enregistré : le virement retour se fait chez le prestataire), portefeuilles (soldes, taux de commission,
 retraits, historique par vendeur), rendez-vous (statut, annulation avec motif, agenda du vendeur), journal d'activité.
 
+**CMS** (`src/espace-pro/admin/cms`, `/api/admin/marketplace/cms/*`, tables `cms_*`, `marketplace_attributs`,
+`marketplace_fiches_cms`, `marketplace_variantes`) : catalogue (correction des fiches produits et services des vendeurs,
+images, catégories de l'offre, mise en avant, prix barré, attributs et variantes ; publication et refus par la modération
+existante), attributs partagés, bannières par emplacement et période, blog (articles, catégories, mots-clés,
+référencement) et pages. Articles et pages : brouillon / publié / archivé, aperçu, une version par enregistrement
+(30 gardées) et restauration. Pages système (panier, commande, favoris, comparateur, suivi de commande, à propos,
+contact, FAQ, 404, devenir vendeur, boutique vendeur) : adresse figée, toujours en ligne, jamais supprimées ; les pages
+fonctionnelles n'ont que titre et référencement. Le texte suit un balisage simple (`##`, listes, `[lien](url)`,
+`![image](url)`) rendu par `src/zayado/ContenuCms.jsx` sans HTML injecté ; les liens autres que `/…` et `https://…`
+sont refusés. Les variantes sont exposées par `GET /api/cms/produits/{pid}/options` ; leur achat au panier arrive
+avec l'étape 5 (gabarits Martfury branchés sur les données).
+
 **Commande** (`marketplace_commandes_ext.py`) : le serveur relit chaque produit (en ligne, vendeur actif, stock),
 recalcule prix et frais de port, crée UNE commande (`commerce_orders`, kind `marketplace`) et une ligne par produit
 (`marketplace_lignes`, vendeur, prix payé). Le paiement passe par le fournisseur actif (Mollie ou Stripe, Admin ›
@@ -41,8 +54,8 @@ e-mail à chaque vendeur, e-mail de confirmation à l'acheteur. Les ventes entre
 des vendeurs ; chaque vendeur voit ses commandes (avec l'adresse de livraison) dans l'onglet **Commandes** de son
 espace vendeur et y renseigne l'expédition (transporteur, numéro), visible par l'acheteur.
 
-Aucune donnée fictive : avis clients, marques, promotions, bannières et blog du template ne sont pas affichés tant
-que le backend ne les gère pas.
+Aucune donnée fictive : avis clients, marques et promotions du template ne sont pas affichés tant que le backend ne
+les gère pas ; bannières et blog viennent du CMS.
 
 ## Lancer en local
 

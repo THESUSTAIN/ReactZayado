@@ -1,9 +1,16 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import PageContainer from '~/components/layouts/PageContainer';
+import http from '~/services/httpService';
+import ContenuCms from '~/zayado/ContenuCms';
 
 export default function NotFound() {
+    // Texte de la page système « 404 » rédigé dans le CMS (/espace-admin/cms/pages), s'il y en a un.
+    const [texte, setTexte] = useState('');
+    useEffect(() => {
+        http.get('/cms/pages/404').then((r) => setTexte(r.data?.contenu || '')).catch(() => setTexte(''));
+    }, []);
     return (
         <PageContainer>
             <div className="ps-page--404">
@@ -17,6 +24,7 @@ export default function NotFound() {
                                 <Link href="/">Retour à l'accueil</Link>
                             </p>
                         </figure>
+                        {texte.trim() ? <ContenuCms texte={texte} /> : null}
                     </div>
                 </div>
             </div>

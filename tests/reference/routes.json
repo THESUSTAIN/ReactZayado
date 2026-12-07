@@ -892,6 +892,262 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles/{aid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles/{aid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles/{aid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles/{aid}/statut",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/articles/{aid}/versions/{vid}/restaurer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/attributs",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/attributs",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/attributs/{aid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/attributs/{aid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/bannieres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/bannieres",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/bannieres/{bid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/bannieres/{bid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue/{pid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue/{pid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue/{pid}/variantes",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue/{pid}/variantes/{vid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/catalogue/{pid}/variantes/{vid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/categories-articles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/categories-articles",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/categories-articles/{cid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/categories-articles/{cid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages/{pid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages/{pid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages/{pid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages/{pid}/statut",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/cms/pages/{pid}/versions/{vid}/restaurer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/commandes",
   "methodes": [
    "GET"
@@ -2446,6 +2702,54 @@
    "POST"
   ],
   "module": "commerce_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/articles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/articles/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/bannieres",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/categories-articles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/pages/{slug}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/produits/{pid}/options",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
  },
  {
   "acces": "connecte",

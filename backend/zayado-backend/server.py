@@ -263,6 +263,7 @@ _ROUTES_PUBLIQUES_PREFIXES = (
     "/api/vendeur/images/",            # photos produit : lues par <img> et par Shopify (import)
     "/api/identite/oauth/",            # Google/Facebook : démarrage (Origin vérifié), retour (state + PKCE + cookie), config
     "/api/catalogue/",                 # vitrine marketplace : produits en ligne, rayons, boutiques (lecture seule)
+    "/api/cms/",                       # vitrine marketplace : bannières, blog, pages, options des fiches publiés (GET seuls, marketplace_cms_ext)
     "/api/commerce/offers/",           # fiche d'offre publique
     "/api/tunnel-zayado/",             # tunnel public Zayado (capture, Kit, Fast-Track)
     "/api/medias/",                    # médias du carrousel login (lus par <img>/<video>)

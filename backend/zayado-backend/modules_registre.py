@@ -105,6 +105,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("marketplace_commandes_ext", "install_marketplace_commandes", "marketplace"),
     # Espace administrateur de la Marketplace (/espace-admin de la vitrine) : synthèse, puis entités, CMS, Page Builder
     ModuleMetier("marketplace_admin_ext", "install_marketplace_admin", "marketplace"),
+    # CMS de la Marketplace (/espace-admin) : bannières, blog, pages (dont pages système), attributs et variantes
+    ModuleMetier("marketplace_cms_ext", "install_marketplace_cms", "marketplace"),
     # ── Vision+ : victoires, partage public en lecture seule, e-mail du lundi ──
     ModuleMetier("vision_plus", "install_vision_plus", "pilotage_perso"),
     # Apollo.io → vrais prospects dans le Radar (clé plateforme APOLLO_API_KEY)

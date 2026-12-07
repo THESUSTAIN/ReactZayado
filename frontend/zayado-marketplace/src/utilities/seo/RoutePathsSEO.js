@@ -30,6 +30,12 @@ const mainHeadData = {
         desc: 'Les boutiques indépendantes présentes sur la marketplace Zayado.',
         canonical: '/stores',
     },
+    '/blog': {
+        ...DEFAULT_HEAD_DATA,
+        title: 'Le blog — Zayado Marketplace',
+        desc: 'Conseils, nouveautés et portraits des boutiques de la marketplace Zayado.',
+        canonical: '/blog',
+    },
     '/vendor/become-a-vendor': {
         ...DEFAULT_HEAD_DATA,
         title: 'Vendre sur Zayado — Zayado Marketplace',

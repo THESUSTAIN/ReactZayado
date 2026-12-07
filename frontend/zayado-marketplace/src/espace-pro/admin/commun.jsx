@@ -59,6 +59,7 @@ export const STATUTS = {
     publie: ['Publié', 'success'],
     en_attente_verif: ['En vérification', 'warning'],
     brouillon: ['Brouillon', ''],
+    archive: ['Archivé', ''],
     pause: ['En pause', ''],
 };
 

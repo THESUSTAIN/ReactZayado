@@ -899,6 +899,356 @@
    "ix_chatbot_publications_user_id"
   ]
  },
+ "cms_articles": {
+  "application": "zayado",
+  "colonnes": {
+   "auteur": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "categorie_ids": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "contenu": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "publie_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "resume": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "seo_description": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "seo_titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "slug": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(200)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "tags": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_articles_publie_le",
+   "ix_cms_articles_slug",
+   "ix_cms_articles_statut"
+  ]
+ },
+ "cms_bannieres": {
+  "application": "zayado",
+  "colonnes": {
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "debut": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "emplacement": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(30)"
+   },
+   "fin": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "image_mobile": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "lien": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "sous_titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "texte_bouton": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(60)"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_bannieres_emplacement",
+   "ix_cms_bannieres_statut"
+  ]
+ },
+ "cms_categories_articles": {
+  "application": "zayado",
+  "colonnes": {
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "resume": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "slug": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(140)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_categories_articles_slug"
+  ]
+ },
+ "cms_pages": {
+  "application": "zayado",
+  "colonnes": {
+   "contenu": {
+    "cle": false,
+    "nullable": false,
+    "type": "TEXT"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "editable": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "publie_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "seo_description": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "seo_titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   },
+   "slug": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(180)"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "systeme": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "titre": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(255)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_pages_slug",
+   "ix_cms_pages_statut"
+  ]
+ },
+ "cms_versions": {
+  "application": "zayado",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "cible_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "donnees": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(120)"
+   },
+   "numero": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_cms_versions_cible_id",
+   "ix_cms_versions_type"
+  ]
+ },
  "commerce_orders": {
   "application": "zayado",
   "colonnes": {
@@ -3395,6 +3745,50 @@
    "ix_marketplace_absences_vendeur_id"
   ]
  },
+ "marketplace_attributs": {
+  "application": "zayado",
+  "colonnes": {
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "slug": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(100)"
+   },
+   "valeurs": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_attributs_slug"
+  ]
+ },
  "marketplace_boutiques": {
   "application": "zayado",
   "colonnes": {
@@ -3671,6 +4065,43 @@
   "index": [
    "ix_marketplace_disponibilites_vendeur_id"
   ]
+ },
+ "marketplace_fiches_cms": {
+  "application": "zayado",
+  "colonnes": {
+   "attributs": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "mis_en_avant": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "prix_barre": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "produit_id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": []
  },
  "marketplace_journal": {
   "application": "zayado",
@@ -4122,6 +4553,80 @@
    "ix_marketplace_rendez_vous_produit_id",
    "ix_marketplace_rendez_vous_statut",
    "ix_marketplace_rendez_vous_vendeur_id"
+  ]
+ },
+ "marketplace_variantes": {
+  "application": "zayado",
+  "colonnes": {
+   "actif": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "attributs": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "image": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(500)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "ordre": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "prix": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "prix_barre": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(20)"
+   },
+   "produit_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "sku": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "stock": {
+    "cle": false,
+    "nullable": true,
+    "type": "INTEGER"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_marketplace_variantes_produit_id"
   ]
  },
  "marque_params": {

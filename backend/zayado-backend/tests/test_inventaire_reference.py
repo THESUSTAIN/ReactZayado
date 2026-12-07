@@ -32,7 +32,9 @@ def test_inventaire_identique_au_referentiel():
     # + GET /api/admin/marketplace/synthese (2026-12-07, tableau de bord de /espace-admin)
     # + 11 routes : gestionnaire d'entités de /espace-admin (comptes ×2, boutique ×2, commande ×3, portefeuille,
     #   rendez-vous ×2, agenda vendeur) (2026-12-07)
-    assert len(actuel["routes"]) == 772
+    # + 38 routes : CMS de /espace-admin (bannières 4, catégories d'articles 4, articles 7, pages 7, attributs 4,
+    #   catalogue et variantes 6) et lecture publique /api/cms/* (6) (2026-12-07)
+    assert len(actuel["routes"]) == 810
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
@@ -43,6 +45,8 @@ def test_inventaire_identique_au_referentiel():
     # + marketplace_categories, marketplace_boutiques, marketplace_clients_notes, marketplace_options_vendeur,
     #   marketplace_conversations, marketplace_messages (2026-12-06, offre Marketplace)
     # + marketplace_disponibilites, marketplace_absences, marketplace_rendez_vous (2026-12-06, rendez-vous)
-    assert len(actuel["tables"]) == 134
+    # + cms_bannieres, cms_categories_articles, cms_articles, cms_pages, cms_versions, marketplace_attributs,
+    #   marketplace_fiches_cms, marketplace_variantes (2026-12-07, CMS de /espace-admin)
+    assert len(actuel["tables"]) == 142
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

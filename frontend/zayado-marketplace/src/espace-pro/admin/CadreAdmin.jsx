@@ -23,7 +23,15 @@ export const MENU_ADMIN = [
     { href: '/espace-admin/portefeuilles', libelle: 'Portefeuilles', icone: 'icon-wallet' },
     { href: '/espace-admin/rendez-vous', libelle: 'Rendez-vous', icone: 'icon-calendar-full' },
     { href: '/espace-admin/journal', libelle: "Journal d'activité", icone: 'icon-history' },
+    { titre: 'Contenus' },
+    { href: '/espace-admin/cms/catalogue', libelle: 'Catalogue', icone: 'icon-database' },
+    { href: '/espace-admin/cms/attributs', libelle: 'Attributs', icone: 'icon-tag' },
+    { href: '/espace-admin/cms/bannieres', libelle: 'Bannières', icone: 'icon-picture' },
+    { href: '/espace-admin/cms/articles', libelle: 'Blog', icone: 'icon-book' },
+    { href: '/espace-admin/cms/pages', libelle: 'Pages', icone: 'icon-file-empty' },
 ];
+
+const testidMenu = (href) => href.replace('/espace-admin', '').replace(/^\//, '').replace(/\//g, '-') || 'tableau';
 
 function actif(chemin, item) {
     return item.exact ? chemin === item.href : chemin === item.href || chemin.startsWith(`${item.href}/`);
@@ -63,10 +71,11 @@ function Barre({ synthese, surNavigation }) {
             <div className="ps-sidebar__content">
                 <ul className="zy-admin-menu" data-testid="admin-menu">
                     {MENU_ADMIN.map((item) => {
+                        if (item.titre) return <li key={item.titre} className="zy-admin-menu__titre">{item.titre}</li>;
                         const n = item.compteur ? item.compteur(synthese) : 0;
                         return (
                             <li key={item.href} className={actif(chemin, item) ? 'active' : ''}>
-                                <Link href={item.href} onClick={surNavigation} data-testid={`admin-menu-${item.href.split('/')[2] || 'tableau'}`}>
+                                <Link href={item.href} onClick={surNavigation} data-testid={`admin-menu-${testidMenu(item.href)}`}>
                                     <i className={item.icone} />
                                     {item.libelle}
                                     {n ? <span className="menu__compteur">{n}</span> : null}
