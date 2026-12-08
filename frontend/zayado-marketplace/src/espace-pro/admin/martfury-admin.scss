@@ -29,6 +29,13 @@ $zy-bord: #e3e8f2;
     h3 { font-size: 22px; }
     h4 { font-size: 17px; }
     a { color: $zy-primaire; }
+    // Les liens en forme de bouton (.ps-btn) gardent leur texte blanc : sinon la règle ci-dessus
+    // (plus précise que .ps-btn) pose le texte bleu sur le fond bleu et il disparaît.
+    a.ps-btn,
+    a.ps-btn:hover,
+    a.ps-btn:focus,
+    a.ps-btn i { color: #fff; }
+    a.ps-btn.ps-btn--outline { color: $zy-primaire; i { color: inherit; } &:hover { color: #fff; } }
 
     // ── Cadre : barre latérale fixe + contenu (modèle .ps-main) ──
     .ps-main {
