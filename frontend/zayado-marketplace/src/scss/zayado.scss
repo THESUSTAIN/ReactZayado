@@ -489,6 +489,12 @@ button.ps-btn {
         li.active > a {
             color: $zy-bleu;
         }
+        // Survol d'une entrée de menu déroulant : fond bleu (Martfury), donc texte blanc.
+        &.menu--dropdown > li:hover > a:not(.ps-btn),
+        &.menu--dropdown > li:hover > a:not(.ps-btn) span,
+        &.menu--dropdown > li:hover > a:not(.ps-btn) i {
+            color: #fff;
+        }
         .ps-btn,
         .ps-btn span {
             color: #fff;
@@ -501,7 +507,21 @@ button.ps-btn {
     color: $zy-nuit;
 }
 .ps-pagination .pagination li.active a,
-.ps-pagination .pagination li a:hover {
+.ps-pagination .pagination li a:hover,
+.pagination li.active a,
+.pagination li > a:hover {
+    color: #fff;
+}
+// Autres éléments posés par Martfury sur sa couleur principale (jaune → bleu Zayado) : texte blanc.
+.header--standard .ps-form--quick-search button,
+.header--standard .ps-form--quick-search button i,
+.ps-block--container-hightlight .ps-section__header,
+.ps-block--container-hightlight .ps-section__header h3,
+.ps-block--container-hightlight .ps-section__header a,
+.ps-block--menu-categories .ps-list--menu-cateogories .sub-menu > li > a:hover,
+.menu--dropdown > li:hover > a,
+.ps-carousel .slick-arrow:hover,
+.ps-carousel .slick-arrow:hover i {
     color: #fff;
 }
 .ps-product .ps-product__badge,
