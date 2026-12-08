@@ -2,7 +2,10 @@
 import React from 'react';
 import HeaderDefault from '~/components/shared/headers/HeaderDefault';
 import FooterFullwidth from '~/components/shared/footers/FooterFullwidth';
+import FooterDefault from '~/components/shared/footers/FooterDefault';
 import HeaderMobile from '~/components/shared/headers/HeaderMobile';
+import { BarreAnnonce, PiedMinimal, useSite } from '~/page-builder/rendu/Site';
+import { useReglagesPage } from '~/page-builder/rendu/ZoneBuilder';
 
 const initHeaders = (
     <>
@@ -12,16 +15,27 @@ const initHeaders = (
 );
 const initFooters = <FooterFullwidth />;
 
+// Modèles de pied de page des Paramètres du site (Page Builder). Sans réglage publié : pied de page d'origine.
+const PIEDS = { complet: <FooterFullwidth />, simple: <FooterDefault />, minimal: <PiedMinimal /> };
+
 const PageContainer = ({
     header = initHeaders,
     footer = initFooters,
     children,
 }) => {
+    const site = useSite();
+    const page = useReglagesPage();
+    const pied = PIEDS[site.pied?.modele] || footer;
     return (
         <>
-            {header}
+            {page.masquer_entete ? null : (
+                <>
+                    <BarreAnnonce />
+                    {header}
+                </>
+            )}
             {children}
-            {footer}
+            {page.masquer_pied ? null : pied}
         </>
     );
 };

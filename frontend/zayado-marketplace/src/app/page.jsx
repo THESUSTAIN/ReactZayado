@@ -4,13 +4,19 @@ import DefaultHomeContent from '~/components/partials/homepage/home-default/Defa
 import getHeadData, {
     generatePageMetadata,
 } from '~/utilities/seo/RoutePathsSEO';
+import ZoneBuilder, { FournisseurMiseEnPage } from '~/page-builder/rendu/ZoneBuilder';
+import { lireMiseEnPage } from '~/page-builder/serveur';
 
 export const metadata = generatePageMetadata(getHeadData('/'));
 
-export default function Page() {
+export default async function Page() {
+    // Mise en page PUBLIÉE dans le Page Builder (vitrine:accueil) ; sans elle, l'accueil d'origine.
+    const doc = await lireMiseEnPage({ cle: 'vitrine:accueil' });
     return (
-        <PageContainer>
-            <DefaultHomeContent />
-        </PageContainer>
+        <FournisseurMiseEnPage cle="vitrine:accueil" doc={doc} nomPage="Accueil">
+            <PageContainer>
+                <ZoneBuilder module={<DefaultHomeContent />} nomModule="Accueil d’origine" />
+            </PageContainer>
+        </FournisseurMiseEnPage>
     );
 }

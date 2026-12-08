@@ -1,16 +1,29 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import { EMAIL_CONTACT, LIENS_APP, URL_APP } from '~/zayado/config';
+import { ReseauxSociaux, useSite } from '~/page-builder/rendu/Site';
 
-const FooterWidgets = () => (
+// Informations de contact : Paramètres du site du Page Builder si publiées, sinon valeurs d'origine.
+const FooterWidgets = () => {
+    const pied = useSite().pied || {};
+    const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(pied.email || '') ? pied.email : EMAIL_CONTACT;
+    return (
     <div className="ps-footer__widgets">
         <aside className="widget widget_footer widget_contact-us">
             <h4 className="widget-title">Nous contacter</h4>
             <div className="widget_content">
-                <p>Une question sur une commande ou une boutique ?</p>
+                <p>{pied.texte_contact || 'Une question sur une commande ou une boutique ?'}</p>
                 <p>
-                    <a href={`mailto:${EMAIL_CONTACT}`}>{EMAIL_CONTACT}</a>
+                    <a href={`mailto:${email}`}>{email}</a>
                 </p>
+                {pied.telephone ? (
+                    <p>
+                        <a href={`tel:${pied.telephone.replace(/[^+\d]/g, '')}`}>{pied.telephone}</a>
+                    </p>
+                ) : null}
+                {pied.adresse ? <p>{pied.adresse}</p> : null}
+                <ReseauxSociaux />
             </div>
         </aside>
         <aside className="widget widget_footer">
@@ -85,6 +98,7 @@ const FooterWidgets = () => (
             </ul>
         </aside>
     </div>
-);
+    );
+};
 
 export default FooterWidgets;

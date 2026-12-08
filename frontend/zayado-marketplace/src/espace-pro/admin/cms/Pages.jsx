@@ -54,6 +54,15 @@ export function ListePages() {
                             { title: 'Type', render: (_, p) => (p.systeme ? (p.editable ? 'Système · contenu' : 'Système · fonctionnelle') : 'Libre') },
                             { title: 'Statut', dataIndex: 'statut', render: (s) => <Badge statut={s} /> },
                             { title: 'Modifiée le', dataIndex: 'maj_le', render: (d) => date(d, true) },
+                            {
+                                // Seul ajout du Page Builder à la rubrique Pages : il ouvre l'éditeur visuel sur la même page
+                                // (même identifiant), sans rien changer aux données gérées ici.
+                                title: 'Actions', key: 'actions', fixed: 'right', render: (_, p) => (
+                                    <Link href={`/page-builder?cle=${encodeURIComponent(`page:${p.id}`)}`} className="ps-btn ps-btn--sm zy-btn-builder" data-testid={`page-builder-${p.slug}`}>
+                                        <i className="icon-pencil-ruler" /> Éditer avec Page Builder
+                                    </Link>
+                                ),
+                            },
                         ]} />
                 ) : null}
             </Carte>

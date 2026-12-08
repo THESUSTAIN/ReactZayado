@@ -24,7 +24,8 @@ def test_migrations_sur_base_vide_puis_rejouees():
     premier = _lancer(db)
     assert premier.returncode == 0, premier.stdout + premier.stderr
     # 143 = 134 + 8 tables du CMS de /espace-admin + cms_redirections (2026-12-07)
-    assert "143/143 tables présentes" in premier.stdout
+    # 145 = 143 + builder_documents et builder_versions (Page Builder, 2026-12-08)
+    assert "145/145 tables présentes" in premier.stdout
     second = _lancer(db)
     assert second.returncode == 0, second.stdout + second.stderr
-    assert "143/143 tables présentes" in second.stdout
+    assert "145/145 tables présentes" in second.stdout

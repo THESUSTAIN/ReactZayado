@@ -1,32 +1,25 @@
 'use client';
-import React, { Suspense } from 'react';
+import React from 'react';
 import BreadCrumb from '~/components/elements/BreadCrumb';
-import ShopItems from '~/components/partials/shop/ShopItems';
-import WidgetShopCategories from '~/components/shared/widgets/WidgetShopCategories';
-import WidgetShopFilterByPriceRange from '~/components/shared/widgets/WidgetShopFilterByPriceRange';
 import PageContainer from '~/components/layouts/PageContainer';
+import ModuleBoutique from '~/page-builder/modules/ModuleBoutique';
+import ZoneBuilder, { useMiseEnPage } from '~/page-builder/rendu/ZoneBuilder';
 
 export default function Page() {
+    // Avec une mise en page publiée (Page Builder), le fil d'Ariane devient un widget de la page.
+    const avecBuilder = !!useMiseEnPage()?.doc?.sections?.length;
     return (
         <PageContainer>
             <div className="ps-page--shop">
-                <BreadCrumb breacrumb={[{ text: 'Accueil', url: '/' }, { text: 'Tous les produits' }]} layout="fullwidth" />
-                <div className="ps-container">
-                    <div className="ps-layout--shop">
-                        <div className="ps-layout__left">
-                            <WidgetShopCategories />
-                            <Suspense fallback={null}>
-                                <WidgetShopFilterByPriceRange />
-                            </Suspense>
+                {avecBuilder ? null : <BreadCrumb breacrumb={[{ text: 'Accueil', url: '/' }, { text: 'Tous les produits' }]} layout="fullwidth" />}
+                <ZoneBuilder
+                    nomModule="Liste des produits"
+                    module={(reglages) => (
+                        <div className="ps-container">
+                            <ModuleBoutique reglages={reglages} />
                         </div>
-                        <div className="ps-layout__right">
-                            <h1 className="ps-shop__heading zy-titre-page">Tous les produits</h1>
-                            <Suspense fallback={null}>
-                                <ShopItems columns={4} pageSize={12} />
-                            </Suspense>
-                        </div>
-                    </div>
-                </div>
+                    )}
+                />
             </div>
         </PageContainer>
     );

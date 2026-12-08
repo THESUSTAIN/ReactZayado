@@ -1,21 +1,19 @@
 'use client';
 import React, { useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import SkeletonProductDetail from '~/components/elements/skeletons/SkeletonProductDetail';
 import BreadCrumb from '~/components/elements/BreadCrumb';
-import ProductDetailFullwidth from '~/components/elements/detail/ProductDetailFullwidth';
-import RelatedProduct from '~/components/partials/product/RelatedProduct';
 import HeaderProduct from '~/components/shared/headers/HeaderProduct';
 import HeaderDefault from '~/components/shared/headers/HeaderDefault';
 import PageContainer from '~/components/layouts/PageContainer';
 import HeaderMobileProduct from '~/components/shared/header-mobile/HeaderMobileProduct';
 import useGetProducts from '~/hooks/useGetProducts';
-import ProductWidgets from '~/components/partials/product/ProductWidgets';
+import ModuleProduit from '~/page-builder/modules/ModuleProduit';
+import ZoneBuilder, { useMiseEnPage } from '~/page-builder/rendu/ZoneBuilder';
 
 export default function ProductPage() {
     const { pid } = useParams();
     const { loading, error, getStrapiProduct, product } = useGetProducts();
+    const avecBuilder = !!useMiseEnPage()?.doc?.sections?.length;
 
     useEffect(() => {
         getStrapiProduct(pid);
@@ -33,19 +31,6 @@ export default function ProductPage() {
         { text: product?.title || 'Produit' },
     ];
 
-    let contenu;
-    if (loading) contenu = <SkeletonProductDetail />;
-    else if (product) contenu = <ProductDetailFullwidth product={product} />;
-    else
-        contenu = (
-            <div className="zy-vide" role="alert">
-                <h3>{error ? 'Le produit ne peut pas être affiché pour le moment' : "Ce produit n'est pas ou plus en vente"}</h3>
-                <Link className="ps-btn" href="/shop">
-                    Voir les autres produits
-                </Link>
-            </div>
-        );
-
     return (
         <PageContainer
             header={
@@ -54,18 +39,12 @@ export default function ProductPage() {
                     <HeaderMobileProduct />
                 </>
             }>
-            <BreadCrumb breacrumb={fil} layout="fullwidth" />
-            <div className="ps-page--product">
-                <div className="ps-container">
-                    <div className="ps-page__container">
-                        <div className="ps-page__left">{contenu}</div>
-                        <div className="ps-page__right">
-                            <ProductWidgets product={product} />
-                        </div>
-                    </div>
-                    {product && <RelatedProduct product={product} />}
-                </div>
-            </div>
+            {avecBuilder ? null : <BreadCrumb breacrumb={fil} layout="fullwidth" />}
+            <ZoneBuilder
+                nomModule="Fiche produit"
+                page={{ titre: product?.title || 'Produit' }}
+                module={(reglages) => <ModuleProduit product={product} loading={loading} error={error} reglages={reglages} />}
+            />
         </PageContainer>
     );
 }

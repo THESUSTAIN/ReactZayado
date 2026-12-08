@@ -1,0 +1,111 @@
+// Rendu des mises en page du Page Builder (vitrine, aperçu et Canvas de l'éditeur). Couleurs Zayado : bleu #294174.
+$zb-bleu: #294174;
+
+.zb-page { width: 100%; }
+.zb-section { position: relative; width: 100%; }
+.zb-section__inner { display: flex; flex-wrap: wrap; width: 100%; margin: 0 auto; gap: 20px; }
+.zb-section--pleine > .zb-section__inner { max-width: none; padding: 0; }
+.zb-colonne { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; gap: 0; }
+.zb-conteneur { position: relative; min-width: 0; }
+.zb-widget { position: relative; min-width: 0; }
+@media (max-width: 767px) {
+  .zb-section__inner { flex-direction: column; }
+  .zb-section__inner > .zb-colonne { flex: 1 1 auto; max-width: 100%; width: 100%; }
+}
+
+// Animations d'entrée (sûres : classes prédéfinies seulement).
+.zb-anim { opacity: 0; }
+.zb-anim--vu { animation-duration: .8s; animation-fill-mode: both; animation-timing-function: ease-out; }
+.zb-anim--fondu.zb-anim--vu { animation-name: zbFondu; }
+.zb-anim--glisser-haut.zb-anim--vu { animation-name: zbHaut; }
+.zb-anim--glisser-bas.zb-anim--vu { animation-name: zbBas; }
+.zb-anim--glisser-gauche.zb-anim--vu { animation-name: zbGauche; }
+.zb-anim--glisser-droite.zb-anim--vu { animation-name: zbDroite; }
+.zb-anim--zoom.zb-anim--vu { animation-name: zbZoom; }
+.zb-anim--rebond.zb-anim--vu { animation-name: zbRebond; }
+@keyframes zbFondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zbHaut { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes zbBas { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+@keyframes zbGauche { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes zbDroite { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes zbZoom { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes zbRebond { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.05); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .zb-anim { opacity: 1; animation: none !important; } }
+
+// Widgets de base
+.zb-titre { margin: 0 0 .5em; }
+.zb-texte { p:last-child { margin-bottom: 0; } }
+.zb-image { margin: 0; img { display: block; max-width: 100%; } figcaption { font-size: 13px; color: #666; margin-top: 6px; } }
+.zb-video { position: relative; width: 100%; background: #000; iframe, video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; } }
+.zb-bouton-wrap { display: block; }
+.zb-bouton { display: inline-flex; align-items: center; gap: 8px; }
+.zb-bouton--contour { background: transparent; color: $zb-bleu; border: 2px solid $zb-bleu; &:hover { background: $zb-bleu; color: #fff; } }
+.zb-bouton--sombre { background: #222; color: #fff; }
+.zb-bouton--lien { background: transparent; color: $zb-bleu; padding-left: 0; padding-right: 0; text-decoration: underline; }
+.zb-bouton--petit { padding: 8px 18px; font-size: 13px; }
+.zb-bouton--grand { padding: 18px 44px; font-size: 18px; }
+.zb-icone { display: flex; flex-direction: column; align-items: inherit; gap: 8px; }
+.zb-icone__glyphe { line-height: 1; color: $zb-bleu; }
+.zb-icone__titre { font-size: 17px; }
+.zb-icone__texte { margin: 0; color: #555; }
+.zb-galerie { display: grid; figure { margin: 0; overflow: hidden; position: relative; img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; } &:hover img { transform: scale(1.04); } figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(0,0,0,.45); color: #fff; font-size: 13px; } } }
+.zb-liste { list-style: none; margin: 0; padding: 0; li { display: flex; align-items: center; gap: 10px; padding: 4px 0; } i { color: $zb-bleu; } }
+.zb-liste--horizontale { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.zb-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: $zb-bleu; color: #fff; font-size: 12px; font-weight: 600; }
+.zb-separateur { display: flex; hr { margin: 0; border: 0; } }
+
+// Marketplace
+.zb-grille { display: grid; gap: 20px; }
+.zb-liste-elements { display: flex; flex-direction: column; gap: 16px; }
+.zb-liste-entete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.zb-liste-entete__actions { display: flex; align-items: center; gap: 16px; }
+.zb-bascule { display: inline-flex; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; button { border: 0; background: #fff; padding: 6px 10px; cursor: pointer; &.actif { background: $zb-bleu; color: #fff; } } }
+.zb-voir-plus, .zb-pagination { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 24px; }
+.zb-chargement { padding: 20px; text-align: center; color: #777; }
+.zb-recherche-locale { max-width: 360px; margin-bottom: 20px; }
+.zb-rayon { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.zb-categories__liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; .zb-rayon { flex-direction: row; gap: 12px; } }
+.zb-banniere-lien { display: block; color: inherit; &:hover { color: inherit; } }
+.zb-banniere { position: relative; display: flex; align-items: center; background: #f1f4f9 center / cover no-repeat; border-radius: 4px; overflow: hidden; padding: 40px; }
+.zb-banniere--centre { justify-content: center; text-align: center; }
+.zb-banniere--droite { justify-content: flex-end; text-align: right; }
+.zb-banniere__voile { position: absolute; inset: 0; background: #000; }
+.zb-banniere__texte { position: relative; max-width: 560px; h3 { font-size: 32px; margin: 0 0 10px; color: inherit; } p { margin: 0 0 16px; } }
+.zb-banniere__surtitre { text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
+.zb-slider { .slick-slide > div { line-height: 0; } .zb-banniere { border-radius: 0; line-height: 1.5; } }
+.zb-marque { display: flex; align-items: center; justify-content: center; padding: 16px; border: 1px solid #eee; min-height: 90px; img { max-width: 100%; max-height: 60px; object-fit: contain; filter: grayscale(1); transition: filter .2s; } &:hover img { filter: none; } }
+.zb-marques__titre { margin-bottom: 20px; }
+.zb-temoignage { margin: 0; padding: 24px; border: 1px solid #eee; border-radius: 6px; background: #fff; display: flex; flex-direction: column; gap: 12px; footer { display: flex; align-items: center; gap: 12px; img, .zb-temoignage__initiale { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; } small { display: block; color: #777; } } }
+.zb-temoignage__note { color: #fcb800; letter-spacing: 2px; margin: 0; }
+.zb-temoignage__texte { font-style: italic; margin: 0; }
+.zb-temoignage__initiale { display: inline-flex; align-items: center; justify-content: center; background: $zb-bleu; color: #fff; font-weight: 700; }
+.zb-rebours { h4 { margin-bottom: 10px; } .ps-countdown { display: inline-flex; gap: 8px; list-style: none; padding: 0; margin: 0; li { background: $zb-bleu; color: #fff; padding: 8px 12px; border-radius: 4px; font-weight: 700; min-width: 48px; text-align: center; } } }
+.zb-rebours__fin { font-weight: 600; }
+.zb-offre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: stretch; @media (max-width: 1024px) { grid-template-columns: 1fr; } }
+.zb-offre__visuel { min-height: 320px; border-radius: 6px; background: $zb-bleu center / cover no-repeat; color: #fff; display: flex; align-items: flex-end; padding: 30px; h3 { color: #fff; font-size: 28px; } }
+.zb-offre__surtitre { text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
+.zb-article { display: flex; flex-direction: column; border: 1px solid #eee; border-radius: 6px; overflow: hidden; background: #fff; h4 { font-size: 17px; margin: 0 0 8px; } }
+.zb-article__image img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.zb-article__corps { padding: 16px; }
+.zb-article__date { color: #888; font-size: 13px; margin: 0 0 6px; }
+.zb-article__lire { color: $zb-bleu; font-weight: 600; }
+.zb-article--miniature, .zb-article--liste { flex-direction: row; .zb-article__image { flex: 0 0 140px; img { height: 100%; aspect-ratio: auto; } } }
+.zb-hero--centre .zy-hero__contenu { margin: 0 auto; text-align: center; .zy-hero__liens { justify-content: center; } .zb-recherche { margin-left: auto; margin-right: auto; } }
+.zb-hero__bouton { margin: 12px 0; }
+.zb-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; a { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-weight: 500; &:hover { color: $zb-bleu; } } }
+.zb-menu--verticale ul { flex-direction: column; }
+.zb-barre-recherche .zb-recherche { max-width: 640px; }
+.zb-module { width: 100%; }
+.zb-contenu-page { max-width: 900px; margin: 0 auto; }
+
+// Paramètres du site
+.zb-annonce { background: $zb-bleu; color: #fff; text-align: center; padding: 8px 16px; font-size: 14px; a { color: inherit; text-decoration: underline; } }
+.zb-reseaux { display: flex; gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+.zb-pied-minimal__ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0; p { margin: 0; } nav { display: flex; gap: 16px; flex-wrap: wrap; } }
+.zb-bandeau-apercu { position: sticky; top: 0; z-index: 10000; background: #fcb800; color: #000; text-align: center; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+
+// Vides et repères (éditeur)
+.zb-vide { padding: 24px; border: 2px dashed #c9d2e3; border-radius: 6px; color: #6b7a99; text-align: center; background: #f7f9fc; font-size: 14px; i { margin-right: 6px; } }
+.zb-vide--systeme { border-color: #f0b429; background: #fffaeb; color: #8a6100; }
+.zb-vide--erreur { border-color: #e55353; background: #fff1f1; color: #a12a2a; }
+.zb-note-edition { color: #8a6100; font-size: 13px; }

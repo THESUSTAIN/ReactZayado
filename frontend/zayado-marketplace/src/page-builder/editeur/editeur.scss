@@ -1,0 +1,286 @@
+// Page Builder — espace de travail (barre, panneaux) et outils d'édition du Canvas (recopiés dans l'iframe).
+$bleu: #294174;
+$bleu-clair: #e8edf6;
+$bord: #e3e6ec;
+$texte: #1f2430;
+$gris: #6b7280;
+$fond: #f3f4f7;
+$danger: #d4380d;
+
+// ═══════════ Espace de travail ═══════════
+.zbe-espace {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: $fond; color: $texte;
+  font-size: 13px;
+  * { box-sizing: border-box; }
+}
+.zbe-chargement, .zbe-erreur { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; }
+
+.zbe-barre-haut {
+  height: 52px; flex: 0 0 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 10px; background: #fff; border-bottom: 1px solid $bord;
+  &__gauche, &__centre, &__droite { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  &__droite { justify-content: flex-end; }
+}
+.zbe-logo {
+  border: 0; background: $bleu; border-radius: 6px; height: 36px; width: 44px; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  img { max-height: 100%; max-width: 100%; object-fit: contain; filter: brightness(0) invert(1); }
+}
+.zbe-selecteur-page { width: 220px; }
+.zbe-bouton-icone {
+  border: 1px solid transparent; background: transparent; width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+  color: $texte; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+  &:hover:not(:disabled) { background: $bleu-clair; color: $bleu; }
+  &.actif { background: $bleu; color: #fff; }
+  &:disabled { opacity: .35; cursor: default; }
+}
+.zbe-responsive { display: flex; align-items: center; gap: 4px; padding: 0 8px; border-left: 1px solid $bord; border-right: 1px solid $bord; margin: 0 4px; }
+.zbe-etat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; margin-right: 6px; small { color: $gris; font-size: 11px; } }
+
+.zbe-corps { flex: 1; display: flex; min-height: 0; }
+.zbe-gauche, .zbe-droite { width: 300px; flex: 0 0 300px; background: #fff; overflow-y: auto; }
+.zbe-gauche { border-right: 1px solid $bord; display: flex; flex-direction: column; }
+.zbe-droite { border-left: 1px solid $bord; width: 330px; flex-basis: 330px; }
+.zbe-centre { flex: 1; min-width: 0; display: flex; }
+@media (max-width: 1100px) {
+  .zbe-gauche { width: 240px; flex-basis: 240px; }
+  .zbe-droite { width: 280px; flex-basis: 280px; }
+  .zbe-selecteur-page { width: 150px; }
+  .zbe-etat small { display: none; }
+}
+@media (max-width: 820px) {
+  .zbe-gauche { display: none; }
+  .zbe-barre-haut { overflow-x: auto; }
+}
+
+.zbe-gauche__onglets, .zbe-bibliotheque__onglets {
+  display: flex; border-bottom: 1px solid $bord;
+  button { flex: 1; border: 0; background: none; padding: 10px 6px; cursor: pointer; color: $gris; font-weight: 500; border-bottom: 2px solid transparent;
+    &.actif { color: $bleu; border-bottom-color: $bleu; } }
+}
+
+// ═══════════ Bibliothèque ═══════════
+.zbe-bibliotheque { display: flex; flex-direction: column; gap: 10px; padding: 0 0 10px; .ant-input-affix-wrapper { margin: 0 10px; width: auto; } }
+.zbe-bibliotheque__onglets { margin-bottom: 2px; }
+.zbe-bibliotheque__liste { padding: 0 10px; }
+.zbe-categorie { margin-bottom: 8px; }
+.zbe-categorie__titre {
+  width: 100%; display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 8px 2px; cursor: pointer;
+  font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; color: $gris;
+  small { background: $fond; border-radius: 8px; padding: 0 6px; } i { margin-left: auto; }
+  &--fixe { cursor: default; }
+}
+.zbe-tuiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.zbe-tuile {
+  position: relative; border: 1px solid $bord; border-radius: 6px; background: #fff; padding: 12px 6px 10px; cursor: grab;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.2; color: $texte;
+  i { font-size: 22px; color: $bleu; }
+  &:hover { border-color: $bleu; box-shadow: 0 2px 8px rgba(41, 65, 116, .15); }
+  &:active { cursor: grabbing; }
+  &__cadenas { position: absolute; top: 4px; right: 5px; font-size: 11px !important; color: $gris !important; }
+}
+.zbe-structures {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  button { display: flex; gap: 3px; height: 34px; padding: 4px; border: 1px solid $bord; border-radius: 4px; background: #fff; cursor: pointer;
+    span { background: #c9d2e3; border-radius: 2px; height: 100%; }
+    &:hover { border-color: $bleu; span { background: $bleu; } } }
+}
+.zbe-modele {
+  display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid $bord; border-radius: 6px; margin-bottom: 6px; cursor: grab; background: #fff;
+  span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { border: 0; background: none; cursor: pointer; color: $gris; &:hover { color: $bleu; } }
+}
+
+// ═══════════ Navigateur ═══════════
+.zbe-nav {
+  padding: 6px 0;
+  ul { list-style: none; margin: 0; padding: 0; }
+  &__ligne {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px; cursor: pointer; border-top: 2px solid transparent; border-bottom: 2px solid transparent;
+    &:hover { background: $fond; }
+    &.actif { background: $bleu-clair; color: $bleu; font-weight: 600; }
+    &.masque { opacity: .5; }
+    &--avant { border-top-color: $bleu; }
+    &--apres { border-bottom-color: $bleu; }
+    &--dedans { background: $bleu-clair; outline: 1px dashed $bleu; }
+  }
+  &__plier { width: 16px; border: 0; background: none; padding: 0; cursor: pointer; color: $gris; }
+  &__nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__oeil { border: 0; background: none; cursor: pointer; color: $gris; opacity: 0; }
+  &__ligne:hover &__oeil, &__ligne.masque &__oeil { opacity: 1; }
+}
+
+// ═══════════ Réglages ═══════════
+.zbe-reglages {
+  &__tete { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-bottom: 1px solid $bord;
+    > i { font-size: 20px; color: $bleu; margin-top: 2px; }
+    > div:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } }
+  &__actions { display: flex; gap: 2px; button { border: 0; background: none; cursor: pointer; color: $gris; padding: 2px 4px; &:hover { color: $bleu; } } }
+  .ant-tabs-nav { margin-bottom: 0; }
+}
+.zbe-fil { font-size: 11px; color: $gris; button { border: 0; background: none; padding: 0; cursor: pointer; color: $gris; font-size: 11px; &.actif { color: $bleu; } &:hover { text-decoration: underline; } } }
+.zbe-groupe {
+  border-bottom: 1px solid $bord;
+  &__titre { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 0; background: none; padding: 11px 14px; cursor: pointer; font-weight: 600; color: $texte; }
+  &--ouvert &__titre { color: $bleu; }
+  &__corps { padding: 0 14px 12px; }
+}
+.zbe-controle {
+  margin-bottom: 12px;
+  &__libelle { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; label { font-weight: 500; font-size: 12px; color: #444; } }
+  &__appareil { border: 0; background: $fond; border-radius: 4px; cursor: pointer; color: $bleu; padding: 1px 5px; }
+  &__aide { display: block; color: $gris; font-size: 11px; margin-top: 3px; }
+  &--interrupteur { display: flex; align-items: center; justify-content: space-between; .zbe-controle__libelle { margin: 0; } .zbe-controle__aide { flex-basis: 100%; } flex-wrap: wrap; }
+}
+.zbe-curseur { display: flex; align-items: center; gap: 8px; .ant-slider { flex: 1; margin: 6px 4px; } .ant-input-number { width: 70px; } }
+.zbe-couleur { display: flex; gap: 6px; align-items: center; .ant-input { flex: 1; } }
+.zbe-dimensions { display: flex; gap: 4px; align-items: flex-start; label { flex: 1; display: flex; flex-direction: column; align-items: center; small { font-size: 10px; color: $gris; } } .ant-input-number { width: 100%; } }
+.zbe-code textarea, textarea.zbe-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.zbe-liste {
+  &__element { border: 1px solid $bord; border-radius: 5px; margin-bottom: 6px; background: #fff; }
+  &__tete { display: flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: pointer; > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  &__actions button { border: 0; background: none; cursor: pointer; color: $gris; padding: 0 3px; &:hover { color: $bleu; } }
+  &__corps { padding: 8px; border-top: 1px solid $bord; background: #fafbfc; }
+}
+.zbe-alerte { margin: 10px 12px; }
+.zbe-vide-panneau, .zbe-note { color: $gris; font-size: 12px; padding: 0; }
+.zbe-vide-panneau { padding: 14px; }
+.zbe-sous-titre { margin: 14px 0 8px; font-size: 13px; font-weight: 600; }
+.zbe-infos { margin: 0; dt { font-weight: 600; font-size: 11px; color: $gris; margin-top: 6px; } dd { margin: 0 0 2px; } }
+
+// ═══════════ Canvas (côté éditeur) ═══════════
+.zbe-canvas {
+  flex: 1; display: flex; justify-content: center; overflow: auto; padding: 16px; background: #e9ebf0;
+  &__cadre { height: 100%; min-height: 400px; background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, .1); transition: width .25s ease; max-width: 100%; }
+  &__iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  &--d { padding: 0; .zbe-canvas__cadre { box-shadow: none; } }
+  &--t .zbe-canvas__cadre, &--m .zbe-canvas__cadre { border-radius: 12px; overflow: hidden; border: 8px solid #2c2f36; }
+}
+.zbe-espace--glisse .zbe-canvas__iframe { pointer-events: auto; }
+
+// ═══════════ Menu contextuel ═══════════
+.zbe-menu {
+  position: fixed; z-index: 2100; min-width: 220px; list-style: none; margin: 0; padding: 6px 0; background: #fff; border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .18); border: 1px solid $bord;
+  li { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 13px;
+    i { width: 16px; color: $gris; } kbd { margin-left: auto; font-size: 10px; color: $gris; background: none; border: 0; font-family: inherit; }
+    &:hover { background: $bleu-clair; color: $bleu; i { color: $bleu; } }
+    &.off { opacity: .4; cursor: default; background: none; color: inherit; }
+    &.danger { color: $danger; i { color: $danger; } }
+    &.sep { padding: 0; margin: 5px 0; border-top: 1px solid $bord; cursor: default; background: none; } }
+}
+
+// ═══════════ Templates, historique, logos ═══════════
+.zbe-templates {
+  display: flex; gap: 16px; min-height: 60vh;
+  aside { width: 210px; flex: 0 0 210px; display: flex; flex-direction: column; gap: 10px;
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; small { color: $gris; } &:hover { background: $fond; } &.actif { background: $bleu-clair; color: $bleu; font-weight: 600; } } }
+  &__grille { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-content: start; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+}
+.zbe-template {
+  border: 1px solid $bord; border-radius: 8px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px;
+  h5 { margin: 4px 0 0; font-size: 14px; } p { margin: 0; color: $gris; font-size: 12px; flex: 1; }
+  &--actuel { border-color: $bleu; box-shadow: 0 0 0 1px $bleu; }
+  &__vignette { cursor: zoom-in; border-radius: 5px; overflow: hidden; background: $fond; height: 170px; }
+  &__actions { display: flex; gap: 6px; justify-content: flex-end; }
+  &--site { margin-bottom: 10px; }
+}
+.zbe-schema {
+  padding: 6px; display: flex; flex-direction: column; gap: 4px; height: 100%; overflow: hidden;
+  &__section { display: flex; gap: 4px; }
+  &__colonne { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  &__w { display: block; background: #fff; border: 1px solid #d8dde8; border-radius: 3px; padding: 3px 5px; font-size: 9px; color: $gris; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    i { color: $bleu; }
+    &--slider, &--banniere, &--hero { background: #dfe6f3; padding: 9px 5px; }
+    &--systeme-module, &--systeme-contenu { background: #fff6e5; border-color: #f0c36b; padding: 9px 5px; } }
+}
+.zbe-apercu-template { height: 70vh; overflow: auto; border: 1px solid $bord; border-radius: 6px; background: #fff;
+  &__echelle { width: 1280px; transform: scale(.6); transform-origin: 0 0; pointer-events: none; } }
+.zbe-comparaison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; h5 { margin: 0 0 6px; } .zbe-apercu-template { height: 55vh; } .zbe-apercu-template__echelle { transform: scale(.4); } }
+.zbe-apercu-pied { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; small { margin-right: auto; color: $gris; } }
+.zbe-historique {
+  list-style: none; margin: 0; padding: 0;
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid $bord; small { display: block; color: $gris; } }
+  &__actions { display: flex; flex-direction: column; gap: 4px; }
+}
+.zbe-diff { &__ligne { margin-bottom: 6px; } &__el { display: inline-block; background: $fond; border-radius: 4px; padding: 1px 6px; margin: 2px; font-size: 12px; } }
+.zbe-logos {
+  display: flex; flex-direction: column; gap: 18px;
+  h5 { margin: 0 0 8px; }
+  &__apercu { height: 70px; display: flex; align-items: center; justify-content: center; background: $fond; border-radius: 6px; margin-bottom: 8px; img { max-height: 54px; max-width: 80%; } }
+}
+.zy-btn-builder { white-space: nowrap; }
+
+// ═══════════ Outils d'édition DANS le Canvas (iframe) ═══════════
+body.zbe-iframe { margin: 0; background: #fff; }
+.zbe-contenu { min-height: 100vh; position: relative; }
+.zbe-zone-page { min-height: 240px; }
+.zbe-cadre-site {
+  position: relative; cursor: pointer;
+  &__contenu { pointer-events: none; }
+  &__etiquette { display: none; position: absolute; z-index: 60; top: 6px; left: 50%; transform: translateX(-50%); background: $bleu; color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 12px; white-space: nowrap; }
+  &::after { content: ''; position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+  &:hover::after { outline: 2px dashed rgba(41, 65, 116, .5); outline-offset: -2px; background: rgba(41, 65, 116, .04); }
+  &:hover .zbe-cadre-site__etiquette { display: block; }
+}
+.zbe-contenu--apercu .zbe-cadre-site { cursor: default; &:hover::after { outline: 0; background: none; } &:hover .zbe-cadre-site__etiquette { display: none; } }
+// Les en-têtes « collants » de Martfury restent dans le flux du Canvas.
+.zbe-contenu .header--sticky { position: relative !important; }
+
+.zbe-noeud { position: relative; }
+.zbe-section { min-height: 40px; }
+.zbe-colonne { min-height: 50px; }
+.zb-page--edition .zbe-section > .zb-section__inner { min-height: 50px; }
+.zbe-noeud.zbe-survol { outline: 1px solid rgba(41, 65, 116, .55); outline-offset: -1px; }
+.zbe-section.zbe-survol { outline: 2px solid #6d8bd0; outline-offset: -2px; }
+.zbe-colonne.zbe-survol { outline: 1px dashed #6d8bd0; outline-offset: -1px; }
+.zbe-noeud.zbe-selection { outline: 2px solid $bleu !important; outline-offset: -2px; }
+.zbe-widget.zbe-systeme { outline: 1px dashed #e0a33b; outline-offset: -1px; }
+
+.zbe-barre {
+  display: none; position: absolute; z-index: 40; top: 0; right: 0; align-items: center; gap: 1px; background: $bleu; color: #fff;
+  border-radius: 0 0 0 6px; padding: 2px 3px; font-family: 'Work Sans', Arial, sans-serif; font-size: 11px; line-height: 1;
+  &__nom { padding: 0 6px; white-space: nowrap; font-weight: 500; }
+  &--section { left: 50%; right: auto; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #4b6cb7; }
+  &--colonne { left: 0; right: auto; border-radius: 0 0 6px 0; background: #6d8bd0; }
+}
+.zbe-survol > .zbe-barre, .zbe-selection > .zbe-barre { display: flex; }
+.zbe-section.zbe-selection > .zbe-barre, .zbe-section.zbe-survol > .zbe-barre { display: flex; }
+.zbe-outil {
+  border: 0; background: transparent; color: #fff; width: 22px; height: 22px; padding: 0; cursor: pointer; border-radius: 3px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+  &:hover:not(:disabled) { background: rgba(255, 255, 255, .2); }
+  &:disabled { opacity: .4; cursor: not-allowed; }
+  &--poignee { cursor: grab; }
+  &--danger:hover:not(:disabled) { background: $danger; }
+}
+.zbe-poignee-largeur {
+  display: none; position: absolute; z-index: 41; top: 50%; right: -6px; width: 12px; height: 40px; transform: translateY(-50%);
+  background: #6d8bd0; border: 2px solid #fff; border-radius: 6px; cursor: col-resize;
+}
+.zbe-survol > .zbe-poignee-largeur, .zbe-selection > .zbe-poignee-largeur { display: block; }
+
+.zbe-fin {
+  min-height: 8px;
+  &--vide { min-height: 70px; margin: 6px; display: flex; align-items: center; justify-content: center; border: 1px dashed #b8c3da; border-radius: 4px; color: #8a96b0; font-size: 12px; cursor: pointer;
+    font-family: 'Work Sans', Arial, sans-serif; &:hover { border-color: $bleu; color: $bleu; background: rgba(41, 65, 116, .03); } }
+  &--active { background: rgba(41, 65, 116, .12); outline: 2px solid $bleu; outline-offset: -2px; }
+}
+.zbe-fin-page {
+  margin: 24px auto; max-width: 720px; padding: 22px; text-align: center; border: 2px dashed #c4cde0; border-radius: 8px; color: #7b879f;
+  font-family: 'Work Sans', Arial, sans-serif; font-size: 13px;
+  p { margin: 0 0 12px; }
+  .zbe-structures { max-width: 520px; margin: 0 auto; }
+  &--active { border-color: $bleu; background: rgba(41, 65, 116, .06); color: $bleu; }
+}
+.zbe-indicateur { position: absolute; z-index: 90; background: $bleu; border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 1px #fff; }
+.zbe-module-protege {
+  display: flex; gap: 14px; align-items: flex-start; padding: 24px; margin: 10px 0; background: repeating-linear-gradient(-45deg, #fffaf0, #fffaf0 12px, #fff3dc 12px, #fff3dc 24px);
+  border: 1px dashed #e0a33b; border-radius: 6px; font-family: 'Work Sans', Arial, sans-serif;
+  > i { font-size: 26px; color: #c98a1a; } strong { font-size: 15px; } p { margin: 4px 0 0; color: #6b5a3a; font-size: 13px; }
+}
+.zbe-espace--glisse .zbe-fin--vide { border-color: $bleu; }
+
+// Les tiroirs de la vitrine (menu mobile Martfury) sont forcés à z-index 9999 : ceux de l'éditeur restent au niveau
+// des fenêtres antd, pour que confirmations, listes et comparaisons s'affichent au-dessus.
+.ant-drawer.zbe-drawer { z-index: 1000 !important; }

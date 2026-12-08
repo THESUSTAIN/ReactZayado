@@ -3,7 +3,14 @@ import React, { useEffect, useMemo } from 'react';
 import StoreDefault from '~/components/elements/stores/StoreDefault';
 import useStores from '~/hooks/useStores';
 
-const StoreItems = ({ recherche = '' }) => {
+// colonnes : réglage du Page Builder (2, 3 ou 4 par ligne) ; 3 par défaut, comme avant.
+const CLASSES = {
+    2: 'col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 ',
+    3: 'col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 ',
+    4: 'col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 ',
+};
+
+const StoreItems = ({ recherche = '', colonnes = 3 }) => {
     const { loading, stores, getStores } = useStores();
     useEffect(() => {
         getStores(recherche ? { filters: { title: { $contains: recherche } } } : {});
@@ -19,13 +26,13 @@ const StoreItems = ({ recherche = '' }) => {
             }
             return stores?.map((item) => (
                 <div
-                    className="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 "
+                    className={CLASSES[colonnes] || CLASSES[3]}
                     key={item.slug}>
                     <StoreDefault source={item} />
                 </div>
             ));
         }
-    }, [stores, loading]);
+    }, [stores, loading, colonnes]);
 
     return <div className="ps-stores-items row">{storesContent}</div>;
 };

@@ -29,6 +29,7 @@ export const MENU_ADMIN = [
     { href: '/espace-admin/cms/bannieres', libelle: 'Bannières', icone: 'icon-picture' },
     { href: '/espace-admin/cms/articles', libelle: 'Blog', icone: 'icon-book' },
     { href: '/espace-admin/cms/pages', libelle: 'Pages', icone: 'icon-file-empty' },
+    { href: '/espace-admin/page-builder', libelle: 'Page Builder', icone: 'icon-pencil-ruler' },
 ];
 
 const testidMenu = (href) => href.replace('/espace-admin', '').replace(/^\//, '').replace(/\//g, '-') || 'tableau';

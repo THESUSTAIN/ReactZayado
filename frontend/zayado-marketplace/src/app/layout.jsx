@@ -7,15 +7,22 @@ import '~/public/static/css/slick.min.css';
 import '~/scss/style.scss';
 import '~/scss/home-default.scss';
 import '~/scss/zayado.scss';
+import '~/page-builder/rendu.scss';
 import getHeadData, {
     generatePageMetadata,
 } from '~/utilities/seo/RoutePathsSEO';
+import { FournisseurSite } from '~/page-builder/rendu/Site';
+import { lireReglagesSite } from '~/page-builder/serveur';
 
 export const metadata = generatePageMetadata(getHeadData('/'));
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+    // Paramètres du site PUBLIÉS dans le Page Builder (logo, en-tête, pied de page) ; null → rendu d'origine.
+    const site = await lireReglagesSite();
     return (
         <html lang="fr">
-            <body>{children}</body>
+            <body>
+                <FournisseurSite reglages={site}>{children}</FournisseurSite>
+            </body>
         </html>
     );
 }

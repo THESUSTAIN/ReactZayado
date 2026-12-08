@@ -8,6 +8,8 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { ROUTES_SYSTEME } from '~/zayado/cms/adresses';
 import { donneesStructurees, jsonDansScript, lireAdresse, metadonneesContenu } from '~/zayado/cms/seo';
 import VueContenu from '~/zayado/cms/VueContenu';
+import { FournisseurMiseEnPage } from '~/page-builder/rendu/ZoneBuilder';
+import { lireMiseEnPage } from '~/page-builder/serveur';
 
 const chemin = (adresse) => (adresse || []).map((s) => decodeURIComponent(s)).join('/');
 
@@ -22,13 +24,17 @@ export default async function ContenuCms({ params }) {
     if (!c) notFound();
     if (c.redirection) permanentRedirect(c.redirection);
     if (c.type === 'page' && c.systeme && ROUTES_SYSTEME[c.slug]) redirect(ROUTES_SYSTEME[c.slug]);
+    // Mise en page visuelle PUBLIÉE (Page Builder) : celle de la page (même identifiant que dans Pages), ou le
+    // gabarit commun des articles. Titre, adresse, contenu, SEO et GEO restent ceux de la rubrique Pages / Blog.
+    const cle = c.type === 'page' ? `page:${c.id}` : 'vitrine:article';
+    const doc = await lireMiseEnPage(c.type === 'page' ? { slug: c.slug } : { cle });
     return (
-        <>
+        <FournisseurMiseEnPage cle={cle} doc={doc} nomPage={c.titre}>
             {donneesStructurees(c).map((g, i) => (
                 // eslint-disable-next-line react/no-danger
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonDansScript(g) }} />
             ))}
             <VueContenu c={c} />
-        </>
+        </FournisseurMiseEnPage>
     );
 }
