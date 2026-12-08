@@ -829,7 +829,8 @@ def ecrire_sql(pages, articles, categories):
     w("--")
     w(f"-- Contenu : {len(categories)} catégories du blog, {len(articles)} articles, {len(pages)} pages "
       f"({sum(1 for p in pages if p['systeme'])} pages système complétées), 1 version « Import Shopify » par contenu.")
-    w("-- Prérequis : 2026-12-07_marketplace_cms.sql (tables cms_*) déjà importé.")
+    w("-- Prérequis : 2026-12-07_marketplace_cms.sql (tables cms_*) puis 2026-12-07_marketplace_cms_adresses_seo.sql")
+    w("-- (colonnes SEO / GEO, renseignées ici avec leurs valeurs vides : '', '', 1, '', '[]') déjà importés.")
     w("-- Images : servies par la vitrine (/static/img/zayado/contenus/…), livrées avec son build : rien à téléverser.")
     w("--")
     w("-- Rejouable sans risque : un contenu déjà présent (même adresse) n'est jamais écrasé. Les pages système")
@@ -845,14 +846,18 @@ def ecrire_sql(pages, articles, categories):
           f"({sql_txt(c['id'])}, {sql_txt(c['slug'])}, {sql_txt(c['nom'])}, {sql_txt(c['resume'])}, '', {c['ordre']}, "
           f"{maintenant}, {maintenant});")
     w("")
+    # Colonnes du bloc Référencement SEO / GEO (2026-12-07_marketplace_cms_adresses_seo.sql) : obligatoires en
+    # production (NOT NULL sans valeur par défaut), donc toujours renseignées ; geo_faq = JSON valide.
+    seo_cols = ", seo_mots_cles, seo_image, seo_indexer, geo_resume, geo_faq"
+    seo_vals = ", '', '', 1, '', '[]'"
     w("-- ── Articles du blog")
     for a in articles:
-        cols = "id, slug, titre, resume, contenu, image, auteur, tags, categorie_ids, seo_titre, seo_description, statut, publie_le, cree_le, maj_le, maj_par"
+        cols = "id, slug, titre, resume, contenu, image, auteur, tags, categorie_ids, seo_titre, seo_description, statut, publie_le, cree_le, maj_le, maj_par" + seo_cols
         cree = sql_txt(a["publie_le"]) if a["publie_le"] else maintenant
         vals = ", ".join([sql_txt(a["id"]), sql_txt(a["slug"]), sql_txt(a["titre"]), sql_txt(a["resume"]),
                           sql_txt(a["contenu"]), sql_txt(a["image"]), sql_txt(a["auteur"]), sql_txt(a["tags"]),
                           sql_txt(json.dumps(a["categorie_ids"])), sql_txt(a["seo_titre"]), sql_txt(a["seo_description"][:500]),
-                          sql_txt(a["statut"]), sql_txt(a["publie_le"]), cree, maintenant, "NULL"])
+                          sql_txt(a["statut"]), sql_txt(a["publie_le"]), cree, maintenant, "NULL"]) + seo_vals
         w(f"INSERT IGNORE INTO cms_articles ({cols}) VALUES ({vals});")
     w("")
     # Couvertures d'abord servies depuis le CDN Shopify (import précédent) : désormais locales. Seule une
@@ -868,20 +873,20 @@ def ecrire_sql(pages, articles, categories):
     for p in pages:
         if p["systeme"]:
             continue
-        cols = "id, slug, titre, contenu, seo_titre, seo_description, statut, systeme, editable, publie_le, cree_le, maj_le, maj_par"
+        cols = "id, slug, titre, contenu, seo_titre, seo_description, statut, systeme, editable, publie_le, cree_le, maj_le, maj_par" + seo_cols
         vals = ", ".join([sql_txt(p["id"]), sql_txt(p["slug"]), sql_txt(p["titre"]), sql_txt(p["contenu"]),
                           sql_txt(p["seo_titre"]), sql_txt(p["seo_description"]), sql_txt(p["statut"]), "0", "1",
-                          sql_txt(p["publie_le"]), maintenant, maintenant, "NULL"])
+                          sql_txt(p["publie_le"]), maintenant, maintenant, "NULL"]) + seo_vals
         w(f"INSERT IGNORE INTO cms_pages ({cols}) VALUES ({vals});")
     w("")
     w("-- ── Pages système déjà prévues par la Marketplace : contenu complété seulement s'il est encore vide")
     for p in pages:
         if not p["systeme"]:
             continue
-        cols = "id, slug, titre, contenu, seo_titre, seo_description, statut, systeme, editable, publie_le, cree_le, maj_le, maj_par"
+        cols = "id, slug, titre, contenu, seo_titre, seo_description, statut, systeme, editable, publie_le, cree_le, maj_le, maj_par" + seo_cols
         vals = ", ".join([sql_txt(p["id"]), sql_txt(p["slug"]), sql_txt(p["titre"]), sql_txt(p["contenu"]),
                           sql_txt(p["seo_titre"]), sql_txt(p["seo_description"]), "'publie'", "1", "1",
-                          sql_txt(p["publie_le"]), maintenant, maintenant, "NULL"])
+                          sql_txt(p["publie_le"]), maintenant, maintenant, "NULL"]) + seo_vals
         w(f"INSERT INTO cms_pages ({cols}) VALUES ({vals})")
         w("  ON DUPLICATE KEY UPDATE")
         w("    titre = IF(TRIM(cms_pages.contenu) = '', VALUES(titre), cms_pages.titre),")
