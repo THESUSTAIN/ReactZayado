@@ -114,3 +114,4 @@ bases_de_donnees/schemas/archives/
 
 # Transferts temporaires pour les tests hors poste (jamais versionnés)
 outils_dev/.transfert/
+/Claude outputs
