@@ -7,8 +7,9 @@
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY frontend/zayado-marketplace/package.json frontend/zayado-marketplace/yarn.lock ./
-RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
-    yarn install --frozen-lockfile --non-interactive --network-timeout 600000
+# Pas de « RUN --mount=type=cache » : Railway refuse un cache sans id « s/<id du service>-… » (id propre à chaque
+# service, donc inutilisable dans un Dockerfile partagé entre local et Railway). Le cache de couches Docker suffit.
+RUN yarn install --frozen-lockfile --non-interactive --network-timeout 600000 && yarn cache clean
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app

@@ -109,6 +109,27 @@ export default defineRailway((ctx) => {
     domains: [],
   });
 
+  // Marketplace (marketplace.zayado.net) — vitrine Next.js 15 en sortie « standalone » (node server.js), même backend.
+  // /api/* est relayé à l'exécution vers BACKEND_URL (réseau privé) : aucun CORS, cookies sur le domaine de la vitrine.
+  // NEXT_PUBLIC_* sont figées AU BUILD (ARG du Dockerfile) : les changer impose de reconstruire.
+  // Pas de volume : les médias sont téléversés par l'API (stockage de l'API), la vitrine n'écrit rien sur disque.
+  // 1 instance : le cache Next du Page Builder (revalidateTag après publication) est local à chaque instance.
+  // Domaine NON attribué avant recette (domaine Railway provisoire, avec MARKETPLACE_URL=<ce domaine> sur l'API).
+  const marketplace = service("zayado-marketplace", {
+    source,
+    healthcheck: "/",
+    healthcheckTimeout: 60,
+    replicas: 1,
+    env: {
+      RAILWAY_DOCKERFILE_PATH: "frontend/zayado-marketplace/Dockerfile",
+      PORT: "8080",
+      BACKEND_URL: "http://${{zayado-api.RAILWAY_PRIVATE_DOMAIN}}:8001",
+      NEXT_PUBLIC_SITE_URL: "https://marketplace.zayado.net",
+      NEXT_PUBLIC_URL_APP: "https://app.zayado.net",
+    },
+    domains: [],
+  });
+
   const sessionWhatsapp = volume("whatsapp-session", { sizeMB: 1024 });
   const whatsapp = service("whatsapp", {
     source,
@@ -141,7 +162,7 @@ export default defineRailway((ctx) => {
   return project("zayado-plateforme", {
     resources: [
       group("Données", [db, cache, sauvegardes]),
-      group("Zayado", [api, worker, frontend, admin, entreprise]),
+      group("Zayado", [api, worker, frontend, admin, entreprise, marketplace]),
       group("Services externes", [whatsapp]),
       sessionWhatsapp,
     ],
