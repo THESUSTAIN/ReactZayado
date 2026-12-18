@@ -7,9 +7,13 @@ Réglé dans Zayado Admin › Paramètres › Mode maintenance, sans redéploiem
 
 Règles (demandées le 18/12/2026) :
   • Zayado Admin n'a pas de mode maintenance : il reste toujours accessible ;
-  • les administrateurs (rôle « admin », y compris les administrateurs Marketplace, qui le sont aussi) gardent
-    un accès normal à toutes les applications ;
-  • la page de connexion de Zayado App reste accessible (côté serveur : /api/auth/* n'est jamais bloqué) ;
+  • les pages de connexion de toutes les applications restent accessibles (côté serveur : /api/auth/*,
+    /api/connexion/* et /api/identite/oauth/* ne sont jamais bloqués) ; chacun se connecte normalement ;
+  • après connexion, le SERVEUR vérifie les droits : un administrateur (rôle « admin » relu EN BASE, ou adresse
+    de ADMIN_EMAILS, compte non suspendu — même règle que marketplace_acces_ext.est_admin_central) garde un
+    accès normal ; tout autre utilisateur reçoit 503 « maintenance ». Le rôle écrit dans le jeton n'est jamais
+    suffisant à lui seul (un administrateur rétrogradé perd l'exception dans les 15 s), et l'interface ne décide
+    rien : elle lit `acces` dans GET /api/public/maintenance, calculé ici ;
   • la maintenance d'une application ne touche jamais les autres : le serveur reconnaît l'application à l'origine
     de l'appel (en-tête Origin, ou Referer), comparée aux adresses des espaces (URL_ESPACE_*, voir
     sessions_domaines_ext). Un appel sans origine reconnue (webhooks Mollie/Stripe, tâches de fond, autre
@@ -30,10 +34,12 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, DateTime, String, Text, select
+import os
+
+from sqlalchemy import Boolean, DateTime, String, Text, column, select, table
 from sqlalchemy.orm import Mapped, mapped_column
 
-from services_partages.socle.contexte import role_courant as _role_courant, uid_courant as _uid
+from services_partages.socle.contexte import DEMO_USER_ID, role_courant as _role_courant, uid_courant as _uid
 from services_partages.socle.db import Base, async_session
 from services_partages.socle.temps import utcnow
 
@@ -58,6 +64,32 @@ class MaintenanceApplication(Base):
     message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     maj_par: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     maj_le: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=True)
+
+
+# Comptes, lus sans dépendre du modèle User de server.py (rôle, adresse, suspension).
+_COMPTES = table("users", column("id"), column("role"), column("email"), column("bloque"))
+_ADMINS: dict = {}          # uid → (horodatage, est administrateur) ; relu toutes les 15 s au plus
+ADMIN_RELECTURE_S = 15
+
+
+async def est_administrateur(uid: Optional[str]) -> bool:
+    """Administrateur vérifié EN BASE (jamais d'après le jeton seul). En cas d'erreur de lecture : non."""
+    if not uid or uid == DEMO_USER_ID:
+        return False
+    connu = _ADMINS.get(uid)
+    if connu and time.time() - connu[0] < ADMIN_RELECTURE_S:
+        return connu[1]
+    try:
+        async with async_session() as db:
+            ligne = (await db.execute(select(_COMPTES.c.role, _COMPTES.c.email, _COMPTES.c.bloque)
+                                      .where(_COMPTES.c.id == uid))).first()
+    except Exception as e:  # noqa: BLE001
+        log.warning("Rôle non vérifié pour la maintenance (%s) : accès administrateur refusé par prudence.", e)
+        return False
+    admins_env = {x.strip().lower() for x in os.environ.get("ADMIN_EMAILS", "").split(",") if x.strip()}
+    ok = bool(ligne and not ligne.bloque and (ligne.role == "admin" or (ligne.email or "").lower() in admins_env))
+    _ADMINS[uid] = (time.time(), ok)
+    return ok
 
 
 # État en mémoire : {application: {"active": bool, "message": str, "maj_le": iso|None, "maj_par": uid|None}}
@@ -118,10 +150,11 @@ def reponse_maintenance(application: str, etat: dict) -> JSONResponse:
         "detail": etat.get("message") or MESSAGE_DEFAUT, "code": "maintenance", "application": application})
 
 
-async def requete_bloquee(request: Request, role: str, origines: dict) -> Optional[JSONResponse]:
-    """Réponse 503 « maintenance » si l'appel vient d'une application en maintenance, None sinon."""
+async def requete_bloquee(request: Request, uid_verifie: Optional[str], origines: dict) -> Optional[JSONResponse]:
+    """Réponse 503 « maintenance » si l'appel vient d'une application en maintenance et que le compte connecté
+    (jeton valide, `uid_verifie`) n'est pas administrateur EN BASE ; None sinon."""
     path = request.url.path
-    if request.method == "OPTIONS" or not path.startswith("/api") or role == "admin":
+    if request.method == "OPTIONS" or not path.startswith("/api"):
         return None
     if path in ("/api", "/api/") or path.startswith(_TOUJOURS_OUVERTES):
         return None
@@ -129,7 +162,9 @@ async def requete_bloquee(request: Request, role: str, origines: dict) -> Option
     if not application:
         return None
     etat = (await rafraichir()).get(application) or {}
-    return reponse_maintenance(application, etat) if etat.get("active") else None
+    if not etat.get("active") or await est_administrateur(uid_verifie):
+        return None
+    return reponse_maintenance(application, etat)
 
 
 class MaintenanceIn(BaseModel):
@@ -147,18 +182,21 @@ def install_maintenance(g: dict) -> None:
         except Exception:  # noqa: BLE001
             return {}
 
-    async def _maintenance_bloque(request: Request, role: str) -> Optional[JSONResponse]:
-        return await requete_bloquee(request, role, _origines())
+    async def _maintenance_bloque(request: Request, uid_verifie: Optional[str]) -> Optional[JSONResponse]:
+        request.state.uid_verifie = uid_verifie   # lu par GET /api/public/maintenance (champ « acces »)
+        return await requete_bloquee(request, uid_verifie, _origines())
 
     g["_maintenance_bloque"] = _maintenance_bloque  # appelé par le middleware d'authentification de server.py
 
-    def _public(etat: dict) -> dict:
-        return {a: {"active": x["active"], "message": (x["message"] or MESSAGE_DEFAUT) if x["active"] else ""}
-                for a, x in etat.items()}
-
     @api.get("/public/maintenance")
-    async def maintenance_publique():
-        return {"applications": _public(await rafraichir())}
+    async def maintenance_publique(request: Request):
+        """État des applications et, pour le compte connecté, `acces` : décidé ICI après vérification du compte
+        en base. Les frontends n'affichent la page de maintenance que si `acces` est faux."""
+        etat = await rafraichir()
+        admin = await est_administrateur(getattr(request.state, "uid_verifie", None)) \
+            if any(x["active"] for x in etat.values()) else False
+        return {"applications": {a: {"active": x["active"], "message": (x["message"] or MESSAGE_DEFAUT) if x["active"] else "",
+                                     "acces": (not x["active"]) or admin} for a, x in etat.items()}}
 
     @api.get("/admin/maintenance")
     async def maintenance_admin():

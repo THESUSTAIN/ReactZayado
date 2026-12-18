@@ -51,7 +51,7 @@ def test_etat_public_et_effet_immediat(client, admin, espaces):
     assert client.get("/api/public/maintenance").json()["applications"]["app"]["active"] is False
     _regler(client, admin, "app", True, "Retour à 14 h.")
     etat = client.get("/api/public/maintenance").json()["applications"]
-    assert etat["app"] == {"active": True, "message": "Retour à 14 h."}
+    assert etat["app"] == {"active": True, "message": "Retour à 14 h.", "acces": False}   # visiteur non connecté
     assert etat["entreprise"]["active"] is False and etat["marketplace"]["active"] is False
     _regler(client, admin, "app", False)
     assert client.get("/api/public/maintenance").json()["applications"]["app"]["active"] is False
@@ -106,3 +106,70 @@ def test_aucune_donnee_modifiee(client, compte, admin, espaces):
     assert client.put("/api/vision/board", json={"cards": []}, headers={**h, "Origin": APP}).status_code == 503
     _regler(client, admin, "app", False)
     assert [c["id"] for c in client.get("/api/vision/board", headers=h).json()["cards"]] == ["a"]
+
+
+def _changer_role(client, email, role):
+    import server
+    from sqlalchemy import update
+
+    async def maj():
+        async with server.async_session() as db:
+            await db.execute(update(server.User).where(server.User.email == email).values(role=role))
+            await db.commit()
+    client.portal.call(maj)
+    import maintenance_ext
+    maintenance_ext._ADMINS.clear()   # sans attendre les 15 s de relecture
+
+
+def test_droits_verifies_en_base_et_non_d_apres_le_jeton(client, compte, admin, espaces):
+    """Un jeton émis quand le compte était administrateur ne suffit plus s'il a été rétrogradé en base."""
+    from conftest import MDP
+    email, _ = compte(role="admin")
+    t = client.post("/api/auth/login", json={"email": email, "password": MDP}).json()
+    h = {"Authorization": "Bearer " + (t.get("access_token") or t.get("token"))}   # jeton « admin »
+    _regler(client, admin, "app", True)
+    assert client.get("/api/vision/board", headers={**h, "Origin": APP}).status_code == 200
+    _changer_role(client, email, "client")
+    assert client.get("/api/vision/board", headers={**h, "Origin": APP}).status_code == 503
+    _changer_role(client, email, "admin")
+    assert client.get("/api/vision/board", headers={**h, "Origin": APP}).status_code == 200
+
+
+def test_connexion_normale_puis_acces_decide_par_le_serveur(client, compte, admin, espaces):
+    """Même page de connexion pour tous ; le serveur dit ensuite qui passe (champ « acces »)."""
+    from conftest import MDP
+    email_client, _ = compte()
+    email_admin, _ = compte(role="admin")
+    _regler(client, admin, "app", True)
+    jetons = {}
+    for nom, email in (("client", email_client), ("admin", email_admin)):
+        r = client.post("/api/auth/login", json={"email": email, "password": MDP}, headers={"Origin": APP})
+        assert r.status_code == 200          # la connexion reste ouverte pendant la maintenance
+        jetons[nom] = {"Authorization": "Bearer " + (r.json().get("access_token") or r.json().get("token")), "Origin": APP}
+    etat_client = client.get("/api/public/maintenance", headers=jetons["client"]).json()["applications"]
+    etat_admin = client.get("/api/public/maintenance", headers=jetons["admin"]).json()["applications"]
+    anonyme = client.get("/api/public/maintenance").json()["applications"]
+    assert etat_client["app"]["acces"] is False and anonyme["app"]["acces"] is False
+    assert etat_admin["app"]["acces"] is True
+    assert etat_client["entreprise"]["acces"] is True           # application non concernée
+    assert client.get("/api/vision/board", headers=jetons["client"]).status_code == 503
+    assert client.get("/api/vision/board", headers=jetons["admin"]).status_code == 200
+
+
+def test_compte_suspendu_n_a_pas_l_exception_admin(client, compte, admin, espaces):
+    import server
+    from sqlalchemy import update
+    from conftest import MDP
+    email, _ = compte(role="admin")
+    t = client.post("/api/auth/login", json={"email": email, "password": MDP}).json()
+    h = {"Authorization": "Bearer " + (t.get("access_token") or t.get("token")), "Origin": APP}
+    _regler(client, admin, "app", True)
+
+    async def suspendre():
+        async with server.async_session() as db:
+            await db.execute(update(server.User).where(server.User.email == email).values(bloque=True))
+            await db.commit()
+    client.portal.call(suspendre)
+    import maintenance_ext
+    maintenance_ext._ADMINS.clear()
+    assert client.get("/api/public/maintenance", headers=h).json()["applications"]["app"]["acces"] is False

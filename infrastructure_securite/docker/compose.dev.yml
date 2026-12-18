@@ -70,7 +70,8 @@ services:
     volumes:
       - mysql_donnees:/var/lib/mysql
     ports:
-      - "127.0.0.1:3306:3306"
+      # Port de la base sur ce PC : PORT_DB dans .env (choisi par demarrer-local.ps1 si 3306 est refusé par Windows)
+      - "127.0.0.1:${PORT_DB:-3306}:3306"
     healthcheck:
       # Pendant l'import initial d'un export, le serveur n'écoute pas encore en TCP : on attend.
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

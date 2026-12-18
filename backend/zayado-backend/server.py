@@ -349,11 +349,12 @@ class _AuthMiddleware(BaseHTTPMiddleware):
             except Exception:  # noqa: BLE001 — token invalide/expiré
                 pass
         path = request.url.path
-        # Mode maintenance (maintenance_ext) : appel venu d'une application en maintenance → 503, sauf administrateurs,
-        # connexion (/api/auth/*), administration et routes publiques essentielles. Zayado Admin n'est jamais concerné.
+        # Mode maintenance (maintenance_ext) : appel venu d'une application en maintenance → 503, sauf pour un compte
+        # administrateur VÉRIFIÉ EN BASE (jamais d'après le rôle du jeton), et sauf connexion (/api/auth/*…),
+        # administration et routes publiques essentielles. Zayado Admin n'est jamais concerné.
         f_maintenance = globals().get("_maintenance_bloque")
         if f_maintenance is not None and request.method != "OPTIONS" and path.startswith("/api"):
-            bloque = await f_maintenance(request, role if jeton_valide else "client")
+            bloque = await f_maintenance(request, uid if jeton_valide else None)
             if bloque is not None:
                 return bloque
         # MARKETPLACE_ACTIVE_Shopify=false (défaut) : toute route Shopify est inaccessible, avant même l'authentification.

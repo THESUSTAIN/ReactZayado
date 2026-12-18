@@ -1,47 +1,38 @@
 // Mode maintenance de Zayado App (réglé dans Zayado Admin › Paramètres › Mode maintenance, sans redéploiement).
 // Logique sans interface, testée dans maintenance.test.ts ; l'écran est dans components/GardeMaintenance.tsx.
 //
-// Règles : les administrateurs gardent un accès normal ; la page de connexion (et ce qui la sert : retour de
-// session, pages légales) reste accessible ; seule « app » est lue ici (les autres applications ont leur propre état).
+// Règles : la page de connexion habituelle reste accessible à tous ; après connexion, le SERVEUR vérifie le compte en base
+// et dit s'il passe (champ « acces ») ; seule « app » est lue ici (les autres applications ont leur propre état).
 
 export const APPLICATION = "app";
 export const EVENEMENT = "zayado:maintenance";
 export const INTERVALLE_MS = 20000;
 
-export interface EtatMaintenance { active: boolean; message: string }
+export interface EtatMaintenance { active: boolean; message: string; acces: boolean }
 
 /** Pages toujours ouvertes pendant la maintenance de Zayado App. */
 const OUVERTES = ["/login", "/auth/", "/legal", "/connexion-externe"];
 export const cheminOuvert = (chemin: string) =>
   OUVERTES.some((p) => chemin === p || chemin.startsWith(p.endsWith("/") ? p : `${p}/`));
 
-/** Rôle lu dans le jeton de session (affichage seulement : le serveur revérifie chaque appel). */
-export function roleDuJeton(jeton: string | null | undefined): string | null {
-  if (!jeton) return null;
-  try {
-    const morceau = jeton.split(".")[1];
-    if (!morceau) return null;
-    const json = atob(morceau.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(morceau.length / 4) * 4, "="));
-    const role = JSON.parse(json)?.role;
-    return typeof role === "string" ? role : null;
-  } catch {
-    return null;
-  }
+/**
+ * Faut-il afficher la page de maintenance ? `acces` est décidé PAR LE SERVEUR après vérification du compte connecté
+ * en base (administrateur ou non) : l'interface ne lit jamais le rôle elle-même et n'offre aucun contournement.
+ * De toute façon, le serveur refuse lui-même les appels d'un compte non autorisé pendant la maintenance.
+ */
+export function doitBloquer(etat: EtatMaintenance | null, chemin: string): boolean {
+  return !!etat?.active && !etat.acces && !cheminOuvert(chemin);
 }
 
-/** Faut-il afficher la page de maintenance ? */
-export function doitBloquer(etat: EtatMaintenance | null, chemin: string, role: string | null): boolean {
-  return !!etat?.active && role !== "admin" && !cheminOuvert(chemin);
-}
-
-/** État de « app » lu sur /api/public/maintenance ; null si illisible (on ne bloque jamais sur une erreur). */
-export async function lireMaintenance(fetcher: typeof fetch = fetch): Promise<EtatMaintenance | null> {
+/** État de l'application lu sur /api/public/maintenance, AVEC la session en cours (le serveur calcule « acces »).
+ *  null si illisible : on ne bloque jamais sur une erreur. */
+export async function lireMaintenance(entetes: Record<string, string> = {}, fetcher: typeof fetch = fetch): Promise<EtatMaintenance | null> {
   try {
-    const r = await fetcher("/api/public/maintenance", { cache: "no-store" });
+    const r = await fetcher("/api/public/maintenance", { cache: "no-store", headers: entetes });
     if (!r.ok) return null;
     const d = await r.json();
     const e = d?.applications?.[APPLICATION];
-    return e ? { active: !!e.active, message: String(e.message || "") } : null;
+    return e ? { active: !!e.active, message: String(e.message || ""), acces: e.acces !== false } : null;
   } catch {
     return null;
   }

@@ -103,6 +103,8 @@ $portMail = Choisir-Port 'PORT_MAIL' @(8025, 8125, 18025, 28025)
 $portAdmin = Choisir-Port 'PORT_ADMIN' @(8091, 8081, 8191, 18091)
 $portEntreprise = Choisir-Port 'PORT_ENTREPRISE' @(8092, 8082, 8192, 18092)
 $portMarketplace = Choisir-Port 'PORT_MARKETPLACE' @(8093, 8083, 8193, 18093)
+# Base : 3306 peut etre reserve par Windows (Hyper-V/WSL) ou pris par un MySQL installe sur le PC
+$portDb = Choisir-Port 'PORT_DB' @(3306, 3307, 13306, 23306, 33306)
 
 # 5. Demarrage
 $args_up = @('up', '-d')
@@ -129,7 +131,7 @@ if ($pret) {
   Write-Host "Marketplace : http://localhost:$portMarketplace  (vitrine Martfury : catalogue, panier, commande ; paiement simule sans cle Mollie/Stripe)" -ForegroundColor Green
   Write-Host "API         : http://localhost:$portApi/api/" -ForegroundColor Green
   Write-Host "E-mails     : http://localhost:$portMail  (tous les e-mails envoyes par l'application, rien ne part a l'exterieur)" -ForegroundColor Green
-  Write-Host "Base        : 127.0.0.1:3306  (zayado / zayado-dev)"
+  Write-Host "Base        : 127.0.0.1:$portDb  (zayado / zayado-dev)"
   Start-Process $url
 } else {
   Write-Host "L'application ne repond pas encore. Etat des conteneurs :" -ForegroundColor Yellow
