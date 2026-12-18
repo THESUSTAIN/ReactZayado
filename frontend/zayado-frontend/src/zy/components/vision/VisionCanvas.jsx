@@ -25,6 +25,7 @@ import {
   CardStyleMenu, CardTagBadges, TagFilterBar, STICKY_PALETTE, stickyOf, usesPaperPalette,
 } from "@/zy/components/vision/CardStyleMenu";
 import { BoardSwitcher } from "@/zy/components/vision/BoardSwitcher";
+import { VersionsBoard } from "@/zy/components/vision/VersionsBoard";
 import { AiImageRow } from "@/zy/components/vision/AiImageRow";
 import { VoiceCapture } from "@/zy/components/vision/VoiceCapture";
 import { NoteCard, TableCard, VideoCard, LinkCard, LiveCard, LIVE_SOURCES, useVisionLive, visionScore, PALIERS, normaliserUrl, domaineDe, ressembleImage, youtubeId } from "@/zy/components/vision/SfCards";
@@ -229,7 +230,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   // Mode « board partagé avec moi » : lecture/écriture via les endpoints de
   // collaboration (le board appartient à un autre compte).
   const chargerBoard = partage ? (k) => fetchBoardPartage(k, owner) : fetchBoard;
-  const sauverBoard = partage ? (cards, k) => saveBoardPartage(cards, k, owner) : saveBoard;
+  const sauverBoard = partage ? (cards, k, opts) => saveBoardPartage(cards, k, owner, opts) : saveBoard;
   const live = useVisionLive(readOnly ? (liveData || {}) : undefined);
   const isSmall = useIsSmall();
   // Mobile : vue « liste » (un mur par écran) ou vue « carte » (le board entier, lignes et carte mentale comprises).
@@ -257,6 +258,11 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  // Chargement raté (serveur indisponible…) : le board affiché est vide mais le VRAI board ne l'est pas.
+  // Tant que c'est le cas, AUCUNE sauvegarde n'est envoyée (audit du 10/12/2026, VIS-02 : risque d'écrasement).
+  const [loadError, setLoadError] = useState(false);
+  const loadErrorRef = useRef(false);
+  loadErrorRef.current = loadError;
   const [zoom, setZoom] = useState(0.6);
   const [mode, setMode] = useState("select"); // select | hand | line | draw
   const [selectedId, setSelectedId] = useState(null);
@@ -340,6 +346,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
       return;
     }
     setLoaded(false);
+    setLoadError(false);
     skipSaveRef.current = true;
     needScrollRef.current = true;
     stableRef.current = null; pastRef.current = []; futureRef.current = [];
@@ -353,7 +360,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
         // Board perso vide → on démarre sur le cockpit A → Z relié aux données
         setItems(cards.length === 0 && key === "perso" ? cockpitTemplate({}) : cards);
       })
-      .catch(() => setItems([]))
+      .catch(() => { skipSaveRef.current = true; setLoadError(true); setItems([]); })
       .finally(() => setLoaded(true));
   }, [readOnly, initialItems]);
 
@@ -368,7 +375,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   // Occupé = on ne touche pas au board affiché (saisie, glisser, redimensionnement, dessin, sauvegarde en cours).
   occupeRef.current = !!(saving || draggingId || editingId || drawPts || lineFrom || dragRef.current || resizeRef.current || rotateRef.current || drawRef.current || panRef.current);
   useEffect(() => {
-    if (readOnly || !loaded) return undefined;
+    if (readOnly || !loaded || loadError) return undefined;
     let stop = false;
     const canon = canonique;
     derniereVersionRef.current = canon(itemsRef.current); // nouveau board / nouveau chargement : point de départ
@@ -392,7 +399,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
     document.addEventListener("visibilitychange", retour);
     window.addEventListener("focus", retour);
     return () => { stop = true; clearInterval(id); document.removeEventListener("visibilitychange", retour); window.removeEventListener("focus", retour); };
-  }, [boardKey, loaded, readOnly, partage, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [boardKey, loaded, readOnly, partage, owner, loadError]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchBoard = (key) => {
     if (partage) return; // board partagé : la clé vient de l'URL, jamais du sélecteur (sinon PUT /partages/perso → 403)
@@ -406,14 +413,22 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   /* ── Sauvegarde auto (debounce, pas pendant un glisser) ── */
   useEffect(() => {
     if (!loaded || readOnly) return;
+    if (loadErrorRef.current) return;   // board non chargé : on n'écrit jamais par-dessus le vrai
     if (skipSaveRef.current) { skipSaveRef.current = false; return; }
     if (draggingId) return;
     setSaving(true);
     const id = setTimeout(() => {
-      sauverBoard(items, boardKey).then(() => { derniereVersionRef.current = canonique(items); setSaveError(false); }).catch(() => setSaveError(true)).finally(() => setSaving(false));
+      // Le board a bien été chargé : un board vide ici vient de l'utilisateur, qui a retiré ses cartes.
+      sauverBoard(items, boardKey, { vider: items.length === 0 })
+        .then(() => { derniereVersionRef.current = canonique(items); setSaveError(false); })
+        .catch((e) => {
+          setSaveError(true);
+          if (e?.status === 409) toast.error(e.detail || "Enregistrement refusé pour protéger ton board. Recharge la page.");
+        })
+        .finally(() => setSaving(false));
     }, 700);
     return () => clearTimeout(id);
-  }, [items, loaded, boardKey, draggingId, readOnly]);
+  }, [items, loaded, boardKey, draggingId, readOnly, loadError]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Historique ── */
   useEffect(() => {
@@ -1784,6 +1799,20 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
     <div ref={rootRef} data-testid="vision-canvas-container"
       onDragOver={onFileDragOver} onDragLeave={onFileDragLeave} onDrop={onFileDrop}
       className={`sf relative overflow-hidden ${presenting ? "sf-present fixed inset-0 z-[80] h-[100dvh] w-screen" : readOnly ? "h-full" : "h-full md:rounded-2xl md:border md:border-white/10"}`}>
+      {loadError && !readOnly && (
+        // Bloque toute modification : le board réel n'a pas pu être lu, on ne doit rien écrire par-dessus.
+        <div className="absolute inset-0 z-[70] flex items-center justify-center bg-[#0B1428]/85 p-6" role="alert" data-testid="vision-erreur-chargement">
+          <div className="max-w-sm rounded-2xl border border-white/10 bg-[#0F1A33] p-5 text-center text-offwhite shadow-xl">
+            <AlertTriangle size={22} className="mx-auto mb-2 text-amber-300" />
+            <p className="text-[15px] font-semibold">Ton board n'a pas pu être chargé</p>
+            <p className="mt-1 text-[13px] text-offwhite/70">Le service est momentanément indisponible. Tes cartes sont intactes : rien ne sera enregistré tant que le board n'est pas rechargé.</p>
+            <button type="button" onClick={() => loadBoard(boardKey)} data-testid="vision-erreur-reessayer"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-semibold text-[#0F1A33]">
+              <RefreshCw size={14} /> Réessayer
+            </button>
+          </div>
+        </div>
+      )}
       {!readOnly && (
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden data-testid="vision-file-input"
           onChange={(e) => { addImageFiles(e.target.files); e.target.value = ""; setMenu(null); }} />
@@ -1931,14 +1960,16 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
         )}
         <div className="sf-chrome flex items-center gap-1 rounded-full p-1.5" data-testid="vision-topbar">
           {!readOnly && (
-            <span data-testid="vision-save-status" title={saving ? t("common.saving") : saveError ? t("common.saveError") : t("common.saved")}
+            <span data-testid="vision-save-status" title={loadError ? "Board non chargé : rien n'est enregistré" : saving ? t("common.saving") : saveError ? t("common.saveError") : t("common.saved")}
               className="flex h-8 items-center gap-1.5 px-2 text-[13px]">
-              {saving ? <Loader2 size={14} className="animate-spin" style={{ color: "var(--sf-accent)" }} />
+              {loadError ? <><AlertTriangle size={14} className="text-red-400" /><span className="text-red-400">Non chargé</span></>
+                : !loaded ? <Loader2 size={14} className="animate-spin" style={{ color: "var(--sf-accent)" }} />
+                : saving ? <Loader2 size={14} className="animate-spin" style={{ color: "var(--sf-accent)" }} />
                 : saveError ? <><AlertTriangle size={14} className="text-red-400" /><span className="text-red-400">{t("common.saveError")}</span></>
                 : <Check size={14} className="text-emerald-400" />}
             </span>
           )}
-          {!readOnly && !partage && <><span className="mx-0.5 h-5 w-px" style={{ background: "var(--sf-line)" }} /><BoardSwitcher current={boardKey} onSwitch={switchBoard} /></>}
+          {!readOnly && !partage && <><span className="mx-0.5 h-5 w-px" style={{ background: "var(--sf-line)" }} /><BoardSwitcher current={boardKey} onSwitch={switchBoard} /><VersionsBoard boardKey={boardKey} onRestaure={() => loadBoard(boardKey)} /></>}
           {!readOnly && partage && (
             <span data-testid="vision-partage-badge" title="Board partagé avec toi (édition)"
               className="flex h-8 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3 text-xs font-semibold text-offwhite/85">

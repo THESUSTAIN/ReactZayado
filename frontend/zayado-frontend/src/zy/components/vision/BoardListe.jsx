@@ -76,21 +76,30 @@ export function BoardListe({ board = "perso", partage = false, owner, onSwitch }
   const [saving, setSaving] = useState(false);
   const [edition, setEdition] = useState(null); // carte en cours d'édition
   const [ajout, setAjout] = useState(false);
+  // Chargement raté : on n'affiche PAS un board vide modifiable (un ajout aurait écrasé le vrai board).
+  const [erreur, setErreur] = useState(false);
 
-  useEffect(() => {
-    setCards(null);
+  const charger = () => {
+    setCards(null); setErreur(false);
     (partage ? fetchBoardPartage(board, owner) : fetchBoard(board))
       .then((d) => setCards(Array.isArray(d) ? d : d?.cards || []))
-      .catch(() => setCards([]));
-  }, [board, partage, owner]);
+      .catch(() => setErreur(true));
+  };
+  useEffect(charger, [board, partage, owner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const persister = async (nouvelles) => {
+    if (erreur || cards === null) return;   // jamais d'écriture sans board chargé
+    const precedentes = cards;
     setCards(nouvelles);
     setSaving(true);
+    const opts = { vider: nouvelles.length === 0 };
     try {
-      if (partage) await saveBoardPartage(nouvelles, board, owner);
-      else await saveBoard(nouvelles, board);
-    } catch { toast.error("Sauvegarde impossible — vérifie ta connexion."); }
+      if (partage) await saveBoardPartage(nouvelles, board, owner, opts);
+      else await saveBoard(nouvelles, board, opts);
+    } catch (e) {
+      if (e?.status === 409) { setCards(precedentes); toast.error(e.detail || "Enregistrement refusé pour protéger ton board."); }
+      else toast.error("Sauvegarde impossible — vérifie ta connexion.");
+    }
     finally { setSaving(false); }
   };
 
@@ -126,7 +135,7 @@ export function BoardListe({ board = "perso", partage = false, owner, onSwitch }
       <div className="flex flex-wrap items-center gap-3">
         {!partage && <BoardSwitcher current={board} onSwitch={(k) => onSwitch?.(k)} />}
         {saving && <span className="flex items-center gap-1.5 text-[12px] text-offwhite/45"><Loader2 size={12} className="animate-spin" /> sauvegarde…</span>}
-        {!partage && (
+        {!partage && !erreur && cards !== null && (
           <button onClick={() => setAjout(true)} data-testid="vision-carte-ajouter" className="btn-gold ml-auto !px-4 !py-2 !text-[12.5px]">
             <Plus size={14} /> Nouvelle carte
           </button>
@@ -139,7 +148,13 @@ export function BoardListe({ board = "perso", partage = false, owner, onSwitch }
         </p>
       )}
 
-      {cards === null ? (
+      {erreur ? (
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-6 text-center" role="alert" data-testid="vision-board-liste-erreur">
+          <p className="text-sm font-semibold text-offwhite">Impossible de charger ton board pour le moment.</p>
+          <p className="mt-1 text-[13px] text-offwhite/65">Tes cartes sont intactes : rien ne sera modifié tant que le board n'est pas rechargé.</p>
+          <button onClick={charger} className="btn-gold mt-4 !px-4 !py-2 !text-[12.5px]" data-testid="vision-board-liste-reessayer">Réessayer</button>
+        </div>
+      ) : cards === null ? (
         <div className="flex h-40 items-center justify-center text-sm text-offwhite/50">Chargement du board…</div>
       ) : carteVisible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gold/30 p-8 text-center" data-testid="vision-board-vide">

@@ -151,5 +151,6 @@ def repli_juridique() -> str:
         "4. En résumé — lis la source officielle jointe, puis repose-moi ta question avec ces "
         "détails ; je te répondrai de façon structurée.\n\n"
         "Ces informations sont générales et ne remplacent pas une consultation d'un professionnel "
-        "du droit. (Réponse locale de repli.)"
+        "du droit. (Ton Copilote IA est momentanément indisponible : repose ta question dans quelques "
+        "minutes pour une réponse détaillée.)"
     )

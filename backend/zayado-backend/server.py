@@ -349,6 +349,13 @@ class _AuthMiddleware(BaseHTTPMiddleware):
             except Exception:  # noqa: BLE001 — token invalide/expiré
                 pass
         path = request.url.path
+        # Mode maintenance (maintenance_ext) : appel venu d'une application en maintenance → 503, sauf administrateurs,
+        # connexion (/api/auth/*), administration et routes publiques essentielles. Zayado Admin n'est jamais concerné.
+        f_maintenance = globals().get("_maintenance_bloque")
+        if f_maintenance is not None and request.method != "OPTIONS" and path.startswith("/api"):
+            bloque = await f_maintenance(request, role if jeton_valide else "client")
+            if bloque is not None:
+                return bloque
         # MARKETPLACE_ACTIVE_Shopify=false (défaut) : toute route Shopify est inaccessible, avant même l'authentification.
         if request.method != "OPTIONS" and _ROUTE_SHOPIFY.search(path) and not _fonctionnalites.shopify_actif():
             return JSONResponse(status_code=404, content={"detail": "Shopify est désactivé sur ce serveur (MARKETPLACE_ACTIVE_Shopify)."})
@@ -898,6 +905,10 @@ class RevueHebdo(Base):
 # ─────────────────────────── DB session ───────────────────────────
 
 from services_partages.socle.db import get_db  # noqa: E402
+# Versions des tableaux Vision et garde-fous d'écriture (audit du 10/12/2026, VIS-02)
+from vision_protection import (  # noqa: E402
+    VisionBoardHistorique, _historiser_board, _proteger_ecriture_board,
+)
 
 
 # ─────────────────────────── Règles métier ───────────────────────────
@@ -1050,9 +1061,13 @@ def _repli(message: str) -> str:
     if any(m in bas for m in ("à plat", "a plat", "fatigu", "epuis", "épuis")):
         return ("Aujourd'hui, une seule chose : une micro-action de 5 minutes, celle qui te coûte le moins. "
                 "Le reste attendra sans conséquence. Relis ton pourquoi et tes dernières victoires — elles sont réelles.\n\n"
-                "(Le Copilote IA est momentanément indisponible, réponse locale.)")
-    return ("Je n'ai pas pu joindre le modèle à l'instant. En attendant : prends la tâche liée à ton objectif "
-            "principal avec le meilleur rapport impact/effort, et donne-lui 25 minutes.\n\n(Réponse locale de repli.)")
+                "(Ton Copilote IA est momentanément indisponible : repose ta question dans quelques minutes "
+                "pour une réponse personnalisée.)")
+    # Audit du 10/12 (GÉN-19) : message clair au lieu de « Réponse locale de repli », qui ne disait rien à l'utilisateur.
+    return ("⚠️ Ton Copilote IA est momentanément indisponible : ta question est bien enregistrée, "
+            "repose-la dans quelques minutes pour une réponse personnalisée.\n\n"
+            "En attendant, une piste : prends la tâche liée à ton objectif principal avec le meilleur rapport "
+            "impact/effort, et donne-lui 25 minutes.")
 
 
 # ─────────────────────────── Routes ───────────────────────────
@@ -2348,6 +2363,10 @@ async def chat(body: ChatIn, db: AsyncSession = Depends(get_db)):
                 etat["prevenu"] = True
                 await _prevenir(complet)
 
+    # La génération peut durer 60 à 90 s : la session de la requête rend sa connexion au pool AVANT le flux
+    # (sinon quelques conversations simultanées occupaient tout le pool de connexions — audit du 10/12, GÉN-01).
+    # La réponse est enregistrée par _sauver_reponse dans sa propre session.
+    await db.close()
     tache = asyncio.ensure_future(_generer())
     _TACHES_CHAT.add(tache)
     tache.add_done_callback(_TACHES_CHAT.discard)
@@ -3661,13 +3680,32 @@ async def get_board(board: str = "perso", db: AsyncSession = Depends(get_db)):
 
 class BoardIn(BaseModel):
     cards: List[dict] = Field(default_factory=list)
+    # Vider un board qui contient des cartes demande une intention explicite (voir _proteger_ecriture_board).
+    vider: bool = False
+
+
+async def _board_pour_ecriture(db: AsyncSession, uid: str, cle: Optional[str]) -> Optional["VisionBoardSpace"]:
+    """Board visé par une écriture, sans repli silencieux sur un autre board.
+
+    Avant : une clé inconnue (board supprimé, onglet resté ouvert) écrivait dans le PREMIER board de
+    l'utilisateur (« perso »), écrasant ses cartes. Seule exception conservée telle quelle : « elan »,
+    vue du mur Élan qui, faute de board « elan » créé, lit et écrit le premier board depuis toujours."""
+    rows = await _lister_boards(db, uid)
+    cle = cle or "perso"
+    for r in rows:
+        if r.cle == cle:
+            return r
+    if cle == "elan" and rows:
+        return rows[0]
+    return None
 
 
 @api.put("/vision/board")
 async def save_board(body: BoardIn, board: str = "perso", db: AsyncSession = Depends(get_db)):
-    row = await _board_courant(db, _uid(), board)
+    row = await _board_pour_ecriture(db, _uid(), board)
     if row is None:
         raise HTTPException(status_code=404, detail="Board introuvable.")
+    await _proteger_ecriture_board(db, row, body.cards, body.vider, _uid())
     row.cards = body.cards
     # Miroir de compatibilité : l'ancien board mono reste synchronisé sur « perso ».
     if row.cle == "perso":
@@ -4074,9 +4112,47 @@ async def supprimer_board(cle: str, db: AsyncSession = Depends(get_db)):
     cible = next((r for r in rows if r.cle == cle), None)
     if not cible:
         raise HTTPException(status_code=404, detail="Board introuvable.")
+    if cible.cards:  # le contenu d'un board supprimé reste récupérable (historique, par board_id)
+        await _historiser_board(db, cible, "board_supprime", _uid())
     await db.execute(sa_delete(VisionBoardSpace).where(VisionBoardSpace.id == cible.id))
     await db.commit()
     return {"ok": True}
+
+
+@api.get("/vision/boards/{cle}/historique")
+async def historique_board(cle: str, db: AsyncSession = Depends(get_db)):
+    """Versions précédentes d'un de MES boards (les plus récentes d'abord), sans le contenu."""
+    row = await _board_pour_ecriture(db, _uid(), cle)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Board introuvable.")
+    versions = list((await db.execute(
+        select(VisionBoardHistorique).where(VisionBoardHistorique.board_id == row.id)
+        .order_by(VisionBoardHistorique.created_at.desc()))).scalars())
+    return {"board": row.cle, "versions": [
+        {"id": v.id, "nb": v.nb, "raison": v.raison, "date": v.created_at.isoformat() if v.created_at else None,
+         "par_moi": v.auteur_id == _uid()} for v in versions]}
+
+
+@api.post("/vision/boards/{cle}/historique/{version_id}/restaurer")
+async def restaurer_board(cle: str, version_id: str, db: AsyncSession = Depends(get_db)):
+    """Remet un de MES boards dans l'état d'une version précédente. L'état actuel est lui-même
+    gardé dans l'historique : une restauration se défait."""
+    row = await _board_pour_ecriture(db, _uid(), cle)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Board introuvable.")
+    v = (await db.execute(select(VisionBoardHistorique).where(
+        VisionBoardHistorique.id == version_id, VisionBoardHistorique.board_id == row.id))).scalar_one_or_none()
+    if v is None:
+        raise HTTPException(status_code=404, detail="Version introuvable.")
+    if row.cards:
+        await _historiser_board(db, row, "avant_restauration", _uid())
+    row.cards = list(v.cards or [])
+    if row.cle == "perso":
+        legacy = (await db.execute(select(VisionBoardData).where(VisionBoardData.user_id == _uid()))).scalar_one_or_none()
+        if legacy:
+            legacy.cards = row.cards
+    await db.commit()
+    return {"ok": True, "count": len(row.cards), "board": row.cle}
 
 
 # ─────────────── Compte à rebours « Objectif 3 ans » ───────────────
@@ -4219,7 +4295,8 @@ def _revue_repli(reponses: dict, langue: str) -> str:
             lignes.append(f"• You're letting go of: {lache[:160]}")
         lignes.append(f"• Next week, one thing only: {priorite[:160]}" if priorite
                       else "• Next week, pick one single priority and protect it.")
-        lignes.append("(Local fallback — the AI copilot is unavailable right now.)")
+        lignes.append("(Your AI Copilot is temporarily unavailable: this summary was made without it. "
+                      "Try again in a few minutes for a personalised analysis.)")
         return "\n".join(lignes)
     lignes = ["Voilà ce que je lis de ta semaine, sans enjoliver :"]
     if reponses.get("q1"):
@@ -4230,7 +4307,8 @@ def _revue_repli(reponses: dict, langue: str) -> str:
         lignes.append(f"• Tu lâches : {lache[:160]}")
     lignes.append(f"• La semaine prochaine, une seule chose : {priorite[:160]}" if priorite
                   else "• La semaine prochaine, choisis une seule priorité et protège-la.")
-    lignes.append("(Réponse locale de repli — le Copilote IA est indisponible.)")
+    lignes.append("(Ton Copilote IA est momentanément indisponible : cette synthèse a été faite sans lui. "
+                  "Relance-la dans quelques minutes pour une analyse personnalisée.)")
     return "\n".join(lignes)
 
 
@@ -5941,6 +6019,33 @@ async def _tg_traiter(db: AsyncSession, uid: str, token: str, chat_id, text: str
 
 
 app = FastAPI(title="Zayado — espace privé")
+
+
+# Base saturée ou injoignable (limite de connexions Hostinger, pool épuisé) : 503 explicite + Retry-After au lieu
+# d'une erreur 500 opaque (audit du 10/12/2026, GÉN-01). Le journal garde la cause exacte, une fois par minute au
+# plus pour ne pas l'inonder pendant une panne.
+from sqlalchemy.exc import InterfaceError as _SaInterfaceError, OperationalError as _SaOperationalError  # noqa: E402
+from sqlalchemy.exc import TimeoutError as _SaPoolTimeout  # noqa: E402
+from services_partages.socle.db import base_saturee as _base_saturee  # noqa: E402
+
+_DERNIER_LOG_BASE = {"t": 0.0}
+
+
+async def _reponse_base_indisponible(request: Request, exc: Exception):
+    if not _base_saturee(exc):
+        logger.exception("Erreur base de données sur %s %s", request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"detail": "Erreur interne."})
+    if time.time() - _DERNIER_LOG_BASE["t"] > 60:
+        _DERNIER_LOG_BASE["t"] = time.time()
+        logger.error("BASE INDISPONIBLE OU SATURÉE (%s %s) : %s", request.method, request.url.path,
+                     str(getattr(exc, "orig", exc))[:300])
+    return JSONResponse(status_code=503, headers={"Retry-After": "30"},
+                        content={"detail": "Service momentanément indisponible. Réessaie dans un instant.",
+                                 "code": "base_indisponible"})
+
+
+for _classe in (_SaOperationalError, _SaInterfaceError, _SaPoolTimeout):
+    app.add_exception_handler(_classe, _reponse_base_indisponible)
 # ─────────────────────────── Roadmap publique / admin ───────────────────────────
 
 ADMIN_EMAILS = {"thomas@zayado.net", "admin@zayado.net"}

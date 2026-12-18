@@ -27,6 +27,7 @@ from pydantic import BaseModel
 from sqlalchemy import Boolean, DateTime, String, Text, UniqueConstraint, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
+from vision_protection import _proteger_ecriture_board  # versions et garde-fous des tableaux (audit du 10/12)
 from services_partages.socle.contexte import DEMO_USER_ID, current_uid as _current_uid, uid_courant as _uid
 from services_partages.socle.db import Base, async_session, get_db
 from services_partages.socle.temps import new_uuid, utcnow
@@ -559,6 +560,8 @@ def install_vision_plus(g: dict) -> None:
             VisionBoardSpace.user_id == c.owner_id, VisionBoardSpace.cle == cle))).scalar_one_or_none()
         if not row:
             raise HTTPException(404, "Board introuvable.")
+        # Mêmes garde-fous que le board personnel : jamais vidé par erreur, version précédente gardée.
+        await _proteger_ecriture_board(db, row, body.cards, body.vider, _uid())
         row.cards = body.cards
         await db.commit()
         return {"ok": True, "count": len(body.cards)}

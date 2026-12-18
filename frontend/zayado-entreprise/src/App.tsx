@@ -4,6 +4,7 @@ import { Toaster } from "@/layout/Notifications";
 import { lireJeton } from "@zayado/noyau-api";
 import { GardeEntreprise } from "@/session/GardeEntreprise";
 import { RetourTransfert } from "@/session/RetourTransfert";
+import { GardeMaintenance } from "@/session/GardeMaintenance";
 import { allerSeConnecter, versApp } from "@/session/session";
 import { CoqueEntreprise } from "@/layout/CoqueEntreprise";
 import { KairosProvider } from "@/contexte/KairosContext";
@@ -70,6 +71,7 @@ export default function App() {
   return (
     <>
       <GardeAcces />
+      <GardeMaintenance>
       <Routes>
         <Route path="/auth/retour" element={<RetourTransfert />} />
         <Route path="/login" element={<VersConnexion />} />
@@ -91,6 +93,7 @@ export default function App() {
         <Route path="/app/chatbot-b2b" element={<Pro><ChatbotB2B /></Pro>} />
         <Route path="*" element={<VersApp />} />
       </Routes>
+      </GardeMaintenance>
       <Toaster mobileOffset={{ bottom: "calc(84px + env(safe-area-inset-bottom))" }} toastOptions={{ className: "zy-toast" }} />
     </>
   );

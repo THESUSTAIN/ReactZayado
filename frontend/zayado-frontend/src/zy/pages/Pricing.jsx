@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import { ChevronDown, ShieldCheck, Server, Lock, FileText } from "lucide-react";
-import { PLANS_GRILLE, COMPARATIF } from "@/zy/lib/plans";
+import { PLANS_GRILLE, COMPARATIF, texteEssai, essaiDuree, prixMensuel, ESSAI, usePrix } from "@/zy/lib/plans";
 import GrilleTarifs from "@/zy/components/pricing/GrilleTarifs";
 import { MarketingLayout } from "@/zy/components/marketing/MarketingLayout";
 import { useSeo } from "@/zy/lib/useSeo";
 
 export default function Pricing() {
+  usePrix(); // prix et essai en vigueur (Admin › Prix, ESSAI_* sur Railway) — avant : 15 € et « 2 mois » écrits en dur
 
   const [comparer, setComparer] = useState(false);
 
   useSeo({
-    title: "Tarifs Zayado — Solo 2 mois pour 1 €, Rêveur 1 mois offert, Pro, Équipe · sans engagement",
-    description: "Solo : 2 mois pour 1 €, puis tarif fondateur garanti. Rêveur (Vision et idées) : 1 mois offert, puis 15 €. Pro avec Agent Business à ta marque. Sans engagement, résiliable en 1 clic.",
+    title: `Tarifs Zayado — Solo ${texteEssai()}, Rêveur 1 mois offert, Pro, Équipe · sans engagement`,
+    description: `Solo : ${texteEssai()}, puis tarif fondateur garanti. Rêveur (Vision et idées) : 1 mois offert, puis ${prixMensuel("reveur")} €. Pro avec Agent Business à ta marque. Sans engagement, résiliable en 1 clic.`,
     path: "/pricing",
   });
 
@@ -25,7 +26,7 @@ export default function Pricing() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-offwhite/65 sm:text-base">
             Vision, priorités, énergie et chiffres de ton activité au même endroit, avec une IA qui connaît ton projet.
-            Solo : 2 mois pour 1 € · Rêveur : 1 mois offert. Prix TTC, sans engagement.
+            Solo : {texteEssai()} · Rêveur : 1 mois offert. Prix TTC, sans engagement.
           </p>
 
 
@@ -74,9 +75,9 @@ export default function Pricing() {
           <h2 className="mb-6 text-center font-display text-2xl font-bold">Questions sur les tarifs</h2>
           {[
             { q: "Qu'est-ce que la « maintenance incluse » ?", r: "Les mises à jour, l'amélioration continue et la sécurité — sans rien payer en plus, jamais. Tu utilises, on entretient." },
-            { q: "Comment marche l'essai à 1 € ?", r: "Tu paies 1 € TTC et tu as l’offre Solo complète pendant 2 mois. Ensuite, l'abonnement continue automatiquement au tarif fondateur réservé pendant ton essai (s'il est encore ouvert). Tu reçois un e-mail 7 jours avant le premier prélèvement et tu peux résilier en 1 clic dans Paramètres. Un essai par compte." },
-            { q: "C'est quoi l'offre Rêveur ?", r: "Pour poser ta vision et nourrir tes idées sans tout le cockpit : Vision Boards illimités avec images IA, Idées développées par l'IA et le chat qui connaît ton projet, pour 15 € TTC par mois. Tu passes à Solo quand tu veux passer à l'action." },
-            { q: "Pourquoi pas d'offre gratuite ?", r: "Parce que Zayado utilise de vraies sources (IA, prospects, données Google) qui ont un coût. L'essai à 1 € te laisse tout tester pendant 2 mois, sans engagement." },
+            { q: "Comment marche l'essai à 1 € ?", r: `Tu paies ${ESSAI.prix} € TTC et tu as l’offre Solo complète pendant ${essaiDuree()}. Ensuite, l'abonnement continue automatiquement au tarif fondateur réservé pendant ton essai (s'il est encore ouvert). Tu reçois un e-mail 7 jours avant le premier prélèvement et tu peux résilier en 1 clic dans Paramètres. Un essai par compte.` },
+            { q: "C'est quoi l'offre Rêveur ?", r: `Pour poser ta vision et nourrir tes idées sans tout le cockpit : Vision Boards illimités avec images IA, Idées développées par l'IA et le chat qui connaît ton projet, pour ${prixMensuel("reveur")} € TTC par mois. Tu passes à Solo quand tu veux passer à l'action.` },
+            { q: "Pourquoi pas d'offre gratuite ?", r: `Parce que Zayado utilise de vraies sources (IA, prospects, données Google) qui ont un coût. L'essai à ${ESSAI.prix} € te laisse tout tester pendant ${essaiDuree()}, sans engagement.` },
             { q: "Les prix sont-ils HT ou TTC ?", r: "Tous les prix sont TTC, essai compris : nous ne sommes pas assujettis à la TVA, donc le montant affiché est le montant exact prélevé, sans rien à ajouter." },
             { q: "Quelle différence entre Solo et Pro ?", r: "Solo, c'est ton cockpit complet pour piloter seul. Pro ajoute ce qui sert face à tes clients : ton propre chatbot à ta marque, 90 prospects par mois au lieu de 30, les documents IA et les alertes WhatsApp / Telegram. Séparément, ces outils coûteraient plus de 200 € par mois (bouton « Pourquoi Pro ? »)." },
             { q: "Comment marche l'offre Équipe ?", r: "Tu as tout Pro, et tu invites 2 personnes (associé, assistant, commercial) depuis Paramètres. Chacune reçoit son propre espace Solo : son cockpit, sa Vision, son Radar. Tu peux retirer ou remplacer quelqu'un à tout moment." },

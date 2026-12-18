@@ -675,7 +675,7 @@ export function Parrainage() {
                 </td>
                 <td className="py-2.5">
                   <button onClick={() => modifierRecompense(r)} className="inline-flex items-center gap-1 hover:text-gold" title="Ajuster">
-                    {r.recompense_type === "commission" ? eur(r.recompense_valeur) : `${r.recompense_valeur} mois offert${r.recompense_valeur > 1 ? "s" : ""}`} <Pencil size={11} className="opacity-60" />
+                    {r.recompense_valeur == null || r.recompense_valeur === "" ? "Récompense non définie" : r.recompense_type === "commission" ? eur(r.recompense_valeur) : `${r.recompense_valeur} mois offert${r.recompense_valeur > 1 ? "s" : ""}`} <Pencil size={11} className="opacity-60" />
                   </button>
                 </td>
                 <td className="py-2.5 text-offwhite/50">{dateFr(r.depuis)}</td>

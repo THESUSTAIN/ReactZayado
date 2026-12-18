@@ -106,13 +106,15 @@ const construirePlans = (fondateurOuvert) => [
     const fonda = fondateurOuvert ? prixFondateurMois(p, "mensuel") : null;
     const essai = ESSAI.plans.includes(p.key);
     const offert = p.key === REVEUR_OFFERT.plan;
-    const ttc = p.key === "reveur" ? "TTC" : "HT";
+    // Prix TTC partout (entreprise non assujettie à la TVA, voir lib/plans.js) : avant, « HT » s'affichait ici
+    // pour Solo et Pro (audit du 10/12/2026, TAR-05).
+    const ttc = p.ttc ? "TTC" : "HT";
     return {
       key: p.key, court: p.nom, name: essai ? `${p.nom} · ${essaiDuree()} pour ${ESSAI.prix} €` : offert ? `${p.nom} · 1 mois offert` : p.nom,
       price: essai ? `${ESSAI.prix} €` : offert ? "0 €" : `${fonda ?? p.mensuel} €`, old: !essai && !offert && fonda != null ? `${p.mensuel} €` : null,
-      period: essai ? `${essaiPeriode()}, puis ${fonda ?? p.mensuel} € HT / mois${fonda != null ? " (tarif fondateur)" : ""}`
+      period: essai ? `${essaiPeriode()}, puis ${fonda ?? p.mensuel} € ${ttc} / mois${fonda != null ? " (tarif fondateur)" : ""}`
         : offert ? `le 1er mois, sans carte bancaire, puis ${p.mensuel} € ${ttc} / mois`
-        : (fonda != null ? "HT / mois · tarif fondateur" : "HT / mois"),
+        : (fonda != null ? `${ttc} / mois · tarif fondateur` : `${ttc} / mois`),
       bandeau: essai ? `${essaiDuree()} pour ${ESSAI.prix} €` : offert ? "1 mois offert" : null,
       features: p.points.slice(0, 5), highlight: !!p.star,
     };

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, CheckCircle2, Loader2, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { fetchAbonnement, fetchCommandes, fetchState, fetchTarifsFondateur, setToken } from "@/zy/lib/kairosApi";
 import { lancerPaiement } from "@/zy/lib/checkout";
-import { ESSAI, essaiPeriode, PLANS, planNom, prixFondateurMois, taxe, usePrix } from "@/zy/lib/plans";
+import { ESSAI, essaiPeriode, PLANS, planNom, prixFondateurMois, taxe, usePrix, prixMensuel } from "@/zy/lib/plans";
 import GrilleTarifs from "@/zy/components/pricing/GrilleTarifs";
 import { oublierAcces } from "@/zy/components/kairos/AccesGate";
 
@@ -202,7 +202,7 @@ export default function Activer() {
           <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.06] p-5" data-testid="activer-reveur">
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold">Tu veux d'abord rêver et clarifier ?</p>
-              <p className="mt-1 text-[13px] text-offwhite/65">Offre Rêveur : Vision Boards, Idées et chat IA. 1 mois offert (sans carte bancaire), puis 15 € TTC / mois. Tu passes à Solo quand tu veux passer à l'action.</p>
+              <p className="mt-1 text-[13px] text-offwhite/65">Offre Rêveur : Vision Boards, Idées et chat IA. 1 mois offert (sans carte bancaire), puis {prixMensuel("reveur")} € TTC / mois. Tu passes à Solo quand tu veux passer à l'action.</p>
             </div>
             <button onClick={async () => { setEnvoi(true); if (!(await lancerPaiement("reveur", { essai: !!abo?.essai?.disponible }))) setEnvoi(false); }} disabled={envoi}
               className="rounded-full border border-white/40 px-5 py-2.5 text-[13px] font-semibold hover:bg-white/10 disabled:opacity-60" data-testid="activer-reveur-btn">

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowRight, PenLine, Sparkles } from "lucide-react";
+import { texteEssai, usePrix } from "@/zy/lib/plans";
 
 // Mini-exercice intégrable dans les articles du Journal Shopify (iframe) :
 //   https://app.zayado.net/embed/exercice/oser-vendre
@@ -10,6 +11,7 @@ import { ArrowRight, PenLine, Sparkles } from "lucide-react";
 const APP = (process.env.REACT_APP_PUBLIC_APP_URL || "https://app.zayado.net").replace(/\/$/, "");
 
 export default function ExerciceEmbed() {
+  usePrix(); // durée et prix de l'essai = configuration du serveur
   const { slug } = useParams();
   const racine = useRef(null);
   const [ex, setEx] = useState(null);
@@ -70,7 +72,7 @@ export default function ExerciceEmbed() {
               Le parcours « {ex.titre} » continue pendant 7 jours, 5 minutes par jour, avec tes réponses gardées dans ton carnet privé et une IA qui connaît ton activité.
             </p>
             <a href={lien} target="_top" rel="noopener" className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-gold px-6 text-[14px] font-semibold text-navy-900">
-              Continuer dans Zayado · 2 mois pour 1 € <ArrowRight size={16} />
+              Continuer dans Zayado · {texteEssai()} <ArrowRight size={16} />
             </a>
           </div>
         )}

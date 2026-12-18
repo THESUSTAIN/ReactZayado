@@ -1,10 +1,12 @@
 import React from "react";
 import { Check } from "lucide-react";
-import { OUTILS_REMPLACES } from "@/zy/lib/plans";
+import { OUTILS_REMPLACES, PLANS, usePrix } from "@/zy/lib/plans";
 
 // « Ce que Zayado remplace » : prix publics des outils qu'un indépendant paierait
 // séparément. Chiffres indicatifs (septembre 2026), sourcés dans lib/plans.js.
 export default function Economies({ compact = false }) {
+  usePrix(); // prix saisis dans Admin › Prix (avant : « 69 € HT (49 €) » écrit en dur — audit du 10/12, TAR-05)
+  const pro = PLANS.find((p) => p.key === "pro");
   return (
     <div data-testid="economies">
       <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06]">
@@ -20,7 +22,7 @@ export default function Economies({ compact = false }) {
         ))}
         <div className="flex flex-wrap items-center gap-3 bg-gold/[0.10] px-4 py-3.5 sm:px-5">
           <p className="flex-1 text-[14px] font-semibold text-offwhite">Séparément : plus de 200 € / mois</p>
-          <p className="text-[14px] font-bold text-gold">Zayado Pro : 69 € HT / mois (49 € au tarif fondateur)</p>
+          <p className="text-[14px] font-bold text-gold">Zayado Pro : {pro?.mensuel} € TTC / mois{pro?.fondateur ? ` (${pro.fondateur.mensuel} € au tarif fondateur)` : ""}</p>
         </div>
       </div>
       {!compact && (

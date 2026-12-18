@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useFonctionnalites } from "@/lib/fonctionnalites";
-import { LayoutDashboard, Users, Store, Gift, Ticket, Video, Mail, Newspaper, CheckCircle2, AlertTriangle, CircleDashed, Images, Inbox, UserCog, Link2, ScrollText, ShoppingBag, BadgeCheck, History, Flag, ChevronRight, Info, TrendingUp, Globe, Tag, PenLine, MessageSquareQuote, Palette, Settings, CreditCard, KeyRound } from "lucide-react";
+import { LayoutDashboard, Users, Store, Gift, Ticket, Video, Mail, Newspaper, CheckCircle2, AlertTriangle, CircleDashed, Images, Inbox, UserCog, Link2, ScrollText, ShoppingBag, BadgeCheck, History, Flag, ChevronRight, Info, TrendingUp, Globe, Tag, PenLine, MessageSquareQuote, Palette, Settings, CreditCard, KeyRound, Wrench } from "lucide-react";
 import CarrouselLoginAdmin from "@/ecrans/CarrouselLoginAdmin";
 import { MenuAdmin } from "@/layout/MenuAdmin";
 import { versApp } from "@/session/session";
 import {
-  fetchAdminDiagnostics,
+  fetchAdminDiagnostics, testerIaAdmin,
   fetchAdminVueEnsemble,
   fetchModerationAttente, publierProduitVendeur, refuserProduitVendeur,
   fetchCodesPromo, creerCodePromo, basculerCodePromo, supprimerCodePromo,
@@ -31,6 +31,7 @@ import AdminTemoignages from "@/ecrans/AdminTemoignages";
 import AdminConnexions from "@/ecrans/AdminConnexions";
 import AdminAppLogs from "@/ecrans/AdminAppLogs";
 import AdminBranchements from "@/ecrans/AdminBranchements";
+import AdminMaintenance from "@/ecrans/AdminMaintenance";
 import { Utilisateurs, ComptesVendeurs, CatalogueAdmin, Parrainage } from "@/ecrans/AdminGestion";
 import { DeploiementBoutique } from "@/ecrans/DeploiementBoutique";
 import AdminRetention from "@/ecrans/AdminRetention";
@@ -77,6 +78,7 @@ const ONGLETS = [
   // Ex-section « Technique » (supprimée) : Branchements et Compte démo vont dans Paramètres,
   // les Logs applicatifs deviennent le 2e onglet du Journal des actions (?onglet=logs y mène toujours).
   { key: "branchements", label: "Branchements & clés", groupe: "Paramètres" },
+  { key: "maintenance", label: "Mode maintenance", groupe: "Paramètres" },
   // Compte démo : désactivé en production côté serveur → onglet visible seulement en local.
   ...(typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     ? [{ key: "compte-demo", label: "Compte démo", groupe: "Paramètres" }] : []),
@@ -148,7 +150,7 @@ export default function Admin() {
     parrainage: <Gift size={16} />, "codes-promo": <Ticket size={16} />, commerce: <ShoppingBag size={16} />, catalogue: <Store size={16} />, "comptes-vendeurs": <Users size={16} />, deploiement: <Store size={16} />, "videos-ia": <Video size={16} />,
     "emails-ia": <Mail size={16} />, "articles-seo": <Newspaper size={16} />, notifications: <Bell size={16} />, carrousel: <Images size={16} />,
     demandes: <Inbox size={16} />, "compte-demo": <UserCog size={16} />, newsletters: <Newspaper size={16} />, connexions: <Link2 size={16} />, logs: <ScrollText size={16} />, marque: <Palette size={16} />,
-    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, sso: <KeyRound size={16} />, emails: <Mail size={16} />, marketplace: <ShoppingBag size={16} />,
+    equipe: <BadgeCheck size={16} />, journal: <History size={16} />, "espaces-caches": <Globe size={16} />, "vendeurs-finances": <Store size={16} />, "tunnels-paiements": <Store size={16} />, "tunnels-admin": <Store size={16} />, "partenaires-financement": <Store size={16} />, "moderation-foi": <Flag size={16} />, paiements: <CreditCard size={16} />, maintenance: <Wrench size={16} />, sso: <KeyRound size={16} />, emails: <Mail size={16} />, marketplace: <ShoppingBag size={16} />,
   };
   const menuItems = ONGLETS.filter((o) => shopify || o.key !== "deploiement").map((o) => ({ key: o.key, label: o.label, groupe: o.groupe, icon: ICONS[o.key] }));
 
@@ -206,6 +208,7 @@ export default function Admin() {
         {onglet === "tunnels-admin" && <AdminTunnels />}
         {onglet === "partenaires-financement" && <AdminPartenaires />}
         {onglet === "branchements" && <AdminBranchements />}
+        {onglet === "maintenance" && <AdminMaintenance />}
         {onglet === "articles-seo" && <AVenir label="Articles SEO" description="Génération d'articles SEO par IA — même remarque : référence Sentriq disponible, pas encore de route serveur ici." />}
       </div>
       </div>
@@ -340,6 +343,28 @@ function Kpi({ label, valeur, note, or }) {
   );
 }
 
+// Bouton « Tester l'IA » : un vrai appel au fournisseur (la seule présence de la clé ne prouve rien).
+function TestIa() {
+  const [etat, setEtat] = useState(null);
+  const tester = async () => {
+    setEtat({ enCours: true });
+    try { setEtat(await testerIaAdmin()); } catch (e) { setEtat({ ok: false, cause: e?.detail || "Test impossible (serveur indisponible ?)." }); }
+  };
+  return (
+    <div className="mt-2" data-testid="admin-test-ia">
+      <button type="button" onClick={tester} disabled={etat?.enCours} data-testid="admin-test-ia-bouton"
+        className="rounded-lg border border-white/15 px-2.5 py-1 text-[12px] font-semibold hover:bg-white/10 disabled:opacity-60">
+        {etat?.enCours ? "Test en cours…" : "Tester l'IA maintenant"}
+      </button>
+      {etat && !etat.enCours && (
+        <p className={`mt-1 text-[12px] ${etat.ok ? "text-emerald-300" : "text-red-300"}`} data-testid="admin-test-ia-resultat">
+          {etat.ok ? `L'IA répond (${etat.fournisseur}, ${etat.modele}, ${etat.duree_ms} ms).` : etat.cause}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Branchements() {
   const [d, setD] = useState(null);
   useEffect(() => { fetchAdminDiagnostics().then(setD).catch(() => setD({ erreur: true })); }, []);
@@ -363,6 +388,7 @@ function Branchements() {
               <p className="text-[13.5px] font-semibold">{x.nom}</p>
               {!x.ok && <p className="text-[12px] text-offwhite/60">{x.effet}</p>}
               {!x.ok && <p className="mt-1 text-[11px] text-offwhite/45">Railway (service backend) : {x.variables.map((v) => <code key={v} className="mr-1 break-all rounded bg-white/10 px-1">{v}</code>)}</p>}
+              {x.cle === "ia" && <TestIa />}
             </div>
           </div>
         ))}
@@ -435,6 +461,9 @@ function VueEnsemble({ allerA }) {
   );
 }
 
+// Statuts Mollie affichés en français (audit du 07/11/2026, VEN-06) ; la valeur enregistrée reste le code Mollie.
+const STATUT_COMMANDE_FR = { pending: "En attente", paid: "Payée", failed: "Échouée", canceled: "Annulée", expired: "Expirée", refunded: "Remboursée" };
+
 function CommandesMollie() {
   const [data, setData] = useState(null); const [stats, setStats] = useState(null);
   const [status, setStatus] = useState("");
@@ -442,7 +471,7 @@ function CommandesMollie() {
   const load = () => Promise.all([fetchAdminCommerceOrders(status), fetchAdminCommerceStats()]).then(([orders, summary]) => { setData(orders); setStats(summary); }).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
   const update = async (id, next) => { try { await changerStatutCommandeAdmin(id, next); load(); } catch (e) { setError(e.message); } };
-  return <div className="space-y-4"><div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Commandes</p><p className="mt-1 text-3xl font-bold">{stats?.total ?? "—"}</p></Carte><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Payées</p><p className="mt-1 text-3xl font-bold text-gold">{stats?.paid ?? "—"}</p></Carte><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Filtre</p><select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-2 rounded-lg border border-white/15 bg-navy-800 px-2 py-1 text-sm"><option value="">Tous les statuts</option>{["pending", "paid", "failed", "canceled", "expired", "refunded"].map((s) => <option key={s}>{s}</option>)}</select></Carte></div>{error && <Carte><p className="text-sm text-red-400">{error}</p></Carte>}<Carte><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-white/10 text-left text-offwhite/50"><th className="pb-2">Date</th><th className="pb-2">Client</th><th className="pb-2">Commande</th><th className="pb-2">Montant</th><th className="pb-2">Statut</th><th className="pb-2">Action</th></tr></thead><tbody>{data?.items?.map((o) => <tr key={o.id} className="border-b border-white/5"><td className="py-2.5 text-offwhite/55">{o.created_at ? new Date(o.created_at).toLocaleDateString("fr-FR") : "—"}</td><td className="py-2.5">{o.email}</td><td className="py-2.5"><span className="text-xs text-offwhite/50">{o.kind}</span><br />{o.title}</td><td className="py-2.5">{o.amount} {o.currency}</td><td className="py-2.5"><span className="rounded-full bg-white/10 px-2 py-1 text-xs">{o.status}</span></td><td className="py-2.5"><select value={o.status} onChange={(e) => update(o.id, e.target.value)} className="rounded-lg border border-white/15 bg-navy-800 px-2 py-1 text-xs">{["pending", "paid", "failed", "canceled", "expired", "refunded"].map((s) => <option key={s}>{s}</option>)}</select></td></tr>)}{data && !data.items.length && <tr><td colSpan={6} className="py-6 text-center text-offwhite/50">Aucune commande.</td></tr>}</tbody></table></div></Carte></div>;
+  return <div className="space-y-4"><div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Commandes</p><p className="mt-1 text-3xl font-bold">{stats?.total ?? "—"}</p></Carte><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Payées</p><p className="mt-1 text-3xl font-bold text-gold">{stats?.paid ?? "—"}</p></Carte><Carte><p className="text-xs uppercase tracking-wide text-offwhite/50">Filtre</p><select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-2 rounded-lg border border-white/15 bg-navy-800 px-2 py-1 text-sm"><option value="">Tous les statuts</option>{["pending", "paid", "failed", "canceled", "expired", "refunded"].map((s) => <option key={s} value={s}>{STATUT_COMMANDE_FR[s]}</option>)}</select></Carte></div>{error && <Carte><p className="text-sm text-red-400">{error}</p></Carte>}<Carte><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-white/10 text-left text-offwhite/50"><th className="pb-2">Date</th><th className="pb-2">Client</th><th className="pb-2">Commande</th><th className="pb-2">Montant</th><th className="pb-2">Statut</th><th className="pb-2">Action</th></tr></thead><tbody>{data?.items?.map((o) => <tr key={o.id} className="border-b border-white/5"><td className="py-2.5 text-offwhite/55">{o.created_at ? new Date(o.created_at).toLocaleDateString("fr-FR") : "—"}</td><td className="py-2.5">{o.email}</td><td className="py-2.5"><span className="text-xs text-offwhite/50">{o.kind}</span><br />{o.title}</td><td className="py-2.5">{o.amount} {o.currency}</td><td className="py-2.5"><span className="rounded-full bg-white/10 px-2 py-1 text-xs">{STATUT_COMMANDE_FR[o.status] || o.status}</span></td><td className="py-2.5"><select value={o.status} onChange={(e) => update(o.id, e.target.value)} className="rounded-lg border border-white/15 bg-navy-800 px-2 py-1 text-xs">{["pending", "paid", "failed", "canceled", "expired", "refunded"].map((s) => <option key={s} value={s}>{STATUT_COMMANDE_FR[s]}</option>)}</select></td></tr>)}{data && !data.items.length && <tr><td colSpan={6} className="py-6 text-center text-offwhite/50">Aucune commande.</td></tr>}</tbody></table></div></Carte></div>;
 }
 
 function ModerationVendeurs() {

@@ -13,6 +13,7 @@ import getHeadData, {
 } from '~/utilities/seo/RoutePathsSEO';
 import { FournisseurSite } from '~/page-builder/rendu/Site';
 import { lireReglagesSite } from '~/page-builder/serveur';
+import GardeMaintenance from '~/zayado/GardeMaintenance';
 
 export const metadata = generatePageMetadata(getHeadData('/'));
 export default async function RootLayout({ children }) {
@@ -21,7 +22,9 @@ export default async function RootLayout({ children }) {
     return (
         <html lang="fr">
             <body>
-                <FournisseurSite reglages={site}>{children}</FournisseurSite>
+                <FournisseurSite reglages={site}>
+                    <GardeMaintenance>{children}</GardeMaintenance>
+                </FournisseurSite>
             </body>
         </html>
     );

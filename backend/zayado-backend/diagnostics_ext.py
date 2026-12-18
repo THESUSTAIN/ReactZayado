@@ -18,21 +18,25 @@ def install_diagnostics(g: dict) -> None:
     @api.get("/ia/statut")
     async def ia_statut():
         """L'IA texte est-elle réellement active ? (bandeau de repli du cockpit)"""
-        from llm_mammouth import MAMMOTH_MODEL, EMERGENT_LLM_MODEL, cle_mammouth, cle_emergent
+        from llm_mammouth import MAMMOTH_MODEL, EMERGENT_LLM_MODEL, cle_mammouth, cle_emergent, ia_en_panne, ETAT_IA
 
         mammouth = bool(cle_mammouth())
         emergent = bool(cle_emergent())
-        active = mammouth or emergent
+        # Clé présente mais dernier vrai appel en échec (clé révoquée, crédit épuisé…) : l'IA n'est PAS active.
+        en_panne = ia_en_panne()
+        active = (mammouth or emergent) and not en_panne
         f_img = g.get("images_disponibles")
         return {
             "ia_active": active,
             "images_ia": bool(f_img()) if callable(f_img) else bool(g.get("EMERGENT_LLM_KEY")),
             "modele": MAMMOTH_MODEL if mammouth else (EMERGENT_LLM_MODEL if emergent else None),
             # Le détail technique (nom de variable) n'est montré qu'aux admins.
+            "en_panne": en_panne,
             "message": None
             if active
             else (
-                (
+                (f"L'IA ne répond plus : {ETAT_IA['cause']} Le Copilote, le Radar et l'Agent Business répondent "
+                 "un texte générique en attendant." if en_panne else
                     "L'IA est en mode repli : le Copilote, le Radar et l'Agent Business "
                     "répondent un texte générique. Configurez MAMMOTH_API_KEY (ou EMERGENT_LLM_KEY) pour "
                     "réactiver les réponses personnalisées."
@@ -48,9 +52,9 @@ def install_diagnostics(g: dict) -> None:
         if _role_courant() != "admin":
             raise HTTPException(403, "Réservé aux administrateurs")
 
-        from llm_mammouth import MAMMOTH_BASE_URL, MAMMOTH_MODEL, cle_mammouth
+        from llm_mammouth import MAMMOTH_BASE_URL, MAMMOTH_MODEL, cle_mammouth, ia_en_panne, ETAT_IA
 
-        ia_texte_ok = bool(cle_mammouth())
+        ia_texte_ok = bool(cle_mammouth()) and not ia_en_panne()
         fernet_ok = bool(os.environ.get("FERNET_KEY"))
         jwt_perso = g["JWT_SECRET"] != "kairos-dev-secret-a-changer"
 
@@ -67,9 +71,16 @@ def install_diagnostics(g: dict) -> None:
             return all((os.environ.get(n) or "").strip() for n in noms)
 
         erreur_shopify = g.get("shopify_jeton_etat", {}).get("erreur")
+        # Paiements en mode TEST alors que l'appli est ouverte au public : aucun vrai encaissement
+        # (audit du 10/12/2026, TEC-09 : « Mollie est en mode Test »).
+        try:
+            mode_paiement = paiements.identifiants.etat(paiements.actif()).get("mode")
+        except Exception:  # noqa: BLE001
+            mode_paiement = None
         branchements = [
             {"cle": "ia", "nom": "IA texte (Mammouth)", "ok": ia_texte_ok, "variables": ["MAMMOTH_API_KEY"], "critique": True,
-             "effet": "Copilote, Radar et Agent Business répondent avec un texte générique."},
+             "effet": "Copilote, Radar et Agent Business répondent avec un texte générique."
+                      + (f" Dernier appel en échec : {ETAT_IA['cause']}" if ia_en_panne() else "")},
             {"cle": "mollie", "nom": f"Paiements ({paiements.etat_resume()['libelle']}, fournisseur actif)",
              "ok": paiements.etat_resume()["configure"],
              "variables": (["USER_BD_PAIEMENT_KEYS=true", "FERNET_KEY", "Admin › Configuration des paiements"]
@@ -77,6 +88,10 @@ def install_diagnostics(g: dict) -> None:
                            else (["MOLLIE_API_KEY"] if paiements.actif() == "mollie"
                                  else ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET"])),
              "critique": True, "effet": "Personne ne peut payer ni s'abonner."},
+            {"cle": "paiement_mode", "nom": "Paiements en mode production", "ok": mode_paiement != "test",
+             "variables": ["Admin › Configuration des paiements : clé live_ et « Production »"],
+             "critique": True, "effet": "Les clés de paiement sont des clés de TEST : aucun vrai paiement n'est encaissé, "
+                                        "les clients obtiennent un accès sans payer réellement."},
             {"cle": "jwt", "nom": "Sessions (JWT_SECRET)", "ok": jwt_perso, "variables": ["JWT_SECRET"], "critique": True,
              "effet": "Le serveur refuse de démarrer en production."},
             {"cle": "email", "nom": "E-mails (Brevo)", "ok": bool(os.environ.get("BREVO_API_KEY") or g.get("EMAIL_KEY")),
@@ -113,7 +128,11 @@ def install_diagnostics(g: dict) -> None:
             "manquantes": manquantes,
             "pret_pour_production": not manquantes,
             "ia_texte": {
-                "configuree": ia_texte_ok,
+                "configuree": bool(cle_mammouth()),
+                "en_panne": ia_en_panne(),
+                "derniere_erreur": ({"cause": ETAT_IA["cause"], "statut": ETAT_IA["statut_http"],
+                                     "quand": ETAT_IA["derniere_erreur"]} if ETAT_IA["derniere_erreur"] else None),
+                "dernier_succes": ETAT_IA["dernier_succes"] or None,
                 "modele": MAMMOTH_MODEL,
                 "base_url": MAMMOTH_BASE_URL,
                 "consequence_si_absente": (
@@ -124,3 +143,33 @@ def install_diagnostics(g: dict) -> None:
             "require_auth": os.environ.get("REQUIRE_AUTH") == "1",
             "branchements": branchements,
         }
+
+    @api.post("/admin/diagnostics/ia/tester")
+    async def admin_tester_ia():
+        """Fait un VRAI appel minimal au fournisseur d'IA et dit pourquoi il échoue (clé, crédit, modèle, réseau).
+        Ne renvoie ni la clé ni le corps de la réponse du fournisseur."""
+        if _role_courant() != "admin":
+            raise HTTPException(403, "Réservé aux administrateurs")
+        import time as _time
+        import llm_mammouth as L
+        # Même choix de fournisseur que le Copilote (server._client_llm) : Mammouth en priorité, sinon Emergent.
+        if L.cle_mammouth():
+            client = L.MammouthChat(api_key=L.cle_mammouth(), system_message="Réponds uniquement : OK")
+        elif L.cle_emergent():
+            client = L.EmergentChat(system_message="Réponds uniquement : OK", session_id="diagnostic-ia")
+        else:
+            client = None
+        if client is None:
+            L.noter_erreur("sans_cle", "aucun")
+            return {"ok": False, "fournisseur": None, "cause": L.cause_lisible("sans_cle")}
+        fournisseur = "mammouth" if isinstance(client, L.MammouthChat) else "emergent"
+        if isinstance(client, L.MammouthChat):
+            client.max_tokens = 5
+        debut = _time.time()
+        try:
+            await client.send_message(L.UserMessage(text="Test de connexion : réponds OK."))
+        except Exception:  # noqa: BLE001 — la cause lisible est dans ETAT_IA
+            return {"ok": False, "fournisseur": fournisseur, "modele": getattr(client, "model", None),
+                    "statut": L.ETAT_IA["statut_http"], "cause": L.ETAT_IA["cause"]}
+        return {"ok": True, "fournisseur": fournisseur, "modele": getattr(client, "model", None),
+                "duree_ms": int((_time.time() - debut) * 1000)}

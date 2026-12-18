@@ -38,6 +38,7 @@ import Inscription from "@/zy/pages/Inscription";
 import Admin from "@/zy/pages/Admin";
 import VisionBoard from "@/zy/pages/VisionBoard";
 import { KairosProvider } from "@/zy/context/KairosContext";
+import { GardeMaintenance } from "@/components/GardeMaintenance";
 // Le chat du Copilote (panneau à droite), monté sur toutes les pages privées : il avait disparu à la réorganisation.
 const GlobalChat = lazy(() => import("@/zy/components/kairos/GlobalChat"));
 // Garde d'accès par offre (sans offre active → onboarding ou /activer ; page au-dessus de l'offre → « Débloquer »).
@@ -216,6 +217,7 @@ export default function App() {
   return (
     <>
       <GardeAcces />
+      <GardeMaintenance>
       <Routes>
         <Route path="/login" element={<div className="zy-root"><Login /></div>} />
         {/* Création de compte : page distincte de la connexion (les anciens liens /login?inscription=1 y mènent aussi) */}
@@ -294,9 +296,14 @@ export default function App() {
         <Route path="/v/:token" element={<Zy publique><ZY.PublicVision /></Zy>} />
         <Route path="/pricing" element={<Zy publique><ZY.Pricing /></Zy>} />
         <Route path="/pricing/success" element={<Zy publique><ZY.PricingSuccess /></Zy>} />
-        <Route path="/legal/confidentialite" element={<VersBoutique chemin="/pages/confidentialite" />} />
-        <Route path="/partenaires/thesustain" element={<VersBoutique chemin="/pages/maison" />} />
-        <Route path="/legal/:page" element={<VersBoutique legal />} />
+        {/* Pages légales et partenariat servies PAR L'APPLI (audit du 10/12/2026, TAR-15/16/18) : les redirections vers
+            zayado.net/pages/cgv, /pages/cgu et /pages/maison menaient à des erreurs 404 — le client ne pouvait pas lire
+            les CGV avant de payer. Les pages de l'appli existaient déjà (contenu et coordonnées de la société
+            modifiables dans Admin › Pages publiques) ; une page légale inconnue mène aux mentions légales. */}
+        <Route path="/legal/confidentialite" element={<Zy publique><ZY.Confidentialite /></Zy>} />
+        <Route path="/partenaires/thesustain" element={<Zy publique><ZY.PartenariatTheSustain /></Zy>} />
+        <Route path="/legal/mentions" element={<Navigate to="/legal/mentions-legales" replace />} />
+        <Route path="/legal/:page" element={<Zy publique><ZY.Legal /></Zy>} />
         <Route path="/embed/tarifs" element={<Embed><ZY.TarifsEmbed /></Embed>} />
         <Route path="/embed/exercice/:slug" element={<Embed><ZY.ExerciceEmbed /></Embed>} />
         <Route path="/embed/confidentialite" element={<Embed><ZY.ConfidentialiteEmbed /></Embed>} />
@@ -306,6 +313,7 @@ export default function App() {
         <Route path="/auth/vers/:espace" element={<Protege><Suspense fallback={null}><VersEspace /></Suspense></Protege>} />
         <Route path="*" element={<PageIntrouvable />} />
       </Routes>
+      </GardeMaintenance>
       {/* Toasts aux couleurs de Zayado (bleu nuit, icône colorée) — styles dans index.css (.zy-toast) */}
       <Toaster mobileOffset={{ bottom: "calc(84px + env(safe-area-inset-bottom))" }} toastOptions={{ className: "zy-toast" }} />
     </>

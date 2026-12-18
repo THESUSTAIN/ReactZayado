@@ -400,6 +400,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/diagnostics/ia/tester",
+  "methodes": [
+   "POST"
+  ],
+  "module": "diagnostics_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/email/apps/{application}/apercu",
   "methodes": [
    "POST"
@@ -796,6 +804,25 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/maintenance",
+  "methodes": [
+   "GET"
+  ],
+  "module": "maintenance_ext",
+  "roles": [
+   "admin"
+  ]
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/maintenance/{application}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "maintenance_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/administrateurs",
   "methodes": [
    "GET"
@@ -841,6 +868,126 @@
    "POST"
   ],
   "module": "marketplace_offre_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/archiver",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/publier",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/verrou",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/versions",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/versions/{vid}/restaurer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/modeles",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/modeles",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/modeles/{mid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/pages",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/templates",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/templates/{tid}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/templates/{tid}",
+  "methodes": [
+   "PUT"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/versions/{vid}",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
  },
  {
   "acces": "connecte",
@@ -2742,6 +2889,30 @@
    "GET"
   ],
   "module": "marketplace_cms_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/builder/rendu",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/builder/selections",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "public",
+  "chemin": "/api/cms/builder/site",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_builder_ext"
  },
  {
   "acces": "public",
@@ -5389,6 +5560,14 @@
  },
  {
   "acces": "public",
+  "chemin": "/api/public/maintenance",
+  "methodes": [
+   "GET"
+  ],
+  "module": "maintenance_ext"
+ },
+ {
+  "acces": "public",
   "chemin": "/api/public/mindset/{slug}",
   "methodes": [
    "GET"
@@ -6613,6 +6792,22 @@
    "POST"
   ],
   "module": "reprise_conseil_ext"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/historique",
+  "methodes": [
+   "GET"
+  ],
+  "module": "server"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/vision/boards/{cle}/historique/{version_id}/restaurer",
+  "methodes": [
+   "POST"
+  ],
+  "module": "server"
  },
  {
   "acces": "connecte",

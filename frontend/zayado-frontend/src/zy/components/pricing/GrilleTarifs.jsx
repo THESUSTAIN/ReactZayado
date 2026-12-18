@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ArrowRight, Loader2, Users, X, HelpCircle, HandHeart, Ticket } from "lucide-react";
 import { toast } from "sonner";
-import { PLANS, PLANS_LANCEMENT, PLAN_ENTREPRISE, prixMois, prixFondateurMois, dateFinFr, usePrix, ESSAI, REVEUR_OFFERT, essaiPeriode, taxe } from "@/zy/lib/plans";
+import { PLANS, PLANS_LANCEMENT, PLAN_ENTREPRISE, prixMois, prixFondateurMois, dateFinFr, usePrix, ESSAI, REVEUR_OFFERT, essaiPeriode, taxe, texteEssai } from "@/zy/lib/plans";
 import { fetchTarifsFondateur, getToken, appliquerCodePromo } from "@/zy/lib/kairosApi";
 import { lancerPaiement } from "@/zy/lib/checkout";
 import { chargerAbonnement, oublierAbonnement } from "@/zy/lib/acces";
@@ -136,7 +136,7 @@ export function PourquoiPro({ onClose }) {
             </div>
           ))}
         </div>
-        <p className="mt-5 text-[12.5px] text-offwhite/55">Tu débutes ? Commence par Solo (2 mois pour 1 €) : tu passeras à Pro le jour où tu voudras ton chatbot client, en gardant ton tarif fondateur.</p>
+        <p className="mt-5 text-[12.5px] text-offwhite/55">Tu débutes ? Commence par Solo ({texteEssai()}) : tu passeras à Pro le jour où tu voudras ton chatbot client, en gardant ton tarif fondateur.</p>
       </div>
     </div>
   );

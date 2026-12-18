@@ -67,6 +67,11 @@ export const essaiDispoPour = (abo, key) => !!(abo?.essai?.disponible && (abo.es
 // « 1 mois » / « 2 mois » et « le premier mois » / « les 2 premiers mois » (plus de « les 1 premiers mois »).
 export const essaiDuree = () => `${ESSAI.mois} mois`;
 export const essaiPeriode = () => (ESSAI.mois === 1 ? "le premier mois" : `les ${ESSAI.mois} premiers mois`);
+// « 2 mois pour 1 € » : texte de l'essai Solo, toujours égal à ce qui est appliqué au paiement (ESSAI_JOURS /
+// ESSAI_PRIX sur Railway, lus via GET /api/tarifs/grille). Avant, « 2 mois » était écrit en dur à 15 endroits.
+export const texteEssai = () => `${essaiDuree()} pour ${ESSAI.prix} €`;
+// Prix mensuel en vigueur d'une offre (Admin › Prix), ex. prixMensuel("reveur") → 10.
+export const prixMensuel = (key) => PLANS.find((p) => p.key === key)?.mensuel;
 export const prixFondateurMois = (p, cycle) =>
   p.fondateur ? (cycle === "annuel" ? Math.round(p.fondateur.annuel / 12) : p.fondateur.mensuel) : null;
 export const dateFinFr = (iso) => {
@@ -137,6 +142,13 @@ export function appliquerGrille(grille) {
   }
   const plancher = grille.entreprise?.plancher;
   if (typeof plancher === "number") PLAN_ENTREPRISE.plancher = plancher;
+  // Essai réellement appliqué par le serveur (audit du 10/12/2026, VEN-06) : les textes suivent la configuration.
+  const e = grille.essai;
+  if (e && typeof e.mois === "number" && e.mois > 0) {
+    ESSAI.mois = e.mois;
+    if (typeof e.prix === "number") ESSAI.prix = e.prix;
+    if (Array.isArray(e.plans) && e.plans.length) { ESSAI.plans = e.plans; ESSAI.plan = e.plans.includes("serenite") ? "serenite" : e.plans[0]; }
+  }
 }
 
 export function chargerPrix(force = false) {

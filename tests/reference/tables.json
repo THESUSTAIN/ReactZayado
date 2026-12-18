@@ -653,6 +653,152 @@
    "ix_balance_wheel_data_user_id"
   ]
  },
+ "builder_documents": {
+  "application": "zayado",
+  "colonnes": {
+   "brouillon": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(80)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "nom": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "page_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "publie": {
+    "cle": false,
+    "nullable": true,
+    "type": "JSON"
+   },
+   "publie_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "publie_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "revision": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "statut": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "template_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(80)"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "verrou_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "verrou_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_builder_documents_cle",
+   "ix_builder_documents_page_id",
+   "ix_builder_documents_statut",
+   "ix_builder_documents_type"
+  ]
+ },
+ "builder_versions": {
+  "application": "zayado",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "cree_le": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "document_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "donnees": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "note": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(160)"
+   },
+   "numero": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "type": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   }
+  },
+  "contexte": "marketplace",
+  "index": [
+   "ix_builder_versions_document_id"
+  ]
+ },
  "carrousel_medias": {
   "application": "zayado",
   "colonnes": {
@@ -3796,6 +3942,38 @@
    "ix_login_tokens_token"
   ]
  },
+ "maintenance_applications": {
+  "application": "zayado",
+  "colonnes": {
+   "active": {
+    "cle": false,
+    "nullable": false,
+    "type": "BOOLEAN"
+   },
+   "application": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(20)"
+   },
+   "maj_le": {
+    "cle": false,
+    "nullable": true,
+    "type": "DATETIME"
+   },
+   "maj_par": {
+    "cle": false,
+    "nullable": true,
+    "type": "VARCHAR(36)"
+   },
+   "message": {
+    "cle": false,
+    "nullable": true,
+    "type": "TEXT"
+   }
+  },
+  "contexte": "administration",
+  "index": []
+ },
  "marketplace_absences": {
   "application": "zayado",
   "colonnes": {
@@ -6886,6 +7064,62 @@
   "contexte": "pilotage_perso",
   "index": [
    "ix_vision_board_data_user_id"
+  ]
+ },
+ "vision_board_historique": {
+  "application": "visionact",
+  "colonnes": {
+   "auteur_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "board_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "cards": {
+    "cle": false,
+    "nullable": false,
+    "type": "JSON"
+   },
+   "cle": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "created_at": {
+    "cle": false,
+    "nullable": false,
+    "type": "DATETIME"
+   },
+   "id": {
+    "cle": true,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   },
+   "nb": {
+    "cle": false,
+    "nullable": false,
+    "type": "INTEGER"
+   },
+   "raison": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(40)"
+   },
+   "user_id": {
+    "cle": false,
+    "nullable": false,
+    "type": "VARCHAR(36)"
+   }
+  },
+  "contexte": "pilotage_perso",
+  "index": [
+   "ix_vision_board_historique_board_id",
+   "ix_vision_board_historique_created_at",
+   "ix_vision_board_historique_user_id"
   ]
  },
  "vision_board_spaces": {

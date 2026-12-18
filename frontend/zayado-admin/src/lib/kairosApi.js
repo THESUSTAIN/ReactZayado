@@ -379,6 +379,8 @@ export const fetchAdminVueEnsemble = () => jget("/admin/vue-ensemble");
 // Chiffres de la console admin : toujours frais (jamais le cache de 2 s), sinon un compteur peut rester figé juste après une suppression.
 export const fetchAdminRetention = () => _jgetReseau("/admin/retention");
 export const fetchAdminDiagnostics = () => jget("/admin/diagnostics");
+// Vrai appel minimal au fournisseur d'IA : dit pourquoi le Copilote ne répond pas (clé, crédit, modèle, réseau).
+export const testerIaAdmin = () => jsendDetail("/admin/diagnostics/ia/tester", "POST", {});
 export const fetchAdminUtilisateurs = (params = {}) => _jgetReseau(`/admin/utilisateurs?${_qs(params)}`);
 export const changerRoleUtilisateur = (userId, role) => jsend(`/admin/utilisateurs/${userId}/role?nouveau_role=${encodeURIComponent(role)}`, "PATCH");
 export const fetchModerationAttente = () => jget("/vendeur/moderation/attente");

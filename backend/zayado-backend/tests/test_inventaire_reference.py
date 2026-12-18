@@ -36,7 +36,11 @@ def test_inventaire_identique_au_referentiel():
     #   catalogue et variantes 6) et lecture publique /api/cms/* (6) (2026-12-07)
     # + 3 routes : adresse libre (GET /api/cms/adresse), plan du site (GET /api/cms/plan-du-site) et référencement
     #   proposé par l'IA (POST /api/admin/marketplace/cms/ia/seo) (2026-12-07)
-    assert len(actuel["routes"]) == 813
+    # + 18 routes : Page Builder de la Marketplace (2026-12-08, commit 9f24107 ; référentiel non mis à jour à l'époque)
+    # + 6 routes (2026-12-18, corrections de l'audit du 10/12) : versions d'un board Vision (2), test réel de l'IA
+    #   (POST /api/admin/diagnostics/ia/tester), mode maintenance par application (GET /api/public/maintenance,
+    #   GET et PUT /api/admin/maintenance…)
+    assert len(actuel["routes"]) == 837
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)
@@ -50,6 +54,8 @@ def test_inventaire_identique_au_referentiel():
     # + cms_bannieres, cms_categories_articles, cms_articles, cms_pages, cms_versions, marketplace_attributs,
     #   marketplace_fiches_cms, marketplace_variantes (2026-12-07, CMS de /espace-admin)
     # + cms_redirections (2026-12-07, anciennes adresses des pages et articles)
-    assert len(actuel["tables"]) == 143
+    # + builder_documents, builder_versions (2026-12-08, Page Builder)
+    # + vision_board_historique et maintenance_applications (2026-12-18, corrections de l'audit du 10/12)
+    assert len(actuel["tables"]) == 147
     ecarts = inventaire.comparer(actuel)
     assert not ecarts, "Écart avec l'inventaire de référence :\n" + "\n".join(ecarts)

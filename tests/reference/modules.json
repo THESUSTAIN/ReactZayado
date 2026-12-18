@@ -277,12 +277,24 @@
    "tour_temoignages"
   ]
  },
+ "maintenance_ext": {
+  "application": "zayado",
+  "contexte": "administration",
+  "publie": [
+   "_maintenance_bloque"
+  ]
+ },
  "marketplace_acces_ext": {
   "application": "zayado",
   "contexte": "marketplace",
   "publie": []
  },
  "marketplace_admin_ext": {
+  "application": "zayado",
+  "contexte": "marketplace",
+  "publie": []
+ },
+ "marketplace_builder_ext": {
   "application": "zayado",
   "contexte": "marketplace",
   "publie": []
@@ -563,5 +575,10 @@
    "envoyer_lundi_pour",
    "tour_lundi"
   ]
+ },
+ "vision_protection": {
+  "application": "visionact",
+  "contexte": "pilotage_perso",
+  "publie": []
  }
 }

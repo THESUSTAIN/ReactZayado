@@ -7,6 +7,7 @@ import {
 import { Sidebar } from "@/zy/components/kairos/Sidebar";
 import { Header } from "@/zy/components/kairos/Header";
 import { offreMin } from "@/zy/lib/droits";
+import { texteEssai, usePrix } from "@/zy/lib/plans";
 
 // Page d'upsell douce : au lieu d'un simple toast quand une page est verrouillée,
 // on explique ce que le module apporte et comment le débloquer (offre + essai 1 €).
@@ -44,6 +45,7 @@ const INFOS = {
 };
 
 export default function Debloquer() {
+  usePrix(); // durée et prix de l'essai = configuration du serveur
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const mod = params.get("m") || "cockpit";
@@ -85,7 +87,7 @@ export default function Debloquer() {
                 <Sparkles size={16} /> Voir les offres
               </Link>
               <button type="button" onClick={() => lancerPaiement("serenite")} data-testid="debloquer-essai" className="inline-flex items-center rounded-full border border-white/20 px-7 py-3.5 text-[15px] font-semibold text-offwhite transition hover:bg-white/10">
-                Essayer Solo · 2 mois pour 1 €
+                Essayer Solo · {texteEssai()}
               </button>
             </div>
             <p className="mt-4 text-xs text-offwhite/40">Sans engagement, résiliable en 1 clic.</p>

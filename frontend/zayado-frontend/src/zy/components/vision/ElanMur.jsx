@@ -34,14 +34,25 @@ export function ElanMur() {
   const [edition, setEdition] = useState(null);
   const [ajout, setAjout] = useState(false);
 
-  useEffect(() => {
-    fetchBoard("elan").then((d) => setCards(Array.isArray(d) ? d : d?.cards || [])).catch(() => setCards([]));
-  }, []);
+  // Chargement raté : on n'affiche PAS un mur vide modifiable (un ajout aurait écrasé le vrai board).
+  const [erreur, setErreur] = useState(false);
+
+  const charger = () => {
+    setCards(null); setErreur(false);
+    fetchBoard("elan").then((d) => setCards(Array.isArray(d) ? d : d?.cards || [])).catch(() => setErreur(true));
+  };
+  useEffect(charger, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const persister = async (nouvelles) => {
+    if (erreur || cards === null) return;   // jamais d'écriture sans mur chargé
+    const precedentes = cards;
     setCards(nouvelles);
     setSaving(true);
-    try { await saveBoard(nouvelles, "elan"); } catch { toast.error("Sauvegarde impossible — vérifie ta connexion."); }
+    try { await saveBoard(nouvelles, "elan", { vider: nouvelles.length === 0 }); }
+    catch (e) {
+      if (e?.status === 409) { setCards(precedentes); toast.error(e.detail || "Enregistrement refusé pour protéger ton mur."); }
+      else toast.error("Sauvegarde impossible — vérifie ta connexion.");
+    }
     finally { setSaving(false); }
   };
   const deplacer = (i, sens) => {
@@ -82,11 +93,17 @@ export function ElanMur() {
         ))}
         <span className="ml-auto flex items-center gap-3">
           {saving && <span className="flex items-center gap-1.5 text-[12px] text-offwhite/45"><Loader2 size={12} className="animate-spin" /> sauvegarde…</span>}
-          <button onClick={() => setAjout(true)} data-testid="elan-mur-ajouter" className="btn-gold !px-4 !py-2 !text-[12.5px]">＋ Ajouter sur le mur</button>
+          <button onClick={() => setAjout(true)} disabled={erreur || cards === null} data-testid="elan-mur-ajouter" className="btn-gold !px-4 !py-2 !text-[12.5px] disabled:opacity-50">＋ Ajouter sur le mur</button>
         </span>
       </div>
 
-      {cards === null ? (
+      {erreur ? (
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-6 text-center" role="alert" data-testid="elan-mur-erreur">
+          <p className="text-sm font-semibold text-offwhite">Impossible de charger ton mur pour le moment.</p>
+          <p className="mt-1 text-[13px] text-offwhite/65">Tes cartes sont intactes : rien ne sera modifié tant que le mur n'est pas rechargé.</p>
+          <button onClick={charger} className="btn-gold mt-4 !px-4 !py-2 !text-[12.5px]" data-testid="elan-mur-reessayer">Réessayer</button>
+        </div>
+      ) : cards === null ? (
         <div className="flex h-40 items-center justify-center text-sm text-offwhite/50">Le mur se prépare…</div>
       ) : visibles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gold/30 p-8 text-center" data-testid="elan-mur-vide">

@@ -166,7 +166,17 @@ def install_prix(g: dict) -> None:
             plans[cle] = {"nom": p.get("label", cle), "mensuel": _prix_affiche(cle, "mensuel"),
                           "annuel": _prix_affiche(cle, "annuel"), "fondateur": fond.get(cle)}
         return {"plans": plans, "entreprise": {"plancher": (PRICING.get("entreprise") or {}).get("plancher")},
-                "maj_le": etat["maj_le"]}
+                "essai": _essai_public(), "maj_le": etat["maj_le"]}
+
+    def _essai_public() -> Optional[dict]:
+        """Essai réellement appliqué au paiement (ESSAI_* sur Railway), pour que les textes de l'appli
+        (« X mois pour 1 € ») disent toujours ce que le client obtient (audit du 10/12/2026, VEN-06 / TAR-06).
+        Ne décide rien : lit la configuration en vigueur."""
+        from commerce_ext import essai_conf  # même contexte (offres_facturation)
+        conf = essai_conf()
+        jours = int(conf.get("jours") or 0)
+        return {"actif": bool(conf.get("actif")), "prix": conf.get("prix"), "jours": jours,
+                "mois": max(1, round(jours / 30)) if jours else 0, "plans": conf.get("plans") or []}
 
     # ── Public : la grille affichée (app, /embed/tarifs, pages Shopify) ──
     @api.get("/tarifs/grille")

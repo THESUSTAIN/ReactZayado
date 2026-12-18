@@ -306,3 +306,19 @@ Zayado App Email Settings (chacun : Paramètres + Email Templates), Journal des 
   (après `2026-12-06_marketplace_offre.sql`).
 - Limite locale : Mollie (mode test) refuse un webhook en localhost, le paiement d'essai ne peut pas aller au bout en
   local ; la confirmation au paiement est couverte par `tests/test_marketplace_rdv.py`.
+
+## V. Corrections de l'audit fonctionnel du 10/12/2026 (2026-12-18)
+
+- Inventaire : +18 routes et 2 tables du Page Builder (2026-12-08, référentiel non mis à jour à l'époque) et
+  +6 routes, 2 tables ci-dessous. Référentiel régénéré (837 routes, 147 tables).
+- Tableaux Vision (VIS-02, perte de données) : `PUT /api/vision/board` et `PUT /api/vision/partages/{cle}` refusent (409)
+  de vider un tableau qui contient des cartes sans `vider: true` ; une clé de tableau inconnue n'écrit plus dans le
+  premier tableau (« elan » garde son comportement historique) ; avant chaque suppression de cartes, la version
+  précédente va dans `vision_board_historique` (30 par tableau) : `GET /api/vision/boards/{cle}/historique`,
+  `POST …/historique/{id}/restaurer`. L'interface n'enregistre plus rien quand le chargement a échoué.
+- Base de données (GÉN-01) : pool MySQL sans connexions de débordement, LIFO, recyclage 30 min ; 503
+  « base_indisponible » au lieu de 500 quand la base sature (limite horaire Hostinger).
+- IA (GÉN-19) : état du dernier vrai appel (clé refusée, crédit épuisé, modèle introuvable…) dans les diagnostics et
+  `/api/ia/statut` ; `POST /api/admin/diagnostics/ia/tester` ; message clair au lieu de « Réponse locale de repli ».
+- Mode maintenance par application (`maintenance_ext`, table `maintenance_applications`) : voir le module.
+- SQL Hostinger : `bases_de_donnees/schemas/migrations_manuelles/2026-12-18_vision_historique_maintenance.sql`.

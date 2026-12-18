@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Scale } from "lucide-react";
+import { ESSAI, essaiDuree, usePrix } from "@/zy/lib/plans";
 
 /* Pages légales : /legal/mentions-legales, /legal/cgu, /legal/cgv.
    Les informations de la société (siège, SIREN, capital, directeur, médiateur, hébergeurs) se modifient
@@ -88,6 +89,7 @@ function Cgu() {
 
 function Cgv() {
   const SOCIETE = useSociete();
+  usePrix(); // durée et prix de l'essai = ce qui est appliqué au paiement (ESSAI_* sur Railway)
   return (
     <>
       <Section titre="1. Offres et prix">
@@ -95,7 +97,7 @@ function Cgv() {
         <p><B>Tarif fondateur</B> : réservé aux premiers clients dans la limite indiquée ; il reste acquis tant que l'abonnement n'est pas résilié.</p>
       </Section>
       <Section titre="2. Essai">
-        <p>L'essai Solo coûte 1 € TTC et dure 2 mois. Sans résiliation, l'abonnement se poursuit au tarif affiché lors de l'essai. Un e-mail de rappel est envoyé avant le premier prélèvement. Un essai par compte.</p>
+        <p>L'essai Solo coûte {ESSAI.prix} € TTC et dure {essaiDuree()}. Sans résiliation, l'abonnement se poursuit au tarif affiché lors de l'essai. Un e-mail de rappel est envoyé avant le premier prélèvement. Un essai par compte.</p>
       </Section>
       <Section titre="3. Paiement">
         <p>Le paiement est traité par <B>Mollie B.V.</B> (Pays-Bas). Les abonnements sont prélevés automatiquement chaque mois ou chaque année selon le cycle choisi.</p>

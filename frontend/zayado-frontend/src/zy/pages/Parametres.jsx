@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { planNom, ESSAI, PLANS, PLAN_ENTREPRISE, usePrix } from "@/zy/lib/plans";
+import { planNom, ESSAI, PLANS, PLAN_ENTREPRISE, usePrix, prixMensuel } from "@/zy/lib/plans";
 import { lancerPaiement } from "@/zy/lib/checkout";
 import {
   User, Bell, Plug, CreditCard, Loader2, Download, Cloud, Check,
@@ -1187,7 +1187,7 @@ function Renouvellement({ abo, onChange }) {
   };
   const resilier = () => action(resilierAbonnement, "Abonnement résilié : aucun autre prélèvement.", "Résiliation impossible pour le moment. Écris-nous à contact@zayado.net.");
   const reprendre = () => action(reprendreAbonnement, "C'est reparti : ton abonnement continue.", "Impossible de reprendre : choisis une offre sur la page Tarifs.");
-  const passerReveur = () => action(() => changerOffre("reveur"), `Tu passeras à Rêveur le ${dateFr(r.date)} (15 € TTC / mois).`, "Changement impossible pour le moment.");
+  const passerReveur = () => action(() => changerOffre("reveur"), `Tu passeras à Rêveur le ${dateFr(r.date)} (${prixMensuel("reveur")} € TTC / mois).`, "Changement impossible pour le moment.");
   return (
     <div className="mt-4 space-y-3" data-testid="parametres-renouvellement">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
@@ -1205,7 +1205,7 @@ function Renouvellement({ abo, onChange }) {
           {reveurPossible ? (
             <>
               <p className="text-sm font-semibold text-offwhite">Tu ne prospectes pas en ce moment ?</p>
-              <p className="mt-1 text-xs leading-relaxed text-offwhite/70">Garde ta Vision, tes objectifs et tes idées au lieu de tout mettre en pause : l'offre <b>Rêveur</b> à 15 € TTC / mois, à partir du {dateFr(r.date)}. Ton tarif fondateur reste acquis si tu reviens à Solo ou Pro.</p>
+              <p className="mt-1 text-xs leading-relaxed text-offwhite/70">Garde ta Vision, tes objectifs et tes idées au lieu de tout mettre en pause : l'offre <b>Rêveur</b> à {prixMensuel("reveur")} € TTC / mois, à partir du {dateFr(r.date)}. Ton tarif fondateur reste acquis si tu reviens à Solo ou Pro.</p>
             </>
           ) : <p className="text-sm text-offwhite/80">Plus aucun prélèvement ; tu gardes l'accès jusqu'au {dateFr(r.date)} et tes données restent exportables.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -1216,7 +1216,7 @@ function Renouvellement({ abo, onChange }) {
         </div>
       )}
       {abo.en_essai && reveurPossible && !depart && (
-        <p className="text-[12px] text-offwhite/50">Tu veux juste garder ta Vision et tes idées après l'essai ? <button onClick={passerReveur} disabled={envoi} className="font-semibold text-gold hover:underline" data-testid="parametres-essai-reveur">Passer à Rêveur (15 € TTC) à la fin de l'essai</button></p>
+        <p className="text-[12px] text-offwhite/50">Tu veux juste garder ta Vision et tes idées après l'essai ? <button onClick={passerReveur} disabled={envoi} className="font-semibold text-gold hover:underline" data-testid="parametres-essai-reveur">Passer à Rêveur ({prixMensuel("reveur")} € TTC) à la fin de l'essai</button></p>
       )}
     </div>
   );

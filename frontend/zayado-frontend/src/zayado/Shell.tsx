@@ -8,11 +8,13 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useProfil, useZMutation, z } from "@/zayado/api";
 import { DROITS, OFFRES } from "@/zayado/droits";
+import { usePrix } from "@/zy/lib/plans";
 import type { Offre, ProfilIn } from "@/zayado/types";
 
 /* Aperçu d'une offre : réservé aux administrateurs (le serveur refuse aussi les autres).
    Un client change d'offre uniquement par la page Tarifs et le paiement. */
 function SelecteurOffre() {
+  usePrix(); // prix affichés = Admin › Prix
   const profil = useProfil();
   const moi = useMoi();
   const changer = useZMutation((o: Offre) => z.changerOffre(o), (p) => `Aperçu : offre ${p.offre}`);
@@ -44,6 +46,7 @@ function SelecteurOffre() {
 }
 
 function Onboarding() {
+  usePrix(); // prix affichés = Admin › Prix
   const [f, setF] = useState<ProfilIn>({ prenom: "", offre: "Rêveur", metier: "", clientele: "les_deux", zone: "", mots_cles: [] });
   const [mots, setMots] = useState("");
   const enregistrer = useZMutation((b: ProfilIn) => z.enregistrerProfil(b), "Bienvenue dans ton cockpit");

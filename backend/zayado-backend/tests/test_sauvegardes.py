@@ -101,7 +101,7 @@ def test_connexion_depuis_database_url(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("DATABASE_URL", "mysql+aiomysql://u143%40x:p%40ss@srv1.hstgr.io:3306/u143_zayado?charset=utf8mb4")
     args, env = s._connexion()
-    assert args == ["-h", "srv1.hstgr.io", "-P", "3306", "-u", "u143@x"] and env["MYSQL_PWD"] == "p@ss"
+    assert args == ["-h", "srv1.hstgr.io", "-P", "3306", "-u", "u143@x"] and env["MYSQL_PWD"] == "p@2026-12-07_marketplace_cms_contenus_cms_pages.sql"
     assert s._env("MYSQL_DATABASE") == "u143_zayado"
     assert s.depuis_database_url("sqlite+aiosqlite:///x.db") == {}
 

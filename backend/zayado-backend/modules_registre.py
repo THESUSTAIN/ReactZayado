@@ -110,6 +110,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     # Page Builder visuel de la Marketplace (/page-builder) : mises en page JSON versionnées, séparées de la rubrique Pages
     ModuleMetier("marketplace_builder_ext", "install_marketplace_builder", "marketplace"),
     # ── Vision+ : victoires, partage public en lecture seule, e-mail du lundi ──
+    # Versions des tableaux Vision et garde-fous d'écriture (importé directement par server.py et vision_plus)
+    ModuleMetier("vision_protection", "install_vision_protection", "pilotage_perso"),
     ModuleMetier("vision_plus", "install_vision_plus", "pilotage_perso"),
     # Apollo.io → vrais prospects dans le Radar (clé plateforme APOLLO_API_KEY)
     ModuleMetier("apollo_ext", "install_apollo", "radar"),
@@ -186,6 +188,8 @@ MODULES: tuple[ModuleMetier, ...] = (
     ModuleMetier("entreprise_ext", "install_entreprise", "organisation_entreprise"),
     ModuleMetier("comptes_admin_ext", "install_comptes_admin", "identite_acces"),
     ModuleMetier("sessions_domaines_ext", "install_sessions_domaines", "identite_acces"),
+    # Mode maintenance par application (Marketplace, App, Entreprise), réglé dans Zayado Admin, sans redéploiement
+    ModuleMetier("maintenance_ext", "install_maintenance", "administration"),
     # Connexion Google / Facebook (OIDC, PKCE) rattachée à l'identité unique, sans fusion automatique risquée
     ModuleMetier("identite_federee_ext", "install_identite_federee", "identite_acces"),
     # Vérification de l'adresse e-mail des inscriptions par mot de passe (lien à usage unique, preuve par autre canal)

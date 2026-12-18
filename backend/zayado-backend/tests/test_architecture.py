@@ -257,6 +257,7 @@ LECTURES_G_MAX = {
     "marketplace_admin_ext": 6,       # api, User, MarketplaceLigne, CommerceOrder, _trouver_ou_creer_compte, notifier (/espace-admin)
     "marketplace_cms_ext": 3,         # api, User, VendorProduct (2026-12-07 : CMS de /espace-admin)
     "marketplace_builder_ext": 2,     # api, User (2026-12-08 : Page Builder visuel, module indépendant de Pages)
+    "maintenance_ext": 1,             # api (2026-12-18 : mode maintenance par application)
     "identite_federee_ext": 4,        # api, User, _creer_token, _trouver_ou_creer_compte (2026-12-05, Google/Facebook OIDC)
     "verification_email_ext": 5,      # api, User, send_email, _email_wrap, _hash_mdp (2026-12-05, vérification d'e-mail)
     "email_config_ext": 5,            # api, app, exiger_role, User, send_email (2026-12-06, fournisseur d'e-mails)

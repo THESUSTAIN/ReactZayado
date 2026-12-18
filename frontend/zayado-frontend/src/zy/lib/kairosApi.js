@@ -1,3 +1,4 @@
+import { texteEssai } from "@/zy/lib/plans";
 // En production, l’API est servie sous le même domaine que l’application (/api).
 // En local, REACT_APP_BACKEND_URL peut pointer vers un backend séparé.
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
@@ -62,7 +63,13 @@ async function jsend(path, method, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (r.status === 401) { setToken(null); _versLogin(); }
-  if (!r.ok) throw new Error(`${method} ${path} ${r.status}`);
+  if (!r.ok) {
+    // Statut et message du serveur joints à l'erreur (ex. 409 « board non vidé ») ; le message reste le même qu'avant.
+    const e = new Error(`${method} ${path} ${r.status}`);
+    e.status = r.status;
+    try { const d = await r.clone().json(); if (d?.detail) e.detail = d.detail; } catch { /* pas de JSON */ }
+    throw e;
+  }
   return r.json();
 }
 
@@ -233,7 +240,10 @@ export const fetchContactsPartage = () => jget("/vision/contacts-partage");
 // `owner` : identifiant du propriétaire (départage deux boards de même clé partagés par deux personnes).
 const _own = (owner) => (owner ? `?owner=${encodeURIComponent(owner)}` : "");
 export const fetchBoardPartage = (cle, owner) => jget(`/vision/partages/${encodeURIComponent(cle)}${_own(owner)}`);
-export const saveBoardPartage = (cards, cle, owner) => jsend(`/vision/partages/${encodeURIComponent(cle)}${_own(owner)}`, "PUT", { cards });
+// `vider: true` seulement quand l'utilisateur a lui-même retiré toutes les cartes : sans lui, le serveur
+// refuse de vider un board qui en contient (protection contre l'écrasement après un chargement raté).
+export const saveBoardPartage = (cards, cle, owner, { vider = false } = {}) =>
+  jsend(`/vision/partages/${encodeURIComponent(cle)}${_own(owner)}`, "PUT", { cards, vider: !!vider });
 // Re-partage par un éditeur invité (le lien public reste réservé au propriétaire).
 export const fetchInvitationsPartage = (cle, owner) => jget(`/vision/partages/${encodeURIComponent(cle)}/invitations${_own(owner)}`);
 export const inviterBoardPartage = (cle, email, owner) => jsend(`/vision/partages/${encodeURIComponent(cle)}/inviter${_own(owner)}`, "POST", { email });
@@ -244,7 +254,12 @@ export async function fetchPublicVision(token) {
   return r.json();
 }
 export const fetchBoard = (board = "perso") => jget(`/vision/board?board=${encodeURIComponent(board)}`);
-export const saveBoard = (cards, board = "perso") => jsend(`/vision/board?board=${encodeURIComponent(board)}`, "PUT", { cards });
+export const saveBoard = (cards, board = "perso", { vider = false } = {}) =>
+  jsend(`/vision/board?board=${encodeURIComponent(board)}`, "PUT", { cards, vider: !!vider });
+// Versions précédentes d'un de mes boards (gardées par le serveur avant chaque suppression de cartes).
+export const fetchHistoriqueBoard = (cle) => jsend(`/vision/boards/${encodeURIComponent(cle)}/historique`, "GET");
+export const restaurerVersionBoard = (cle, versionId) =>
+  jsend(`/vision/boards/${encodeURIComponent(cle)}/historique/${encodeURIComponent(versionId)}/restaurer`, "POST", {});
 export const fetchWheel = () => jget("/vision/wheel");
 export const saveWheel = (pillars) => jsend("/vision/wheel", "PUT", { pillars });
 export const fetchRoadmap = () => jget("/vision/roadmap");
@@ -285,7 +300,7 @@ export async function streamChat({ message, page, juridique = "auto", onDelta: o
       body: JSON.stringify({ message, page, langue, juridique }),
     });
     if (!resp.ok || !resp.body) {
-      onError && onError(resp.status === 402 ? "Active ton offre pour discuter avec ton Copilote (Solo : 2 mois pour 1 € · Rêveur : 1 mois offert)." : "Réponse indisponible.");
+      onError && onError(resp.status === 402 ? `Active ton offre pour discuter avec ton Copilote (Solo : ${texteEssai()} · Rêveur : 1 mois offert).` : "Réponse indisponible.");
       return;
     }
     const reader = resp.body.getReader();
