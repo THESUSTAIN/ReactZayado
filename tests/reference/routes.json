@@ -2947,6 +2947,14 @@
   "module": "marketplace_cms_ext"
  },
  {
+  "acces": "public",
+  "chemin": "/api/cms/recherche",
+  "methodes": [
+   "GET"
+  ],
+  "module": "marketplace_cms_ext"
+ },
+ {
   "acces": "connecte",
   "chemin": "/api/cockpit/impact",
   "methodes": [

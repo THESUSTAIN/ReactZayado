@@ -13,11 +13,13 @@ import { CARTES_PRODUIT, EMPLACEMENTS_BANNIERES, Articles, Banniere, Boutiques, 
 import { Badge, Bouton, Espaceur, Galerie, HtmlPerso, Icone, Image, Liste, Separateur, Texte, Titre, Video } from '../widgets/base';
 import { Atouts, BarreRecherche, FilAriane, Hero, Menu, Newsletter } from '../widgets/navigation';
 import { ContenuPage, ModuleSysteme } from '../widgets/systeme';
+import { BandeauZ, CartesZ, ChiffresZ, EtapesZ, HeroZ, ImageTexteZ, ListeAttenteZ } from '../widgets/zayado';
 import { SOURCES_PRODUITS, SOURCES_SERVICES } from '../widgets/donnees';
 import { controlesListe } from './controles';
 
 export const CATEGORIES = [
     { id: 'structure', nom: 'Structure' },
+    { id: 'zayado', nom: 'Vitrine Zayado' },
     { id: 'base', nom: 'Éléments de base' },
     { id: 'marketplace', nom: 'Marketplace' },
     { id: 'commerce', nom: 'Commerce' },
@@ -62,6 +64,74 @@ export const OPTIONS_MODULES = {
 };
 
 const def = (type, x) => ({ type, defaut: { contenu: {}, style: {}, avance: {} }, contenu: [], style: [], ...x });
+
+// ── Sections de la vitrine Zayado : réglages communs ──
+const FOND_Z = { cle: 'fond', libelle: 'Fond', type: 'choix', options: [{ value: 'ivoire', label: 'Ivoire' }, { value: 'pierre', label: 'Pierre (gris clair)' }, { value: 'blanc', label: 'Blanc' }, { value: 'nuit', label: 'Bleu nuit' }] };
+const ENTETE_Z = [
+    { cle: 'surtitre', libelle: 'Surtitre', type: 'texte' },
+    { cle: 'titre', libelle: 'Titre', type: 'zone' },
+    { cle: 'mot', libelle: 'Mot manuscrit (fin du titre)', type: 'texte', aide: 'Affiché en écriture manuscrite dorée après le titre.' },
+    { cle: 'texte', libelle: 'Texte', type: 'zone' },
+];
+const BOUTONS_Z = { cle: 'boutons', libelle: 'Boutons', type: 'liste', champs: champsTitreLien, titreElement: (x) => x.texte, aide: 'Le premier bouton est mis en avant.' };
+const ETIQUETTE_AIDE = '« Disponible », « Sur demande » ou « Bientôt » : dites honnêtement ce qui est disponible aujourd’hui.';
+const WIDGETS_ZAYADO = [
+    def('zayado-hero', {
+        nom: 'Zayado · Grand bandeau', categorie: 'zayado', icone: 'icon-home', composant: HeroZ, description: 'Accroche de marque, promesse, boutons et image', motsCles: 'hero accueil marque bandeau',
+        defaut: { contenu: { surtitre: 'Zayado', titre: 'Votre titre', mot: '', texte: '', boutons: [], fond: 'nuit' }, style: {}, avance: {} },
+        contenu: [...ENTETE_Z, BOUTONS_Z, { cle: 'note', libelle: 'Petite note sous les boutons', type: 'texte' },
+            { cle: 'image', libelle: 'Image', type: 'image' }, { cle: 'image_alt', libelle: 'Description de l’image (accessibilité)', type: 'texte' },
+            { cle: 'citation', libelle: 'Légende sur l’image', type: 'texte' },
+            { cle: 'fond', libelle: 'Fond', type: 'boutons', options: [{ value: 'nuit', label: 'Bleu nuit' }, { value: 'ivoire', label: 'Ivoire' }] }],
+    }),
+    def('zayado-cartes', {
+        nom: 'Zayado · Cartes', categorie: 'zayado', icone: 'icon-grid', composant: CartesZ, description: 'Piliers, formes de soutien, services, espaces', motsCles: 'cartes piliers services grille',
+        defaut: { contenu: { titre: 'Titre de la section', colonnes: 3, cartes: [], fond: 'ivoire' }, style: {}, avance: {} },
+        contenu: [...ENTETE_Z,
+            { cle: 'cartes', libelle: 'Cartes', type: 'liste', titreElement: (x) => x.titre, aide: ETIQUETTE_AIDE, champs: [
+                { cle: 'question', libelle: 'Question (au-dessus du titre)', type: 'texte' },
+                { cle: 'titre', libelle: 'Titre', type: 'texte' }, { cle: 'texte', libelle: 'Texte', type: 'zone' },
+                { cle: 'etiquette', libelle: 'Étiquette', type: 'texte' }, { cle: 'image', libelle: 'Image', type: 'image' },
+                { cle: 'lien_texte', libelle: 'Texte du lien', type: 'texte' }, { cle: 'lien', libelle: 'Lien', type: 'lien' }] },
+            { cle: 'colonnes', libelle: 'Cartes par ligne', type: 'boutons', options: [2, 3, 4].map((v) => ({ value: v, label: String(v) })) },
+            { cle: 'centre', libelle: 'Titre centré', type: 'interrupteur' }, BOUTONS_Z, FOND_Z],
+    }),
+    def('zayado-etapes', {
+        nom: 'Zayado · Étapes', categorie: 'zayado', icone: 'icon-list4', composant: EtapesZ, description: 'Parcours en étapes numérotées', motsCles: 'etapes parcours comment',
+        defaut: { contenu: { titre: 'Comment ça marche', etapes: [], fond: 'pierre' }, style: {}, avance: {} },
+        contenu: [...ENTETE_Z, { cle: 'etapes', libelle: 'Étapes', type: 'liste', titreElement: (x) => x.titre, champs: [{ cle: 'titre', libelle: 'Titre', type: 'texte' }, { cle: 'texte', libelle: 'Texte', type: 'zone' }] },
+            { cle: 'note', libelle: 'Note sous les étapes', type: 'zone' }, BOUTONS_Z, FOND_Z],
+    }),
+    def('zayado-chiffres', {
+        nom: 'Zayado · Chiffres sourcés', categorie: 'zayado', icone: 'icon-chart-bars', composant: ChiffresZ, description: 'Chiffres clés avec leur source', motsCles: 'chiffres constat statistiques',
+        defaut: { contenu: { titre: 'Le constat', chiffres: [], fond: 'blanc' }, style: {}, avance: {} },
+        contenu: [...ENTETE_Z, { cle: 'chiffres', libelle: 'Chiffres', type: 'liste', titreElement: (x) => x.valeur, champs: [{ cle: 'valeur', libelle: 'Chiffre', type: 'texte' }, { cle: 'texte', libelle: 'Explication', type: 'zone' }] },
+            { cle: 'source', libelle: 'Source (obligatoire pour un chiffre publié)', type: 'texte' }, { cle: 'conclusion', libelle: 'Phrase de conclusion', type: 'zone' }, FOND_Z],
+    }),
+    def('zayado-image-texte', {
+        nom: 'Zayado · Image et texte', categorie: 'zayado', icone: 'icon-picture', composant: ImageTexteZ, description: 'Présentation d’un service avec image, points clés et boutons', motsCles: 'image texte service presentation',
+        defaut: { contenu: { titre: 'Titre', texte: '', points: [], boutons: [], image_position: 'gauche', fond: 'ivoire' }, style: {}, avance: {} },
+        contenu: [{ cle: 'etiquette', libelle: 'Étiquette', type: 'texte', aide: ETIQUETTE_AIDE }, ...ENTETE_Z,
+            { cle: 'points', libelle: 'Points clés', type: 'liste', titreElement: (x) => x.titre || x.texte, champs: [{ cle: 'titre', libelle: 'Titre (facultatif)', type: 'texte' }, { cle: 'texte', libelle: 'Texte', type: 'zone' }] },
+            BOUTONS_Z, { cle: 'note', libelle: 'Note', type: 'zone' },
+            { cle: 'image', libelle: 'Image', type: 'image' }, { cle: 'image_alt', libelle: 'Description de l’image (accessibilité)', type: 'texte' },
+            { cle: 'image_position', libelle: 'Image', type: 'boutons', options: [{ value: 'gauche', label: 'À gauche' }, { value: 'droite', label: 'À droite' }] }, FOND_Z],
+    }),
+    def('zayado-liste-attente', {
+        nom: 'Zayado · Liste d’attente', categorie: 'zayado', icone: 'icon-envelope', composant: ListeAttenteZ, description: '« Être prévenu » : enregistre l’adresse dans les contacts', motsCles: 'liste attente prevenir email bientot',
+        defaut: { contenu: { titre: 'Être prévenu', liste: 'sejours', bouton_texte: 'Être prévenu' }, style: {}, avance: {} },
+        contenu: [{ cle: 'titre', libelle: 'Titre', type: 'texte' }, { cle: 'texte', libelle: 'Texte', type: 'zone' },
+            { cle: 'liste', libelle: 'Nom de la liste', type: 'texte', aide: 'Lettres et tirets (ex. sejours). Les inscrits apparaissent dans les contacts avec la source « liste-attente:nom ».' },
+            { cle: 'placeholder', libelle: 'Texte d’invite', type: 'texte' }, { cle: 'bouton_texte', libelle: 'Bouton', type: 'texte' },
+            { cle: 'mention', libelle: 'Case de consentement', type: 'zone' }, { cle: 'message_succes', libelle: 'Message après inscription', type: 'texte' },
+            { cle: 'fond', libelle: 'Style', type: 'boutons', options: [{ value: 'clair', label: 'Clair' }, { value: 'nuit', label: 'Sur fond sombre' }] }],
+    }),
+    def('zayado-bandeau', {
+        nom: 'Zayado · Bandeau d’appel', categorie: 'zayado', icone: 'icon-bullhorn', composant: BandeauZ, description: 'Message et boutons sur fond bleu nuit', motsCles: 'appel action cta bandeau',
+        defaut: { contenu: { titre: 'Votre message', boutons: [], fond: 'nuit' }, style: {}, avance: {} },
+        contenu: [...ENTETE_Z, BOUTONS_Z, FOND_Z],
+    }),
+];
 
 const LISTE = [
     // ── Structure (Section et Colonne sont gérées par la grille ; Conteneur = Flexbox / Grille) ──
@@ -378,6 +448,8 @@ const LISTE = [
         defaut: { contenu: { atouts: [{ icone: 'icon-rocket', titre: 'Livraison suivie', texte: 'Par chaque boutique' }, { icone: 'icon-credit-card', titre: 'Paiement sécurisé', texte: 'Carte bancaire' }, { icone: 'icon-bubbles', titre: 'Contact direct', texte: 'Avec le vendeur' }] }, style: {}, avance: {} },
         contenu: [{ cle: 'atouts', libelle: 'Atouts', type: 'liste', champs: [{ cle: 'icone', libelle: 'Icône', type: 'icone' }, { cle: 'titre', libelle: 'Titre', type: 'texte' }, { cle: 'texte', libelle: 'Texte', type: 'texte' }], titreElement: (x) => x.titre }],
     }),
+    // ── Vitrine Zayado (2026-12-19) : sections éditoriales, textes / images / liens modifiables ──
+    ...WIDGETS_ZAYADO,
     // ── Système ──
     def('systeme-module', {
         nom: 'Module métier', categorie: 'systeme', icone: 'icon-lock', composant: ModuleSysteme, systeme: true, description: 'Panier, paiement, liste des produits… (protégé)',

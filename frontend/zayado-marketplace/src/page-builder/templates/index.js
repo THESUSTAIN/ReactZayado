@@ -10,6 +10,7 @@
  */
 import { nouvelId, nouvelleSection, parcourir } from '../noyau/arbre';
 import { nouveauNoeud } from '../registre';
+import { documentAccueilZayado } from './accueilZayado';
 
 export const CATEGORIES_TEMPLATES = [
     { id: 'accueil', nom: 'Pages d’accueil' },
@@ -159,6 +160,14 @@ const ACCUEIL = [
         ]),
     },
 ].map((t) => ({ ...t, categorie: 'accueil', cles: ['vitrine:accueil', 'page'] }));
+
+// Accueil de la vitrine Zayado (écosystème) : modèle par défaut de « / » (vitrine:zayado).
+ACCUEIL.unshift({
+    id: 'accueil-zayado-ecosysteme', nom: 'Zayado — Accueil écosystème', original: 'templates/accueilZayado.js',
+    description: 'Marque, constat, formes de soutien, parcours, piliers, délégation, séjours (liste d’attente), Marketplace, blog.',
+    construire: () => documentAccueilZayado(),
+    categorie: 'accueil', cles: ['vitrine:zayado', 'vitrine:accueil', 'page'],
+});
 
 // ── Liste des produits (module métier protégé) ──
 const LISTE = [

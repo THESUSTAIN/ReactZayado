@@ -30,6 +30,7 @@ import PublishManager, { confirmerArchivage, revalider } from './PublishManager'
 import ParametresSite from './ParametresSite';
 import PopupLogo from './PopupLogo';
 import { moduleApercu } from './modulesApercu';
+import { documentAccueilZayado } from '../templates/accueilZayado';
 
 const AUTO_MS = 20000;
 const PRESENCE_MS = 60000;
@@ -41,7 +42,8 @@ const champSaisie = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTARE
 export default function PageBuilderLayout() {
     const router = useRouter();
     const params = useSearchParams();
-    const cle = params.get('cle') || 'vitrine:accueil';
+    // Par défaut : l'accueil Zayado (« / »). L'accueil de la Marketplace (/marketplace) garde la clé vitrine:accueil.
+    const cle = params.get('cle') || 'vitrine:zayado';
     const ed = useEditeur();
     const { etat } = ed;
     const doc = etat.doc;
@@ -82,7 +84,8 @@ export default function PageBuilderLayout() {
         setInfo(null);
         try {
             const d = await call(url(cle));
-            ed.charger(d.contenu);
+            // Accueil Zayado jamais enregistré : on part du contenu affiché sur la vitrine (modifiable puis publiable).
+            ed.charger(!d.existe && cle === 'vitrine:zayado' ? documentAccueilZayado() : d.contenu);
             setInfo(d);
             setTemplateChoisi(undefined);
             setAutreEditeur(d.autre_editeur || '');

@@ -7,6 +7,7 @@ import '~/public/static/css/slick.min.css';
 import '~/scss/style.scss';
 import '~/scss/home-default.scss';
 import '~/scss/zayado.scss';
+import '~/scss/zayado-vitrine.scss';
 import '~/page-builder/rendu.scss';
 import getHeadData, {
     generatePageMetadata,

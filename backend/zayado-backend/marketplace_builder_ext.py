@@ -64,14 +64,18 @@ STATUTS = ("brouillon", "modification", "publie", "archive")
 # Pages de la vitrine qui ne sont pas des pages du CMS (routes Next.js) : construites dans le Builder autour de leur
 # module métier, qui reste celui du code (liste, fiche produit, blog…).
 VITRINE = {
-    "accueil": ("Accueil", "/"),
+    # 2026-12-19 : la vitrine présente Zayado dans sa globalité. L'accueil « / » a son propre document (zayado) ;
+    # l'ancien accueil, celui de la Marketplace, est servi sur /marketplace et GARDE sa clé « accueil » : une mise
+    # en page déjà publiée pour lui le suit sur /marketplace, sans migration de données.
+    "zayado": ("Accueil Zayado", "/"),
+    "accueil": ("Accueil de la Marketplace", "/marketplace"),
     "boutique": ("Liste des produits", "/shop"),
     "produit": ("Fiche produit", "/product/…"),
     "blog": ("Blog", "/blog"),
     "article": ("Article du blog", "/{adresse de l'article}"),
     "boutiques": ("Liste des boutiques", "/stores"),
 }
-VITRINE_MODULE_FACULTATIF = {"accueil"}
+VITRINE_MODULE_FACULTATIF = {"accueil", "zayado"}
 # Pages système FONCTIONNELLES du CMS : leur module métier est obligatoire et protégé.
 MODULE_OBLIGATOIRE_PAGES = {"panier", "commande", "favoris", "comparateur", "suivi-commande", "boutique-vendeur"}
 # Pages système À CONTENU : le contenu géré dans Pages s'affiche par le widget « systeme-contenu », obligatoire.
@@ -88,6 +92,9 @@ WIDGETS = {
     "offre-speciale", "vente-flash",
     # navigation
     "hero", "menu", "recherche", "fil-ariane", "newsletter", "atouts",
+    # vitrine Zayado (2026-12-19) : sections éditoriales de l'accueil, textes et images modifiables
+    "zayado-hero", "zayado-cartes", "zayado-etapes", "zayado-chiffres", "zayado-image-texte", "zayado-liste-attente",
+    "zayado-bandeau",
     # système (métier, protégés)
     "systeme-module", "systeme-contenu",
 }

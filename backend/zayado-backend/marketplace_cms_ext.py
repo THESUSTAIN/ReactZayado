@@ -449,6 +449,75 @@ def page_json(p: CmsPage, complet: bool = True) -> dict:
     return out
 
 
+# ─── Recherche globale de la vitrine (pages et articles publiés) — 2026-12-19 ───────────────────────────
+# La vitrine Zayado cherche dans tout l'écosystème : ce module couvre les CONTENUS (pages de services, pages
+# d'information, articles du blog) ; la vitrine y ajoute les produits et les boutiques par l'API du catalogue.
+
+def _sans_accents(t: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", t.lower()).strip()
+
+
+def _texte_contenu(html: str) -> str:
+    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", str(html or ""), flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = re.sub(r"&nbsp;|&#160;", " ", t)
+    t = re.sub(r"&[a-z]+;|&#\d+;", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _extrait(texte: str, termes: list, n: int = 170) -> str:
+    """Passage du texte autour du premier terme trouvé (ou le début du texte)."""
+    bas = _sans_accents(texte)
+    pos = min([i for i in (bas.find(t) for t in termes) if i >= 0] or [0])
+    debut = max(0, pos - 60)
+    morceau = texte[debut:debut + n].strip()
+    return ("…" if debut > 0 else "") + morceau + ("…" if debut + n < len(texte) else "")
+
+
+def chercher_contenus(q: str, pages: list, articles: list, limite: int = 8) -> dict:
+    """Pages et articles PUBLIÉS correspondant à `q` (tous les mots, sans tenir compte des accents ni de la casse),
+    classés : titre > résumé et référencement > texte. Les pages fonctionnelles (panier, commande…) et la page 404
+    sont exclues, comme dans le plan du site."""
+    termes = [t for t in _sans_accents(q).split(" ") if len(t) >= 2][:8]
+    if not termes:
+        return {"pages": [], "articles": [], "total": 0}
+
+    def score(titre: str, accroche: str, corps: str) -> int:
+        champs = (_sans_accents(titre), _sans_accents(accroche), _sans_accents(corps))
+        if not all(any(t in c for c in champs) for t in termes):
+            return 0
+        return sum(5 * (t in champs[0]) + 2 * (t in champs[1]) + (t in champs[2]) for t in termes)
+
+    trouves_pages = []
+    for p in pages:
+        if p.statut != "publie" or not p.editable or p.slug == "404" or p.seo_indexer is False:
+            continue
+        corps = _texte_contenu(p.contenu)
+        if p.systeme and not corps:
+            continue
+        accroche = " ".join(filter(None, [p.seo_description, p.geo_resume, p.seo_mots_cles]))
+        sc = score(p.titre, accroche, corps)
+        if sc:
+            trouves_pages.append((sc, {"type": "page", "titre": p.titre, "adresse": f"/{p.slug}",
+                                       "extrait": p.seo_description or _extrait(corps or accroche, termes)}))
+    trouves_articles = []
+    for a in articles:
+        if a.statut != "publie" or a.seo_indexer is False:
+            continue
+        corps = _texte_contenu(a.contenu)
+        accroche = " ".join(filter(None, [a.resume, a.seo_description, a.geo_resume, a.tags]))
+        sc = score(a.titre, accroche, corps)
+        if sc:
+            trouves_articles.append((sc, {"type": "article", "titre": a.titre, "adresse": f"/{a.slug}",
+                                          "image": a.image or "", "date": _iso(a.publie_le),
+                                          "extrait": a.resume or a.seo_description or _extrait(corps, termes)}))
+    trier = lambda l: [x for _, x in sorted(l, key=lambda e: -e[0])][:limite]  # noqa: E731
+    return {"pages": trier(trouves_pages), "articles": trier(trouves_articles),
+            "total": len(trouves_pages) + len(trouves_articles)}
+
+
 def variante_json(v: MarketplaceVariante) -> dict:
     return {"id": v.id, "nom": v.nom, "attributs": v.attributs or {}, "sku": v.sku, "prix": v.prix,
             "prix_barre": v.prix_barre, "stock": v.stock, "image": v.image, "actif": bool(v.actif), "ordre": v.ordre}
@@ -1204,6 +1273,17 @@ def install_marketplace_cms(g: dict) -> None:
             if a.seo_indexer is not False:
                 out.append({"adresse": f"/{a.slug}", "type": "article", "maj_le": _iso(a.maj_le)})
         return {"items": out}
+
+    @api.get("/cms/recherche")
+    async def public_recherche(q: str = Query("", max_length=120), limite: int = Query(8, ge=1, le=30),
+                               db: AsyncSession = Depends(get_db)):
+        """Recherche globale de la vitrine dans les contenus publiés (pages de services et d'information, articles)."""
+        if len(q.strip()) < 2:
+            return {"q": q, "pages": [], "articles": [], "total": 0}
+        await assurer_pages_systeme(db)
+        pages = (await db.execute(select(CmsPage).where(CmsPage.statut == "publie"))).scalars().all()
+        articles = (await db.execute(select(CmsArticle).where(CmsArticle.statut == "publie"))).scalars().all()
+        return {"q": q, **chercher_contenus(q, pages, articles, limite)}
 
     @api.get("/cms/pages/{slug}")
     async def public_page(slug: str, db: AsyncSession = Depends(get_db)):

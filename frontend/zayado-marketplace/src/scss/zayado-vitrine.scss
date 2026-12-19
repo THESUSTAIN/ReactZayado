@@ -1,0 +1,292 @@
+// Vitrine Zayado (2026-12-19) : sections éditoriales de l'accueil (widgets « Zayado · … » du Page Builder),
+// recherche globale, menu. Mêmes couleurs et polices que l'appli et l'ancien site zayado.net (thème Shopify) :
+// bleu nuit, ivoire, pierre, champagne / or en accent ; Poppins partout, Caveat pour un mot manuscrit par titre.
+// Polices servies par la vitrine (aucune requête vers Google).
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('/static/fonts/zayado/zayado-poppins-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('/static/fonts/zayado/zayado-poppins-500.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('/static/fonts/zayado/zayado-poppins-600.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('/static/fonts/zayado/zayado-poppins-700.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: swap; src: url('/static/fonts/zayado/zayado-caveat-600.woff2') format('woff2'); }
+
+$zz-nuit: #0d1f38;
+$zz-nuit-2: #16304f;
+$zz-ardoise: #2e4a6b;
+$zz-gris: #8fa3b8;
+$zz-ivoire: #fdfcf8;
+$zz-pierre: #f6f5f2;
+$zz-or: #d6a64f;
+$zz-champagne: #dec2a3;
+$zz-ombre: 0 18px 44px rgba(13, 31, 56, 0.12);
+
+.zz-section {
+    font-family: 'Poppins', 'Work Sans', sans-serif;
+    color: $zz-nuit;
+    -webkit-font-smoothing: antialiased;
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+    h1, h2, h3 { font-family: 'Poppins', 'Work Sans', sans-serif; color: inherit; }
+    p { margin: 0; }
+}
+.zz-fond--ivoire { background: $zz-ivoire; }
+.zz-fond--pierre { background: $zz-pierre; }
+.zz-fond--blanc { background: #fff; }
+.zz-fond--nuit {
+    background: linear-gradient(135deg, $zz-nuit 0%, $zz-nuit-2 60%, $zz-ardoise 100%);
+    color: $zz-ivoire;
+}
+.zz-wrap { max-width: 1240px; margin: 0 auto; padding: 88px 24px; }
+
+.zz-surtitre {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    color: $zz-or; margin: 0 0 14px !important;
+}
+.zz-titre {
+    font-weight: 600; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.12; letter-spacing: -0.02em; margin: 0;
+}
+.zz-titre--xl { font-size: clamp(34px, 5vw, 62px); line-height: 1.06; }
+.zz-main {
+    font-family: 'Caveat', cursive; font-weight: 600; color: $zz-or; font-size: 1.18em; line-height: 0.9;
+    white-space: nowrap;
+}
+.zz-texte { font-size: 17px; line-height: 1.65; color: $zz-ardoise; max-width: 680px; margin-top: 18px !important; }
+.zz-texte--l { font-size: 19px; }
+.zz-texte--clair { color: #cfd8e6; }
+.zz-note { font-size: 13px; line-height: 1.55; color: $zz-gris; margin-top: 18px !important; max-width: 620px; }
+.zz-note--centre { text-align: center; margin-left: auto; margin-right: auto; }
+.zz-entete { margin-bottom: 44px; }
+.zz-entete--centre { text-align: center; .zz-texte { margin-left: auto; margin-right: auto; } }
+.zz-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// Boutons
+.zz-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.zz-entete--centre + .zz-cartes + .zz-actions,
+.zz-etapes ~ .zz-actions { justify-content: center; }
+.zz-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 12px 26px;
+    border-radius: 999px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.2;
+    text-decoration: none !important; border: 1px solid transparent; cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    &:hover { transform: translateY(-2px); }
+    &:focus-visible { outline: 3px solid $zz-or; outline-offset: 3px; }
+    &[disabled] { opacity: 0.6; cursor: wait; transform: none; }
+}
+.zz-btn--plein { background: $zz-nuit; color: $zz-ivoire !important; box-shadow: 0 10px 30px rgba(13, 31, 56, 0.18); &:hover { background: $zz-nuit-2; } }
+.zz-btn--ligne { border-color: rgba(13, 31, 56, 0.25); color: $zz-nuit !important; background: transparent; &:hover { border-color: $zz-nuit; } }
+.zz-btn--sur-sombre.zz-btn--plein { background: $zz-champagne; color: $zz-nuit !important; &:hover { background: #ead5bd; } }
+.zz-btn--sur-sombre.zz-btn--ligne { border-color: rgba(253, 252, 248, 0.4); color: $zz-ivoire !important; &:hover { border-color: $zz-ivoire; } }
+
+// Étiquettes honnêtes : Disponible / Sur demande / Bientôt
+.zz-etiquette {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+    &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+}
+.zz-etiquette--ok { background: #e4f4ec; color: #1f7a4d; }
+.zz-etiquette--demande { background: #f7ecd9; color: #8a5a12; }
+.zz-etiquette--bientot { background: #e6ecf7; color: #2c4f8f; }
+.zz-etiquette--neutre { background: #eef0f3; color: $zz-ardoise; }
+
+// Grand bandeau
+.zz-hero .zz-wrap { padding-top: 96px; padding-bottom: 104px; }
+.zz-hero__grille { display: grid; gap: 56px; align-items: center; grid-template-columns: 1.08fr 0.92fr; }
+.zz-hero__visuel { position: relative; }
+.zz-hero__img {
+    display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; border-radius: 30px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.zz-hero__citation {
+    position: absolute; left: -24px; bottom: 28px; max-width: 280px; padding: 16px 20px; border-radius: 18px;
+    background: $zz-ivoire; color: $zz-nuit; font-family: 'Caveat', cursive; font-size: 26px; line-height: 1.1;
+    box-shadow: $zz-ombre;
+}
+.zz-fond--nuit .zz-note { color: #9fb0c6; }
+
+// Cartes
+.zz-cartes { display: grid; gap: 22px; }
+.zz-cartes:empty { display: none; }
+.zz-cartes--2 { grid-template-columns: repeat(2, 1fr); }
+.zz-cartes--3 { grid-template-columns: repeat(3, 1fr); }
+.zz-cartes--4 { grid-template-columns: repeat(4, 1fr); }
+.zz-carte {
+    display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: #fff;
+    border: 1px solid rgba(13, 31, 56, 0.08); color: $zz-nuit !important; text-decoration: none !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.zz-carte--lien:hover { transform: translateY(-4px); box-shadow: $zz-ombre; }
+.zz-carte--lien:focus-visible { outline: 3px solid $zz-or; outline-offset: 3px; }
+.zz-carte__img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: $zz-pierre; }
+.zz-carte__corps { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 24px; }
+.zz-carte__haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+.zz-carte__question { font-family: 'Caveat', cursive; font-size: 24px; line-height: 1; color: $zz-or; }
+.zz-carte__titre { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0; }
+.zz-carte__texte { font-size: 15px; line-height: 1.6; color: $zz-ardoise; }
+.zz-carte__lien { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; color: $zz-nuit; }
+.zz-cartes--4 .zz-carte__titre { font-size: 18px; }
+.zz-cartes--4 .zz-carte__corps { padding: 20px; }
+
+// Étapes
+.zz-etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(4, 1fr); counter-reset: zz; }
+.zz-etape {
+    position: relative; padding: 28px 24px; border-radius: 24px; background: #fff; border: 1px solid rgba(13, 31, 56, 0.08);
+}
+.zz-etape__num { display: block; font-family: 'Caveat', cursive; font-weight: 600; font-size: 34px; line-height: 1; color: $zz-or; margin-bottom: 14px; }
+.zz-etape__titre { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 0 0 8px; }
+.zz-etape__texte { font-size: 15px; line-height: 1.6; color: $zz-ardoise; }
+
+// Chiffres
+.zz-chiffres { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+.zz-chiffre { padding: 30px 26px; border-radius: 24px; background: $zz-pierre; text-align: center; }
+.zz-chiffre__valeur { font-size: clamp(40px, 5vw, 58px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: $zz-nuit; }
+.zz-chiffre__texte { margin-top: 12px !important; font-size: 15px; line-height: 1.55; color: $zz-ardoise; }
+.zz-source { margin-top: 18px !important; text-align: center; font-size: 12px; color: $zz-gris; }
+.zz-conclusion { margin: 34px auto 0 !important; max-width: 720px; text-align: center; font-size: 20px; font-weight: 500; line-height: 1.5; }
+
+// Image et texte
+.zz-it { display: grid; gap: 64px; align-items: center; grid-template-columns: 1fr 1fr; }
+.zz-it--droite .zz-it__visuel { order: 2; }
+.zz-it__img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 24px 60px rgba(13, 31, 56, 0.16); }
+.zz-it__texte .zz-etiquette { margin-bottom: 16px; }
+.zz-points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.zz-points li {
+    position: relative; padding-left: 30px; font-size: 15px; line-height: 1.6; color: $zz-ardoise;
+    &::before {
+        content: ''; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%;
+        background: radial-gradient(circle, $zz-or 35%, rgba(214, 166, 79, 0.18) 38%);
+    }
+    strong { display: block; color: $zz-nuit; font-weight: 600; font-size: 16px; }
+}
+.zz-fond--nuit .zz-points li { color: #cfd8e6; strong { color: $zz-ivoire; } }
+
+// Liste d'attente
+.zz-attente {
+    font-family: 'Poppins', 'Work Sans', sans-serif; max-width: 1240px; margin: 0 auto; padding: 0 24px 88px;
+}
+.zb-widget.zz-attente-sejours { background: $zz-pierre; }
+.zz-attente--sombre {
+    .zz-attente__titre { color: $zz-ivoire; }
+    .zz-attente__texte { color: #cfd8e6; }
+}
+.zb-w-zayado-liste-attente:not(.zz-attente-sejours) .zz-attente { padding-top: 48px; }
+.zz-attente__titre { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 600; color: $zz-nuit; margin: 0 0 8px; }
+.zz-attente__texte { font-size: 15px; line-height: 1.6; color: $zz-ardoise; margin: 0 0 18px; max-width: 640px; }
+.zz-attente > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.zz-attente {
+    .zz-attente__titre, .zz-attente__texte { text-align: center; }
+}
+.zz-attente__form {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 22px; border-radius: 24px; background: #fff;
+    border: 1px solid rgba(13, 31, 56, 0.08); box-shadow: $zz-ombre;
+    input[type='email'] {
+        height: 50px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(13, 31, 56, 0.18);
+        font-family: 'Poppins', sans-serif; font-size: 15px; color: $zz-nuit; background: $zz-ivoire;
+        &:focus { outline: none; border-color: $zz-nuit; box-shadow: 0 0 0 3px rgba(214, 166, 79, 0.35); }
+    }
+}
+.zz-attente__accord {
+    grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: $zz-ardoise;
+    font-weight: 400; margin: 0; cursor: pointer;
+    input { margin-top: 3px; accent-color: $zz-nuit; }
+}
+.zz-attente__erreur { grid-column: 1 / -1; color: #b42318; font-size: 13px; margin: 0; }
+.zz-attente__ok {
+    padding: 20px 24px; border-radius: 20px; background: #e4f4ec; color: #1f5f3f; font-weight: 500; text-align: center;
+}
+
+// Bandeau final
+.zz-bandeau__inner { text-align: center; .zz-texte { margin-left: auto; margin-right: auto; } .zz-actions { justify-content: center; } }
+
+// Widgets de la Marketplace (produits, articles) placés dans l'accueil Zayado
+.zz-page .zb-section.zz-bloc-liste { background: $zz-ivoire; }
+.zz-page .zb-section.zz-bloc-liste .zb-section__inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.zz-page .zz-bloc-liste,
+.zz-page .zz-bloc-articles { font-family: 'Poppins', 'Work Sans', sans-serif; }
+.zz-page .zb-w-articles.zz-bloc-articles { background: $zz-pierre; padding: 0 24px 80px; }
+.zz-page .zb-w-articles.zz-bloc-articles > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.zz-page .zb-w-zayado-cartes + .zb-w-articles .zz-cartes:empty { display: none; }
+.zz-page #za-blog-intro .zz-entete { margin-bottom: 0; }
+
+// Responsive
+@media (max-width: 1199px) {
+    .zz-cartes--4 { grid-template-columns: repeat(2, 1fr); }
+    .zz-etapes { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 991px) {
+    .zz-wrap { padding: 64px 20px; }
+    .zz-hero .zz-wrap { padding-top: 56px; padding-bottom: 64px; }
+    .zz-hero__grille, .zz-it { grid-template-columns: 1fr; gap: 36px; }
+    .zz-it--droite .zz-it__visuel { order: 0; }
+    .zz-hero__citation { left: 16px; bottom: 16px; font-size: 22px; }
+    .zz-cartes--3 { grid-template-columns: 1fr 1fr; }
+    .zz-chiffres { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .zz-cartes--2, .zz-cartes--3, .zz-cartes--4, .zz-etapes { grid-template-columns: 1fr; }
+    .zz-btn { width: 100%; }
+    .zz-attente__form { grid-template-columns: 1fr; }
+    .zz-texte--l { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .zz-btn, .zz-carte { transition: none; &:hover { transform: none; } }
+}
+
+// ── En-tête : recherche globale (hors Marketplace) ──
+.zy-recherche-globale {
+    display: flex; width: 100%; max-width: 640px; margin: 0 auto; height: 44px; border-radius: 999px; overflow: hidden;
+    border: 1px solid rgba(13, 31, 56, 0.18); background: #fff;
+    input { flex: 1; height: 100%; border: 0 !important; padding: 0 20px; font-size: 14px; background: transparent; box-shadow: none !important; }
+    button {
+        width: 54px; border: 0; background: $zz-nuit; color: $zz-ivoire; font-size: 18px; cursor: pointer;
+        &:hover { background: $zz-nuit-2; }
+    }
+}
+.navigation__extra a i.icon-magnifier { margin-right: 4px; }
+
+// ── Page /recherche ──
+.zy-recherche-page { padding-bottom: 80px; font-family: 'Poppins', 'Work Sans', sans-serif; }
+.zy-recherche-page__titre { font-family: 'Poppins', sans-serif; font-size: clamp(26px, 3vw, 38px); font-weight: 600; color: $zz-nuit; margin: 24px 0 6px; }
+.zy-recherche-page__intro { color: $zz-ardoise; margin-bottom: 22px; }
+.zy-recherche-page__form {
+    display: flex; gap: 12px; max-width: 760px; margin-bottom: 36px;
+    input { flex: 1; height: 50px; border-radius: 999px; padding: 0 22px; }
+    .ps-btn { border-radius: 999px; }
+}
+.zy-recherche-page__vide { padding: 28px; border-radius: 20px; background: $zz-pierre; color: $zz-ardoise; p { margin: 0 0 6px; } }
+.zy-recherche-page__groupes { display: grid; gap: 34px; }
+.zy-recherche-groupe {
+    h2 {
+        font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 600; color: $zz-nuit; margin: 0 0 14px;
+        span { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: $zz-pierre; font-size: 13px; color: $zz-ardoise; }
+    }
+}
+.zy-recherche-liste {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+    li { padding: 16px 20px; border-radius: 16px; border: 1px solid rgba(13, 31, 56, 0.08); background: #fff; }
+    a { font-weight: 600; font-size: 16px; color: $zz-nuit; }
+    small { display: block; color: $zz-gris; margin-top: 2px; }
+    p { margin: 6px 0 0; color: $zz-ardoise; font-size: 14px; line-height: 1.55; }
+}
+.zy-recherche-produits { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.zy-recherche-tout { display: inline-block; margin-top: 12px; font-weight: 600; color: $zz-nuit; }
+
+// ── Menu mobile : sous-menus ──
+.zy-menu-mobile__sous { list-style: none; margin: 0; padding: 0 0 6px 16px; li a { font-size: 14px; opacity: 0.85; } }
+
+// Sous-menus de la navigation principale : libellés tels que saisis (le thème force une majuscule à chaque mot).
+.navigation .menu .sub-menu > li > a { text-transform: none; }
+
+// Menu de l'écosystème sur une seule ligne, y compris dans l'espace Marketplace (où s'ajoute le bouton « Rayons »).
+.header--standard .navigation .navigation__right { gap: 16px; }
+.navigation .navigation__right .menu { white-space: nowrap; }
+.navigation .navigation__right .menu > li > a { padding-left: 18px; padding-right: 18px; font-size: 15px; }
+.navigation .navigation__extra { white-space: nowrap; flex-shrink: 0; }
+.navigation .navigation__left + .navigation__right .menu > li > a { padding-left: 11px; padding-right: 11px; }
+// Place de la flèche des sous-menus (le thème la pose à droite du lien).
+.navigation .navigation__right .menu > li.menu-item-has-children > a { padding-right: 34px; }
+.navigation .navigation__left + .navigation__right .menu > li.menu-item-has-children > a { padding-right: 24px; }
+@media (max-width: 1365px) {
+    .navigation .navigation__right .menu > li > a { padding-left: 10px; padding-right: 10px; font-size: 14px; }
+    .navigation .navigation__right .menu > li.menu-item-has-children > a { padding-right: 22px; }
+    .navigation .navigation__left + .navigation__right .navigation__extra li:last-child { display: none; }
+    .navigation .navigation__left + .navigation__right .navigation__extra li::after { display: none; }
+}

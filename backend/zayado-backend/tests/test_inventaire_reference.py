@@ -40,7 +40,8 @@ def test_inventaire_identique_au_referentiel():
     # + 6 routes (2026-12-18, corrections de l'audit du 10/12) : versions d'un board Vision (2), test réel de l'IA
     #   (POST /api/admin/diagnostics/ia/tester), mode maintenance par application (GET /api/public/maintenance,
     #   GET et PUT /api/admin/maintenance…)
-    assert len(actuel["routes"]) == 837
+    # + 1 route (2026-12-19, vitrine Zayado) : recherche globale des contenus publiés (GET /api/cms/recherche)
+    assert len(actuel["routes"]) == 838
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)

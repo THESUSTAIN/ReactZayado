@@ -1,6 +1,7 @@
 // Adresse publique de la vitrine (canonique, Open Graph). NEXT_PUBLIC_SITE_URL en production.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-export const SITE_NAME = 'Zayado Marketplace';
+// 2026-12-19 : la vitrine présente Zayado dans sa globalité ; la Marketplace est l'un de ses espaces (/marketplace).
+export const SITE_NAME = 'Zayado';
 export const AUTHOR = 'Zayado';
 export const CREATOR_ID = 'Zayado';
 
@@ -9,15 +10,31 @@ export const OG_IMAGE = '/static/img/og-zayado.png';
 const DEFAULT_HEAD_DATA = {
     title: 'Zayado Marketplace — des produits choisis, vendus par des boutiques indépendantes',
     desc: 'Parcourez les produits des boutiques indépendantes de la communauté Zayado et commandez directement auprès des vendeurs.',
-    canonical: '/',
+    canonical: '/marketplace',
     isIndexed: true,
     followLinks: true,
-    lastmod: '2026-12-02',
+    lastmod: '2026-12-19',
     priority: 0.2,
 };
 
+const ACCUEIL_ZAYADO = {
+    ...DEFAULT_HEAD_DATA,
+    title: 'Zayado — la maison des entrepreneurs qui avancent en équilibre',
+    desc: 'Chez Zayado, on partage la charge avec vous : VisionAct, votre copilote IA, des experts humains, la délégation, le repos, une Marketplace et des ressources pour les entrepreneurs.',
+    canonical: '/',
+    priority: 1,
+};
+
 const mainHeadData = {
-    '/': DEFAULT_HEAD_DATA,
+    '/': ACCUEIL_ZAYADO,
+    '/marketplace': DEFAULT_HEAD_DATA,
+    '/recherche': {
+        ...ACCUEIL_ZAYADO,
+        title: 'Rechercher sur Zayado',
+        desc: 'Recherchez dans tout l’écosystème Zayado : services, pages, articles, produits et boutiques.',
+        canonical: '/recherche',
+        isIndexed: false,
+    },
     '/shop': {
         ...DEFAULT_HEAD_DATA,
         title: 'Tous les produits — Zayado Marketplace',
@@ -32,8 +49,8 @@ const mainHeadData = {
     },
     '/blog': {
         ...DEFAULT_HEAD_DATA,
-        title: 'Le blog — Zayado Marketplace',
-        desc: 'Conseils, nouveautés et portraits des boutiques de la marketplace Zayado.',
+        title: 'Le blog — Zayado',
+        desc: 'Conseils, méthodes et ressources pour les entrepreneurs : créer, reprendre, piloter et préserver son équilibre.',
         canonical: '/blog',
     },
     '/vendor/become-a-vendor': {
@@ -49,7 +66,7 @@ const mainHeadData = {
         isIndexed: false,
         followLinks: false,
     },
-    UNDEFINED: DEFAULT_HEAD_DATA,
+    UNDEFINED: ACCUEIL_ZAYADO,
 };
 
 export default function getHeadData(path) {
@@ -63,7 +80,7 @@ export const generatePageMetadata = (seoData) => ({
     generator: AUTHOR,
     applicationName: SITE_NAME,
     referrer: 'origin-when-cross-origin',
-    keywords: ['marketplace', 'Zayado', 'boutiques indépendantes', 'créateurs'],
+    keywords: ['Zayado', 'entrepreneurs', 'accompagnement', 'VisionAct', 'délégation', 'marketplace'],
     authors: [{ name: AUTHOR }, { name: AUTHOR, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,

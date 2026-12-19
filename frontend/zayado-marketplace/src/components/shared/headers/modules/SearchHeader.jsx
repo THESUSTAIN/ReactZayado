@@ -9,8 +9,9 @@ import SearchResultProduct from '~/components/elements/products/SearchResultProd
 import useGetProducts from '~/hooks/useGetProducts';
 import useProducCategory from '~/hooks/useProducCategory';
 
-/** Recherche instantanée (5 suggestions) + recherche complète, éventuellement limitée à un rayon. */
-const SearchHeader = () => {
+/** Recherche dans la Marketplace : suggestions instantanées (5 produits) + recherche complète, éventuellement limitée
+ *  à un rayon. Affichée sur les pages de l'espace Marketplace (la recherche globale est ailleurs : RechercheGlobale). */
+const SearchHeader = ({ placeholder = 'Rechercher dans la Marketplace' }) => {
     const [mot, setMot] = useState('');
     const [rayon, setRayon] = useState('');
     const [ouvert, setOuvert] = useState(false);
@@ -56,8 +57,8 @@ const SearchHeader = () => {
                     className="form-control"
                     type="search"
                     value={mot}
-                    placeholder="Que recherchez-vous ?"
-                    aria-label="Rechercher un produit"
+                    placeholder={placeholder}
+                    aria-label="Rechercher un produit dans la Marketplace"
                     onFocus={() => setOuvert(true)}
                     onChange={(e) => setMot(e.target.value)}
                 />

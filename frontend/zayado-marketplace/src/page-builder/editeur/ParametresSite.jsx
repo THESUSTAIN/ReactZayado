@@ -10,6 +10,18 @@ import { RESEAUX } from '../rendu/Site';
 import { TEMPLATES_SITE } from '../templates';
 import { Controle } from './Controles';
 import { STATUTS } from './PublishManager';
+import { menuAPlat } from '~/zayado/navigation';
+
+// Menu principal de la vitrine (2026-12-19) : liste à plat ; un « Sous-menu » se range sous le lien principal qui le précède.
+const MENU = {
+    cle: 'menu', libelle: 'Liens du menu', type: 'liste', titreElement: (x) => `${x.niveau === 'sous-menu' ? '↳ ' : ''}${x.texte || ''}`,
+    aide: 'Un lien « Sous-menu » s’affiche sous le lien principal qui le précède. Liens : /page, /#ancre ou https://…',
+    champs: [
+        { cle: 'texte', libelle: 'Texte', type: 'texte' },
+        { cle: 'lien', libelle: 'Lien', type: 'lien' },
+        { cle: 'niveau', libelle: 'Niveau', type: 'choix', options: [{ value: 'principal', label: 'Lien principal' }, { value: 'sous-menu', label: 'Sous-menu' }] },
+    ],
+};
 
 const ANNONCE = [
     { cle: 'actif', libelle: 'Afficher la barre d’annonce', type: 'interrupteur' },
@@ -56,6 +68,9 @@ export default function ParametresSite({ ouvert, fermer, site, majSite, infoSite
                                     <div className="zbe-controle__libelle"><label>Logos</label></div>
                                     <Button block onClick={ouvrirLogo} icon={<i className="icon-picture" />}>Modifier les logos (App et Marketplace)</Button>
                                 </div>
+                                <h5 className="zbe-sous-titre">Menu principal</h5>
+                                <Controle controle={MENU} valeurs={{ menu: s.entete?.menu?.length ? s.entete.menu : menuAPlat() }} appareil="d"
+                                    onChange={(k, v) => majSite({ ...s, entete: { ...(s.entete || {}), menu: v } })} />
                                 <h5 className="zbe-sous-titre">Barre d’annonce</h5>
                                 {ANNONCE.map((c) => <Controle key={c.cle} controle={c} valeurs={annonce} appareil="d" onChange={majAnnonce} />)}
                                 <p className="zbe-note">L’en-tête (recherche, panier, compte, rayons) reste celui de Zayado : ses fonctions ne se modifient pas ici.</p>

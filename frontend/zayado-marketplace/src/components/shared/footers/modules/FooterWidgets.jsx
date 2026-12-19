@@ -44,8 +44,31 @@ const FooterWidgets = () => {
             </ul>
         </aside>
         <aside className="widget widget_footer">
+            <h4 className="widget-title">Nos services</h4>
+            <ul className="ps-list--link">
+                <li>
+                    <Link href="/visionact">VisionAct, le copilote IA</Link>
+                </li>
+                <li>
+                    <Link href="/reserver-echange">Être accompagné</Link>
+                </li>
+                <li>
+                    <Link href="/#delegation">Délégation et équipe Zayado</Link>
+                </li>
+                <li>
+                    <Link href="/diagnostic-equilibre">Repos et équilibre</Link>
+                </li>
+                <li>
+                    <Link href="/#sejours">Séjours de repos (bientôt)</Link>
+                </li>
+            </ul>
+        </aside>
+        <aside className="widget widget_footer">
             <h4 className="widget-title">Marketplace</h4>
             <ul className="ps-list--link">
+                <li>
+                    <Link href="/marketplace">Accueil de la Marketplace</Link>
+                </li>
                 <li>
                     <Link href="/shop">Tous les produits</Link>
                 </li>
@@ -65,6 +88,9 @@ const FooterWidgets = () => {
                 </li>
                 <li>
                     <Link href="/blog">Le blog</Link>
+                </li>
+                <li>
+                    <Link href="/recherche">Rechercher sur Zayado</Link>
                 </li>
                 <li>
                     <Link href="/comment-fonctionne-zayado">Comment fonctionne la marketplace</Link>
