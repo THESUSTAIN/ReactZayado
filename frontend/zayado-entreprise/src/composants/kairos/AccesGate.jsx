@@ -7,7 +7,7 @@ import { accueilPro, chargerEspace, enPro, pagesPro } from "@/lib/espace";
 
 // Plus d'offre gratuite : sans offre active (ni rôle interne), l'espace /app
 // renvoie d'abord vers l'onboarding si le projet n'a jamais été raconté,
-// puis seulement vers /activer (essai 2 mois pour 1 € ou offre).
+// puis seulement vers /activer (essai 1 mois pour 1 € ou offre).
 // Offre Rêveur : Vision, Idées, Bien-être, Ma Foi (et le chat de l'en-tête) sont ouvertes.
 export const oublierAcces = oublierAbonnement;
 

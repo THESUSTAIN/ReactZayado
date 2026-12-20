@@ -58,6 +58,9 @@ class PrixIn(BaseModel):
     entreprise_plancher: Optional[float] = Field(default=None, ge=0, le=PRIX_MAX)
     tunnel: Dict[str, float] = {}
     services: Dict[str, ServicePrix] = {}
+    # Essai payant (Solo) : durée en jours et prix. None = inchangé ; 0 jour = revenir au réglage Railway / défaut.
+    essai_jours: Optional[int] = Field(default=None, ge=0, le=365)
+    essai_prix: Optional[float] = Field(default=None, ge=0, le=PRIX_MAX)
     shopify: bool = False
 
 
@@ -116,6 +119,13 @@ def install_prix(g: dict) -> None:
                 g["PRIX_TUNNEL"][TUNNEL[parts[1]][0]] = float(r.valeur)
             elif parts[0] == "service" and len(parts) == 2:
                 g["SERVICES_PRIX"][parts[1]] = {"title": r.texte or parts[1], "amount": float(r.valeur)}
+        # Essai (Admin › Prix) : prioritaire sur ESSAI_JOURS / ESSAI_PRIX de Railway, défaut 1 mois pour 1 €.
+        from commerce_ext import essai_conf, regler_essai_admin  # même contexte (offres_facturation)
+        reglages = {r.cle: float(r.valeur) for r in lignes if r.cle in ("essai:jours", "essai:prix")}
+        regler_essai_admin(int(reglages["essai:jours"]) if reglages.get("essai:jours") else None, reglages.get("essai:prix"))
+        conf = essai_conf()
+        g["PRIX_TUNNEL"]["ESSAI_JOURS"] = conf["jours"]
+        g["PRIX_TUNNEL"]["ESSAI_PRIX"] = conf["prix"]
         # Le tunnel annonce « ensuite X €/mois » : on suit le prix Solo.
         solo = _prix_affiche("serenite", "mensuel")
         if solo:
@@ -178,6 +188,10 @@ def install_prix(g: dict) -> None:
         return {"actif": bool(conf.get("actif")), "prix": conf.get("prix"), "jours": jours,
                 "mois": max(1, round(jours / 30)) if jours else 0, "plans": conf.get("plans") or []}
 
+    def _essai_source() -> str:
+        from commerce_ext import essai_conf
+        return essai_conf().get("source", "defaut")
+
     # ── Public : la grille affichée (app, /embed/tarifs, pages Shopify) ──
     @api.get("/tarifs/grille")
     async def tarifs_grille(db=Depends(get_db)):
@@ -207,6 +221,7 @@ def install_prix(g: dict) -> None:
             "tunnel": [{"cle": k, "nom": nom, "prix": _prix_tunnel(k), "origine": _tunnel_origine(k), "shopify": h}
                        for k, (_v, nom, _d, h) in TUNNEL.items()],
             "services": [{"id": k, **v} for k, v in g["SERVICES_PRIX"].items()],
+            "essai": {**(_essai_public() or {}), "source": _essai_source()},
             "modifies": len(lignes),
             "maj_le": etat["maj_le"],
             "shopify_pret": bool(g.get("shopify_pret") and g["shopify_pret"]()),
@@ -271,6 +286,13 @@ def install_prix(g: dict) -> None:
             lignes.append((f"tunnel:{k}", float(v), None))
         if body.entreprise_plancher is not None:
             lignes.append(("entreprise:plancher", body.entreprise_plancher, None))
+        if body.essai_jours is not None:
+            if body.essai_jours == 0:
+                await db.execute(delete(PrixReglage).where(PrixReglage.cle == "essai:jours"))
+            else:
+                lignes.append(("essai:jours", float(body.essai_jours), None))
+        if body.essai_prix is not None:
+            lignes.append(("essai:prix", float(body.essai_prix), None))
         for sid, v in body.services.items():
             sid_propre = "".join(c for c in sid.lower() if c.isalnum() or c == "-")[:80]
             if not sid_propre:

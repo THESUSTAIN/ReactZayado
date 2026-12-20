@@ -8,7 +8,7 @@ import GrilleTarifs from "@/zy/components/pricing/GrilleTarifs";
 import { oublierAcces } from "@/zy/components/kairos/AccesGate";
 
 // Espace sans offre active : on explique, on rassure (données conservées) et on
-// propose l'essai (Solo : 2 mois pour 1 € ; Rêveur : 1 mois offert) — ou l'offre normale si l'essai est déjà utilisé.
+// propose l'essai (Solo : 1 mois pour 1 € ; Rêveur : 1 mois offert) — ou l'offre normale si l'essai est déjà utilisé.
 export default function Activer() {
   usePrix(); // prix saisis dans Admin › Prix
   const navigate = useNavigate();

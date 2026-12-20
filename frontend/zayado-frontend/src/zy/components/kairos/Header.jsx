@@ -89,7 +89,7 @@ const PAGES = [
 const norm = (x) => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 
-export function Header({ variante = "complet" } = {}) {
+export function Header({ variante = "complet", title = "", subtitle = "" } = {}) {
   const { user, modeInfo, aCheckin, loaded, contexte } = useKairos();
   // Jour de repos (sabbat) : ce jour-là, les rappels doux se taisent —
   // l'app respecte le repos au lieu de réclamer de l'attention.
@@ -309,7 +309,7 @@ export function Header({ variante = "complet" } = {}) {
           <button onClick={() => setCheckinOuvert(true)} data-testid="header-rappel-checkin"
             className="relative hidden shrink-0 items-center gap-1.5 rounded-xl border border-white/20 bg-gold px-2.5 py-2 text-[12px] font-semibold text-navy-900 transition hover:brightness-105 sm:inline-flex"
             title="Ton check-in du jour n'est pas encore fait">
-            <BatteryMedium className="h-4 w-4" /><span className="hidden md:inline">Check-in du jour</span>
+            <BatteryMedium className="h-4 w-4" /><span className="hidden min-[1700px]:inline">Check-in du jour</span>{/* GÉN-03 : libellé seulement s'il reste de la place */}
           </button>
         )}
 
@@ -441,7 +441,7 @@ export function Header({ variante = "complet" } = {}) {
   // qui ont leur propre recherche et leur menu de compte : on n'affiche que check-in, chat et cloche.
   if (variante === "actions") {
     return (
-      <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0" data-testid="header-actions">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0" data-testid="header-actions">
         {blocActions}
         {checkinOuvert && <EnergyCheckin open={checkinOuvert} onClose={() => setCheckinOuvert(false)} />}
       </div>
@@ -459,9 +459,16 @@ export function Header({ variante = "complet" } = {}) {
         <RechercheGlobale />
         <SelecteurEspace className="ml-auto hidden md:inline-flex" />
         <AccesMarketplace className="hidden md:inline-flex" />
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0" data-testid="header-actions">{blocActions}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0" data-testid="header-actions">{blocActions}</div>
         <MenuAvatar prenom={user.firstName || ""} offre={planHeader ? NOMS_OFFRES[planHeader] || "" : ""} />
       </div>
+      {/* AUT-03 / AUT-09 (tests du 10/12/2026) : le titre passé par la page n'était plus affiché (pages « sans titre »). */}
+      {title ? (
+        <header className="mx-auto mt-6 w-full max-w-6xl sm:mt-8" data-testid="page-entete">
+          <h1 className="titre-page" data-testid="page-titre">{title}</h1>
+          {subtitle ? <p className="phrase-page mt-1.5">{subtitle}</p> : null}
+        </header>
+      ) : null}
       {checkinOuvert && <EnergyCheckin open={checkinOuvert} onClose={() => setCheckinOuvert(false)} />}
     </div>
   );

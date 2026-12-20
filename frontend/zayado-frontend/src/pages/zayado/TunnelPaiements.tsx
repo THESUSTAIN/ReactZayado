@@ -86,7 +86,7 @@ export function PaiementsCarte() {
         <div><p className="text-[11px] text-slate-500">Commission ({d.taux} %{d.plafond ? `, max ${d.plafond} €` : ""})</p><p className="tabular-nums font-semibold text-slate-900" data-testid="paiements-commission">{eur(t.commission)}</p></div>
         <div><p className="text-[11px] text-slate-500">Pour toi</p><p className="tabular-nums font-semibold text-slate-900" data-testid="paiements-net">{eur(t.net)}</p></div>
       </div>
-      <p className="mt-1 text-[11px] text-slate-500" data-testid="paiements-bareme">Offre {d.offre} · Rêveur 10 % (max 49 €) · Solo 5 % (max 29 €) · Pro, Équipe, Entreprise 0 %.</p>
+      <p className="mt-1 text-[11px] text-slate-500" data-testid="paiements-bareme">{/* TUN-10 : nom de l'offre lisible (plus de « Essentielle », absente de la grille) */}Offre {["Essentielle", "essentielle"].includes(d.offre) ? "sans offre" : d.offre} · Rêveur 10 % (max 49 €) · Solo 5 % (max 29 €) · Pro, Équipe, Entreprise 0 %.</p>
       {t.a_reverser > 0 ? <p className="mt-1 text-xs text-slate-600" data-testid="paiements-solde">Reversé : {eur(t.reverse)} · reste à recevoir : <b>{eur(t.solde)}</b></p> : null}
 
       <div className="mt-4 border-t border-white/10 pt-3">

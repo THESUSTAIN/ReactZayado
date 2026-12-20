@@ -19,7 +19,7 @@ export function CardToolbar({ card, onEdit, onStyle, onConvert, onDuplicate, onI
   const peutIdee = ["note", "sticky", "polaroid"].includes(card.type);
   const btn = "sf-btn shrink-0";
   return (
-    <div className="sf-hide-present sf-chrome absolute left-1/2 top-3 z-30 flex max-w-[calc(100%-420px)] -translate-x-1/2 flex-wrap items-center gap-0.5 rounded-xl p-1" data-testid="vision-card-toolbar" onPointerDown={(e) => e.stopPropagation()}>
+    <div className="sf-hide-present sf-chrome absolute left-1/2 top-3 z-40 flex max-w-[calc(100%-420px)] -translate-x-1/2 flex-wrap items-center gap-0.5 rounded-xl p-1" data-testid="vision-card-toolbar" onPointerDown={(e) => e.stopPropagation()}>
       {["note", "sticky", "polaroid", "link", "image", "table", "video", "kpi", "ai-doc"].includes(card.type) && (
         <button type="button" onClick={onEdit} className={btn} title="Modifier le contenu" data-testid="vision-toolbar-edit"><Pencil size={14} /> <span className="hidden xl:inline">Modifier</span></button>
       )}

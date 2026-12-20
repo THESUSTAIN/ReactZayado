@@ -321,8 +321,8 @@ export const LIVE_SOURCES = [
   { id: "actions",     label: "Actions (cases à cocher)",  route: "/app/actions" },
   { id: "energie",     label: "Énergie du moment",         route: "/app/bien-etre" },
   { id: "roue",        label: "Roue de l'équilibre",       route: "/vision-board?view=wheel" },
-  { id: "finances",    label: "Objectif de revenu",        route: "/app" },
-  { id: "suivi",       label: "Suivi financier (tableau)", route: "/app" },
+  { id: "finances",    label: "Objectif de revenu",        route: "/pilotage" },   // VIS-23 : Chiffres, pas l'accueil
+  { id: "suivi",       label: "Suivi financier (tableau)", route: "/pilotage" },
   { id: "idees",       label: "Idées à fort impact",       route: "/app/ideas" },
   { id: "victoires",   label: "Victoires",                 route: "/app/revue" },
   { id: "swot",        label: "Analyse SWOT (IA)",         route: "/app/radar" },
@@ -391,13 +391,13 @@ function LiveHead({ title, source, onOpen, readOnly, right }) {
   );
 }
 
-function LiveEmpty({ title, text, source, onOpen, readOnly, cta }) {
+function LiveEmpty({ title, text, source, onOpen, readOnly, cta, ctaRoute }) {
   return (
     <div className="sf-card sf-live-card">
       <LiveHead title={title} source={source} onOpen={onOpen} readOnly={readOnly} />
       <p className="sf-small">{text}</p>
       {cta && !readOnly && (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => onOpen(source)} className="sf-btn sf-btn-outline mt-3" style={{ height: 34, fontSize: 14 }}>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => onOpen(ctaRoute || source)} className="sf-btn sf-btn-outline mt-3" style={{ height: 34, fontSize: 14 }}>
           {cta} <ExternalLink size={13} />
         </button>
       )}
@@ -680,6 +680,8 @@ export function LiveCard({ card, live, onOpen, onPatch }) {
   if (src === "roue") {
     const pillars = data.wheel?.pillars || [];
     if (!pillars.length) return <LiveEmpty title="Roue de l'équilibre" text="Ta roue de l'équilibre n'est pas encore remplie." cta="Remplir ma roue" {...common} />;
+    // VIS-04 : valeurs de départ (aucun diagnostic) : on ne les présente pas comme des données en direct.
+    if (data.wheel?.par_defaut) return <LiveEmpty title="Roue de l'équilibre" text="Ta roue affiche des valeurs de départ, pas encore les tiennes. Fais ton diagnostic d'équilibre (5 minutes) pour la remplir." cta="Faire mon diagnostic" ctaRoute="/app/diagnostic" {...common} />;
     return (
       <div className="sf-card sf-live-card">
         <LiveHead title="Roue de l'équilibre" {...common} />
@@ -699,7 +701,7 @@ export function LiveCard({ card, live, onOpen, onPatch }) {
     const p = data.pouls;
     const title = src === "suivi" ? "Suivi financier" : "Objectif de revenu";
     if (!p || !(p.ca_objectif > 0 || p.ca_mensuel > 0)) {
-      return <LiveEmpty title={title} text="Ton CA du mois et ton objectif ne sont pas encore renseignés (saisie manuelle ou Qonto, depuis le Cockpit)." cta="Renseigner mon CA" {...common} />;
+      return <LiveEmpty title={title} text="Ton CA du mois et ton objectif ne sont pas encore renseignés : saisis-les à la main ou importe un fichier dans Chiffres." cta="Renseigner mon CA" ctaRoute="/pilotage?saisie=1" {...common} />;
     }
     if (src === "suivi") {
       return (

@@ -6,6 +6,7 @@ chez Zayado afin que produits, services et SaaS passent par le même flux.
 import asyncio
 from datetime import datetime, timedelta, timezone
 import os
+from typing import Optional
 from services_partages.socle.fonctionnalites import shopify_actif  # MARKETPLACE_ACTIVE_Shopify
 import uuid
 from fastapi import Depends, HTTPException, Request
@@ -26,23 +27,41 @@ def est_membre_thesustain(cm) -> bool:
     return isinstance(cm, dict) and bool(cm.get("thesustain_sso") or cm.get("thesustain_code"))
 
 
+# Essai réglé dans Admin › Prix (prioritaire sur les variables ESSAI_* de Railway). Rempli par prix_ext.
+_ESSAI_ADMIN: dict = {}
+ESSAI_JOURS_DEFAUT = 30   # décision du 20/12/2026 : 1 mois pour 1 € par défaut (réglable par l'admin)
+
+
+def regler_essai_admin(jours: Optional[int] = None, prix: Optional[float] = None) -> None:
+    """Appliqué par prix_ext au chargement des réglages : None = revenir à la configuration Railway / au défaut."""
+    _ESSAI_ADMIN.clear()
+    if jours:
+        _ESSAI_ADMIN["jours"] = int(jours)
+    if prix is not None:
+        _ESSAI_ADMIN["prix"] = float(prix)
+
+
 def essai_conf() -> dict:
-    """Essai réellement appliqué au paiement (variables ESSAI_* sur Railway). Lu par commerce_ext et par
-    prix_ext (GET /api/tarifs/grille), pour que les textes de l'appli disent ce que le client obtient."""
+    """Essai réellement appliqué au paiement. Ordre : réglage Admin › Prix, puis variables ESSAI_* de Railway,
+    puis défaut (1 mois pour 1 €). Lu par commerce_ext, prix_ext (GET /api/tarifs/grille) et le tunnel, pour que
+    les textes de l'appli disent toujours ce que le client obtient."""
     try:
         prix = float(os.environ.get("ESSAI_PRIX", "1"))
     except ValueError:
         prix = 1.0
     try:
-        jours = int(os.environ.get("ESSAI_JOURS", "60"))  # 2 mois pour 1 €
+        jours = int(os.environ.get("ESSAI_JOURS", str(ESSAI_JOURS_DEFAUT)))
     except ValueError:
-        jours = 60
+        jours = ESSAI_JOURS_DEFAUT
+    jours = int(_ESSAI_ADMIN.get("jours") or jours)
+    prix = float(_ESSAI_ADMIN.get("prix", prix))
     # Offres ouvertes à l'essai à 1 € (Solo par défaut). ESSAI_PLAN (ancienne variable, une seule offre) reste lue.
     # Essai payant 1 € : Solo seulement. Rêveur a son propre essai GRATUIT d'un mois (voir /essai-reveur).
     brut = os.environ.get("ESSAI_PLANS") or os.environ.get("ESSAI_PLAN") or "serenite"
     plans = [x.strip().lower() for x in brut.split(",") if x.strip()] or ["serenite"]
     return {"actif": os.environ.get("ESSAI_ACTIF", "1").strip() not in ("0", "false", "non"),
-            "prix": prix, "jours": jours, "plans": plans, "plan": "serenite" if "serenite" in plans else plans[0]}
+            "prix": prix, "jours": jours, "plans": plans, "plan": "serenite" if "serenite" in plans else plans[0],
+            "source": "admin" if _ESSAI_ADMIN else ("railway" if os.environ.get("ESSAI_JOURS") else "defaut")}
 
 
 def install_commerce(g: dict) -> None:
@@ -112,8 +131,8 @@ def install_commerce(g: dict) -> None:
 
     PLACES_EQUIPE = {"business": 2, "entreprise": 20}
 
-    # ── Essai « 2 mois pour 1 € » (modèle Shopify) — plus d'offre gratuite ──
-    # ESSAI_ACTIF=0 pour couper · ESSAI_PRIX (TTC, défaut 1) · ESSAI_JOURS (défaut 60) · ESSAI_PLANS (défaut serenite) · ESSAI_REVEUR_JOURS (Rêveur gratuit, défaut 30)
+    # ── Essai « 1 mois pour 1 € » (modèle Shopify) — plus d'offre gratuite ──
+    # ESSAI_ACTIF=0 pour couper · ESSAI_PRIX (TTC, défaut 1) · ESSAI_JOURS (défaut 30, Admin › Prix prioritaire) · ESSAI_PLANS (défaut serenite) · ESSAI_REVEUR_JOURS (Rêveur gratuit, défaut 30)
     _essai_conf = essai_conf  # défini au niveau du module : lu aussi par prix_ext (GET /api/tarifs/grille)
 
     # ── Tarif fondateur (réglable sur Railway, sans toucher au code) ──

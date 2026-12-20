@@ -5,7 +5,10 @@ Chemins conservés depuis le projet déjà déployé :
   GET   /api/radar/signaux?mode=          le fil seul
   GET   /api/radar/sources                ce qui alimente le Radar, en clair
   GET   /api/radar/prospects              le pipeline
-  PATCH /api/radar/prospects/{pid}        changer d'étape
+  PATCH /api/radar/prospects/{pid}        changer d'étape (« Écarté » retire ses actions à faire du Plan)
+  GET   /api/radar/prospects/{pid}/fiche  fiche : coordonnées, notes, actions liées (RAD-19)
+  PUT   /api/radar/prospects/{pid}/fiche  modifier la fiche
+  DELETE /api/radar/prospects/{pid}       suppression définitive, nom retapé à l'identique (double confirmation)
   POST  /api/radar/signaux/{id}/prendre   → écrit une action dans le Plan d'action
   POST  /api/radar/signaux/{id}/ecarter   → définitif
   POST  /api/radar/opposition             registre d'opposition
@@ -26,6 +29,12 @@ from pydantic import BaseModel, Field
 from lib.db import db
 from models.radar import (
     ETAPES,
+    ActionLiee,
+    Coordonnees,
+    FicheProspect,
+    FicheProspectIn,
+    SuppressionProspectIn,
+    SuppressionProspectOut,
     LIBELLES_ETAPES,
     EcarterOut,
     EtapeCompte,
@@ -71,18 +80,31 @@ def _fraicheur(date_fait: str) -> str:
     return f"il y a {mois} mois" if mois > 1 else "il y a 1 mois"
 
 
+def est_cloture(texte: str) -> bool:
+    """Clôture pour insuffisance d'actif (ou clôture de procédure) : l'entreprise a cessé, ce n'est PAS un
+    redressement en cours (RAD-07, 9 cartes sur 11 mal classées au test du 10/12)."""
+    t = (texte or "").lower()
+    return "insuffisance d'actif" in t or "insuffisance d’actif" in t or "clôture" in t or "cloture" in t
+
+
+POURQUOI_CLOTURE = "Procédure clôturée pour insuffisance d'actif : l'activité a cessé, il n'y a pas de redressement en cours."
+
+
 def _signal(doc: dict) -> Signal:
     metrique = doc.get("metrique")
+    categorie, pourquoi = doc["categorie"], doc.get("pourquoi", "")
+    if categorie in ("procedure", "liquidation") and est_cloture(doc.get("fait", "")):
+        categorie, pourquoi = "cloture", POURQUOI_CLOTURE   # signaux déjà enregistrés avant la correction
     return Signal(
         id=doc["id"],
         mode=doc["mode"],
-        categorie=doc["categorie"],
+        categorie=categorie,
         source=doc["source"],
         cible=doc["cible"],
         fait=doc["fait"],
         date_fait=doc["date_fait"],
         fraicheur=_fraicheur(doc["date_fait"]),
-        pourquoi=doc.get("pourquoi", ""),
+        pourquoi=pourquoi,
         lien=doc.get("lien"),
         secteur=doc.get("secteur", ""),
         zone=doc.get("zone", ""),
@@ -213,6 +235,9 @@ async def prendre_signal(signal_id: str) -> PrendreOut:
     dernier = await db.plan_actions.find({"user_id": uid()}).sort("ordre", -1).to_list(1)
     ordre = (dernier[0]["ordre"] + 1) if dernier else 100
     premiere: tuple[str, str] | None = None
+    prospect_id = None
+    if doc["mode"] == "entreprises" or doc.get("categorie") in ("entrante", "bassin", "prescripteur"):
+        prospect_id = str(uuid.uuid4())
     for i, (titre, decalage) in enumerate(_sequence(doc)):
         quand = jour + timedelta(days=decalage)
         action_id = str(uuid.uuid4())
@@ -220,13 +245,11 @@ async def prendre_signal(signal_id: str) -> PrendreOut:
             "id": action_id, "user_id": uid(), "titre": titre[:200], "module": "Radar",
             "echeance": f"{quand.day} {MOIS[quand.month - 1]}",
             "source": f"{doc['source']} du {doc['date_fait']}", "fait": False, "priorite": False,
-            "ordre": ordre + i, "signal_id": signal_id,
+            "ordre": ordre + i, "signal_id": signal_id, "prospect_id": prospect_id,
         })
         premiere = premiere or (action_id, titre)
 
-    prospect_id = None
-    if doc["mode"] == "entreprises" or doc.get("categorie") in ("entrante", "bassin", "prescripteur"):
-        prospect_id = str(uuid.uuid4())
+    if prospect_id:
         await db.radar_prospects.insert_one({
             "id": prospect_id,
             "user_id": uid(),
@@ -271,6 +294,7 @@ async def ajouter_prospect(body: ProspectManuelIn) -> Prospect:
             "id": str(uuid.uuid4()), "user_id": uid(), "titre": f"Premier contact : {doc['nom']}"[:200],
             "module": "Radar", "echeance": f"{jour.day} {MOIS[jour.month - 1]}", "source": "Saisie manuelle",
             "fait": False, "priorite": False, "ordre": (dernier[0]["ordre"] + 1) if dernier else 100,
+            "prospect_id": doc["id"],
         })
     return Prospect(id=doc["id"], nom=doc["nom"], etape="nouveau", source=doc["source"], maj=doc["maj"])
 
@@ -302,7 +326,85 @@ async def changer_etape(prospect_id: str, body: EtapeIn) -> Prospect:
     await db.radar_prospects.update_one({"id": prospect_id}, {"$set": champs})
     if "signe_le" in champs:
         await _feter_objectif(doc["nom"])
+    if body.etape == "ecarte" and doc.get("etape") != "ecarte":
+        await _retirer_actions_a_faire(doc)   # RAD-18 : plus de « Premier contact » pour un prospect écarté
     return Prospect(id=prospect_id, nom=doc["nom"], etape=body.etape, source=doc.get("source", ""), maj=maj)
+
+
+async def _actions_liees(doc: dict) -> list[dict]:
+    """Actions du Plan liées au prospect : par identifiant (depuis le 20/12), sinon par signal d'origine ou par
+    les titres créés par le Radar (prospects plus anciens)."""
+    nom = doc.get("nom", "")
+    titres = {f"Premier contact : {nom}"[:200], f"Contacter {nom}", f"Relancer {nom} (J+5)", f"Relancer {nom} (J+12)"}
+    actions = await db.plan_actions.find({"user_id": uid(), "module": "Radar"}).to_list(1000)
+    out = []
+    for a in actions:
+        if a.get("prospect_id") == doc["id"] or (doc.get("signal_id") and a.get("signal_id") == doc.get("signal_id")) \
+                or (not a.get("prospect_id") and a.get("titre") in titres):
+            out.append(a)
+    return out
+
+
+async def _retirer_actions_a_faire(doc: dict) -> int:
+    """Retire du Plan les actions NON faites du prospect ; l'historique des actions faites est gardé."""
+    n = 0
+    for a in await _actions_liees(doc):
+        if not a.get("fait"):
+            await db.plan_actions.delete_one({"user_id": uid(), "id": a["id"]})
+            n += 1
+    return n
+
+
+def _fiche(doc: dict, actions: list[dict]) -> FicheProspect:
+    return FicheProspect(
+        id=doc["id"], nom=doc["nom"], etape=doc.get("etape", "nouveau"), source=doc.get("source", ""), maj=doc.get("maj", ""),
+        coordonnees=Coordonnees(**(doc.get("coordonnees") or {})), notes=doc.get("notes") or doc.get("note") or "",
+        actions=[ActionLiee(id=a["id"], titre=a.get("titre", ""), echeance=a.get("echeance", ""), fait=bool(a.get("fait")))
+                 for a in actions],
+    )
+
+
+@router.get("/prospects/{prospect_id}/fiche", response_model=FicheProspect)
+async def fiche_prospect(prospect_id: str) -> FicheProspect:
+    doc = await db.radar_prospects.find_one({"user_id": uid(), "id": prospect_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Prospect introuvable")
+    return _fiche(doc, await _actions_liees(doc))
+
+
+@router.put("/prospects/{prospect_id}/fiche", response_model=FicheProspect)
+async def modifier_fiche_prospect(prospect_id: str, body: FicheProspectIn) -> FicheProspect:
+    doc = await db.radar_prospects.find_one({"user_id": uid(), "id": prospect_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Prospect introuvable")
+    champs: dict = {"maj": _aujourdhui().isoformat()}
+    if body.nom is not None:
+        champs["nom"] = body.nom.strip()
+    if body.coordonnees is not None:
+        champs["coordonnees"] = {k: v.strip() for k, v in body.coordonnees.model_dump().items()}
+    if body.notes is not None:
+        champs["notes"] = body.notes.strip()
+    await db.radar_prospects.update_one({"user_id": uid(), "id": prospect_id}, {"$set": champs})
+    doc = {**doc, **champs}
+    return _fiche(doc, await _actions_liees(doc))
+
+
+def _meme_nom(a: str, b: str) -> bool:
+    return " ".join((a or "").split()).casefold() == " ".join((b or "").split()).casefold()
+
+
+@router.delete("/prospects/{prospect_id}", response_model=SuppressionProspectOut)
+async def supprimer_prospect(prospect_id: str, body: SuppressionProspectIn) -> SuppressionProspectOut:
+    """Suppression définitive (RAD-19). Double confirmation exigée par le serveur, pas seulement par l'écran :
+    le nom du prospect doit être retapé à l'identique. Ses actions non faites quittent le Plan."""
+    doc = await db.radar_prospects.find_one({"user_id": uid(), "id": prospect_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Prospect introuvable")
+    if not _meme_nom(body.confirmation, doc["nom"]):
+        raise HTTPException(status_code=422, detail=f"Pour confirmer, tape exactement le nom du prospect : « {doc['nom']} ».")
+    retirees = await _retirer_actions_a_faire(doc)
+    await db.radar_prospects.delete_one({"user_id": uid(), "id": prospect_id})
+    return SuppressionProspectOut(id=prospect_id, supprime=True, actions_retirees=retirees)
 
 
 async def _feter_objectif(nom: str) -> None:

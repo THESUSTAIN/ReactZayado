@@ -20,7 +20,7 @@ def test_essai_un_euro_active_solo_30_jours_et_reserve_le_fondateur(client, comp
     a = client.get("/api/abonnement", headers=h).json()
     assert a["acces"] == "actif" and a["en_essai"] is True and a["plan"] == "serenite"
     jours = (datetime.fromisoformat(a["fin"]) - datetime.now(timezone.utc)).days
-    assert 58 <= jours <= 60  # essai = 2 mois
+    assert 28 <= jours <= 30  # essai = 1 mois par défaut (décision du 20/12/2026)
     assert a["fondateur"] is True            # prix fondateur réservé pour la suite
     assert a["essai"]["disponible"] is False
     # Un seul essai par compte

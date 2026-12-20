@@ -75,6 +75,20 @@ class ProcessusIn(BaseModel):
     rythme: Literal["quotidien", "hebdomadaire", "mensuel"] = "quotidien"
 
 
+class ActionMajIn(BaseModel):
+    """PLA-06 : modifier le titre ou reporter une action (date au format AAAA-MM-JJ)."""
+
+    titre: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    echeance_le: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class ObjectifMajIn(BaseModel):
+    titre: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    cible: Optional[float] = Field(default=None, gt=0)
+    atteint: Optional[float] = Field(default=None, ge=0)
+    unite: Optional[str] = Field(default=None, min_length=1, max_length=30)
+
+
 class SupprimeOut(BaseModel):
     id: str
     supprime: bool

@@ -903,6 +903,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/admin/marketplace/builder/documents/{cle}/reinitialiser",
+  "methodes": [
+   "POST"
+  ],
+  "module": "marketplace_builder_ext"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/admin/marketplace/builder/documents/{cle}/verrou",
   "methodes": [
    "POST"
@@ -3444,6 +3452,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/copilote/pilotage/saisie",
+  "methodes": [
+   "POST"
+  ],
+  "module": "routers.pilotage"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/copilote/pilotage/vue",
   "methodes": [
    "GET"
@@ -3468,6 +3484,14 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/actions/{action_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/copilote/plan-action/objectifs",
   "methodes": [
    "POST"
@@ -3476,9 +3500,33 @@
  },
  {
   "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/objectifs/{objectif_id}",
+  "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/objectifs/{objectif_id}",
+  "methodes": [
+   "PATCH"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
   "chemin": "/api/copilote/plan-action/processus",
   "methodes": [
    "POST"
+  ],
+  "module": "routers.plan"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/plan-action/processus/{processus_id}",
+  "methodes": [
+   "DELETE"
   ],
   "module": "routers.plan"
  },
@@ -3590,7 +3638,31 @@
   "acces": "connecte",
   "chemin": "/api/copilote/radar/prospects/{prospect_id}",
   "methodes": [
+   "DELETE"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects/{prospect_id}",
+  "methodes": [
    "PATCH"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects/{prospect_id}/fiche",
+  "methodes": [
+   "GET"
+  ],
+  "module": "routers.radar"
+ },
+ {
+  "acces": "connecte",
+  "chemin": "/api/copilote/radar/prospects/{prospect_id}/fiche",
+  "methodes": [
+   "PUT"
   ],
   "module": "routers.radar"
  },

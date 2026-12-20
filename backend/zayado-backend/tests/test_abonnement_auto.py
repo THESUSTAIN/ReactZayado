@@ -84,7 +84,7 @@ def test_rappel_fin_essai_envoye_une_fois(client, compte, env, faux, monkeypatch
         envois.append((to, subject, html))
     import server
     monkeypatch.setitem(server.__dict__, "send_email", faux_mail)
-    dans_55j = datetime.now(timezone.utc) + timedelta(days=55)
+    dans_55j = datetime.now(timezone.utc) + timedelta(days=25)  # essai de 30 jours par défaut (20/12/2026) : J-5
     client.portal.call(server.tour_rappels, dans_55j)
     client.portal.call(server.tour_rappels, dans_55j)
     miens = [e for e in envois if e[0] == email]

@@ -90,7 +90,7 @@ export default function AdminNewsletters() {
             <li>Tu <b>abonnes cette adresse</b> aux newsletters des concurrents (ou tu y <b>transfères</b> les emails intéressants). Chaque email arrive automatiquement ici.</li>
             <li>L'IA <b>s'en inspire</b> et prépare un brouillon <b>original au ton Zayado</b>. Tu le <b>valides/corriges</b>, puis <b>« Pousser vers Brevo »</b> — l'envoi final se fait dans Brevo.</li>
           </ol>
-          <p className="mt-2 text-offwhite/50">Besoin de coller un contenu à la main plutôt que par email ? Dis-le-moi, j'ajoute un bouton « Importer un texte ».</p>
+          {/* CON-04 : texte de développeur retiré. */}
         </div>
       </Carte>
 

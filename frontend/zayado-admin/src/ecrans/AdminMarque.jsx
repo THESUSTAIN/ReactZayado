@@ -91,7 +91,7 @@ export default function AdminMarque() {
   return (
     <div className="space-y-5" data-testid="admin-marque">
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Building2 size={18} /> Marque & entreprise</h2>
+        <h2 className="sr-only">Marque & entreprise</h2>{/* CON-21 : le titre est déjà affiché par l'onglet */}
         <p className="mt-1 text-sm text-offwhite/60">
           Un seul endroit pour changer de nom, de logo ou de pied de page — les e-mails, l'appli et le site suivent
           immédiatement. Champ vide = valeur d'origine. Les infos juridiques (siège, SIREN…) se modifient dans

@@ -91,8 +91,7 @@ export function useNavigation() {
     if (e.cle === "equipe") return false;
     if (menusEntreprise) return Boolean(e.menuPro && menusEntreprise.includes(e.menuPro));
     if (e.cle === "foi") return contexte?.parcours_foi === true;
-    // Les agents vivent dans « Plus » (et le menu du compte), sauf dans l'espace Pro.
-    if (e.cle === "agents") return false;
+    // AUT-03 / REG-17 (tests du 10/12, retest du 19/12/2026) : « Agents IA » figure dans le menu de gauche.
     return true;
   };
   const verrouille = (e: EntreeNav) => !menusEntreprise && !!plan && !!e.module && !aDroit(plan, e.module);

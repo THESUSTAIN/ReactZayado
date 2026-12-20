@@ -3,6 +3,7 @@
   GET    /api/pilotage/vue                 l'écran complet
   POST   /api/pilotage/imports             importer un FEC, un CSV ou un Excel (base64)
   POST   /api/pilotage/imports/exemple     charger le jeu d'essai sur 6 mois
+  POST   /api/pilotage/saisie              saisir à la main les chiffres d'un mois (sans fichier, CHI-04)
   DELETE /api/pilotage/imports/{id}        retirer un import et tout ce qu'il apportait
 
 Un import écrit aussi dans `vision_finances` et la trésorerie du profil : l'accueil
@@ -27,6 +28,7 @@ from models.pilotage import (
     MoisPilotage,
     PilotageVue,
     PointMort,
+    SaisieManuelleIn,
     Tresorerie,
 )
 from models.plan import SupprimeOut
@@ -85,7 +87,8 @@ async def _tresorerie_et_source() -> tuple[float | None, str]:
     docs = await db.pilotage_imports.find({"user_id": uid()}).sort("date_import", -1).to_list(100)
     for doc in docs:
         if doc.get("tresorerie") is not None:
-            source = "comptes 512/53 du FEC" if doc.get("format") == "FEC" else f"solde du relevé « {doc.get('nom', '')} »"
+            source = ("comptes 512/53 du FEC" if doc.get("format") == "FEC" else "saisie manuelle"
+                      if doc.get("format") == "Saisie manuelle" else f"solde du relevé « {doc.get('nom', '')} »")
             return float(doc["tresorerie"]), source
     return None, "saisie du profil"
 
@@ -238,6 +241,28 @@ async def importer(body: ImportIn) -> PilotageVue:
 async def importer_exemple() -> PilotageVue:
     contenu = fec_exemple(_maintenant().date()).encode("utf-8")
     return await _enregistrer("Jeu d'essai — FEC 6 mois.txt", contenu)
+
+
+@router.post("/saisie", response_model=PilotageVue)
+async def saisie_manuelle(body: SaisieManuelleIn) -> PilotageVue:
+    """CHI-04 (tests du 10/12, retest du 19/12) : sans fichier comptable, l'utilisateur saisit son CA et ses
+    charges du mois. La saisie est rangée comme un import (« Saisie manuelle ») : même calcul, même retrait
+    possible. Une nouvelle saisie du même mois remplace la précédente. Rien n'est inventé."""
+    nom = f"Saisie manuelle — {libelle_mois(body.mois)}"
+    await db.pilotage_imports.delete_many({"user_id": uid(), "format": "Saisie manuelle", "periode_debut": body.mois})
+    seau = {"revenus": round(body.revenus, 2), "charges_fixes": round(body.charges_fixes, 2),
+            "charges_variables": round(body.charges_variables, 2), "ventes": int(body.ventes)}
+    await db.pilotage_imports.insert_one({
+        "id": str(uuid.uuid4()), "user_id": uid(), "nom": nom, "format": "Saisie manuelle", "lignes": 0,
+        "mois": {body.mois: seau}, "tresorerie": body.tresorerie, "periode_debut": body.mois, "periode_fin": body.mois,
+        "date_import": _maintenant().isoformat(timespec="seconds"),
+        "revenus": seau["revenus"], "depenses": round(seau["charges_fixes"] + seau["charges_variables"], 2),
+    })
+    cumul = await _mois_cumules()
+    await _synchroniser_accueil(cumul, await _tresorerie_importee())
+    vue = await _vue()
+    await synchroniser_objectif(vue.point_mort)
+    return vue
 
 
 @router.delete("/imports/{import_id}", response_model=SupprimeOut)

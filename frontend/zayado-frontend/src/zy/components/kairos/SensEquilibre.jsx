@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useKairos } from "@/zy/context/KairosContext";
 import { Compass, Sun, RefreshCw, Sparkles, HeartHandshake, Users, Scale, Cloud, HandHeart, Quote, ArrowUpRight, Cross } from "lucide-react";
 import { THESUSTAIN_URL } from "@/zy/components/kairos/TheSustainInfo";
+import { discuterAvecIA } from "@/zy/components/kairos/GlobalChat";
 
 // Rubrique « Sens & équilibre » : la passerelle « Sens » de l'écosystème.
 // Ton professionnel et inclusif ; une section clairement marquée
@@ -41,11 +42,15 @@ export default function SensEquilibre() {
       {/* Thèmes (neutres) */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="sens-themes">
         {THEMES.map((t) => (
-          <div key={t.titre} className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-xl transition hover:border-white/25">
+          // BIE-18 (tests du 10/12/2026) : chaque carte ouvre une réflexion guidée avec le Copilote (avant : rien au clic).
+          <button type="button" key={t.titre} onClick={() => discuterAvecIA(`Aide-moi à réfléchir au thème « ${t.titre} » : ${t.texte} Pose-moi une question à la fois.`)}
+            data-testid={`sens-theme-${t.titre}`}
+            className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 text-left backdrop-blur-xl transition hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-gold"><t.icon size={18} /></span>
             <p className="mt-3 text-[14.5px] font-semibold text-offwhite">{t.titre}</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-offwhite/60">{t.texte}</p>
-          </div>
+            <p className="mt-2 text-[12px] font-semibold text-gold">Réfléchir avec mon Copilote →</p>
+          </button>
         ))}
       </div>
 

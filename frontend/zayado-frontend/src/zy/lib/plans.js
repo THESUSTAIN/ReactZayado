@@ -57,17 +57,17 @@ export const PLANS_LANCEMENT = PLANS.filter((p) => ["reveur", "serenite", "pro"]
 // Offres affichées dans le comparatif (sans « essentielle »).
 export const PLANS_GRILLE = PLANS.filter((p) => !p.masque);
 
-// Essai « 2 mois pour 1 € » sur Solo, une fois par compte (Rêveur : 1 mois offert).
+// Essai « 1 mois pour 1 € » sur Solo, une fois par compte (Rêveur : 1 mois offert).
 // ⚠ Garder aligné avec ESSAI_PRIX / ESSAI_JOURS côté serveur (commerce_ext.py).
-// Essais (un seul par compte) : Solo 2 mois pour 1 € ; Rêveur 1 mois offert, sans carte bancaire.
-export const ESSAI = { plan: "serenite", plans: ["serenite"], prix: 1, mois: 2 };
+// Essais (un seul par compte) : Solo 1 mois pour 1 € ; Rêveur 1 mois offert, sans carte bancaire.
+export const ESSAI = { plan: "serenite", plans: ["serenite"], prix: 1, mois: 1 }; // défaut 20/12/2026, remplacé par Admin › Prix
 export const REVEUR_OFFERT = { plan: "reveur", mois: 1 };
 export const estEssai = (key) => ESSAI.plans.includes(key);
 export const essaiDispoPour = (abo, key) => !!(abo?.essai?.disponible && (abo.essai.plans || [abo.essai.plan]).includes(key));
 // « 1 mois » / « 2 mois » et « le premier mois » / « les 2 premiers mois » (plus de « les 1 premiers mois »).
 export const essaiDuree = () => `${ESSAI.mois} mois`;
 export const essaiPeriode = () => (ESSAI.mois === 1 ? "le premier mois" : `les ${ESSAI.mois} premiers mois`);
-// « 2 mois pour 1 € » : texte de l'essai Solo, toujours égal à ce qui est appliqué au paiement (ESSAI_JOURS /
+// « 1 mois pour 1 € » : texte de l'essai Solo, toujours égal à ce qui est appliqué au paiement (ESSAI_JOURS /
 // ESSAI_PRIX sur Railway, lus via GET /api/tarifs/grille). Avant, « 2 mois » était écrit en dur à 15 endroits.
 export const texteEssai = () => `${essaiDuree()} pour ${ESSAI.prix} €`;
 // Prix mensuel en vigueur d'une offre (Admin › Prix), ex. prixMensuel("reveur") → 10.

@@ -398,6 +398,10 @@ def valider_site(doc: Any) -> dict:
 
 # ═══════════════════════════════ Formats ═══════════════════════════════
 
+class ReinitialisationIn(BaseModel):
+    confirme: bool = False
+
+
 class EnregistrementIn(BaseModel):
     contenu: dict
     revision: int = Field(ge=0)
@@ -522,6 +526,9 @@ def install_marketplace_builder(g: dict) -> None:
             "cle": cle, "type": cible["type"], "nom": cible["nom"], "adresse": cible["adresse"],
             "exigences": cible["exigences"], "page": _page_info(cible["page"]),
             "existe": d is not None,
+            # Mise en page remise aux réglages d'origine (« Restauration des paramètres par défaut ») : l'éditeur
+            # repart du rendu d'origine du site, l'historique des versions reste consultable.
+            "par_defaut": d is None or (not d.brouillon and d.publie is None),
             "statut": d.statut if d else "brouillon",
             "revision": d.revision if d else 0,
             "template_id": d.template_id if d else None,
@@ -650,6 +657,27 @@ def install_marketplace_builder(g: dict) -> None:
         d.statut, d.maj_le, d.maj_par = "archive", utcnow(), u.id
         d.revision = (d.revision or 0) + 1
         await journaliser(db, u.id, "builder.archive", d.id, cle)
+        await db.commit()
+        return await _doc_json(db, cle, d, cible, u.id)
+
+    @api.post("/admin/marketplace/builder/documents/{cle}/reinitialiser")
+    async def builder_reinitialiser(cle: str, body: ReinitialisationIn, db: AsyncSession = Depends(get_db)):
+        """Restauration des paramètres par défaut (20/12/2026) : la page (clé page:… / vitrine:…) ou les
+        paramètres globaux du site (clé « site ») reviennent à leur configuration d'origine. Rien d'autre n'est
+        touché. Confirmation exigée par le serveur ; l'état précédent est gardé dans l'historique (restaurable)."""
+        u = await exiger_admin_mp(db)
+        if not body.confirme:
+            raise HTTPException(422, "Confirmez la restauration des paramètres par défaut.")
+        cle = await _normaliser(db, cle)
+        cible = await _cible(db, cle)
+        d = await _doc(db, cle)
+        if d is None or (not d.brouillon and d.publie is None):
+            return await _doc_json(db, cle, d, cible, u.id)      # déjà aux réglages d'origine
+        await _versionner(db, d, "restauration", d.brouillon or {}, u.id, "Avant restauration des paramètres par défaut")
+        d.brouillon, d.publie, d.template_id = {}, None, None
+        d.statut, d.revision = "brouillon", (d.revision or 0) + 1
+        d.maj_le, d.maj_par = utcnow(), u.id
+        await journaliser(db, u.id, "builder.reinitialisation", d.id, cle)
         await db.commit()
         return await _doc_json(db, cle, d, cible, u.id)
 

@@ -173,3 +173,16 @@ def test_compte_suspendu_n_a_pas_l_exception_admin(client, compte, admin, espace
     import maintenance_ext
     maintenance_ext._ADMINS.clear()
     assert client.get("/api/public/maintenance", headers=h).json()["applications"]["app"]["acces"] is False
+
+
+def test_images_toujours_lisibles_pendant_la_maintenance(client, compte, admin, espaces):
+    """Retest du 20/12 : Marketplace en maintenance → les images de zayado.net (/api/vendeur/images) renvoyaient 503."""
+    _regler(client, admin, "marketplace", True)
+    _regler(client, admin, "app", True)
+    for chemin in ("/api/vendeur/images/inconnue", "/api/vision/images/inconnue", "/api/medias/inconnu"):
+        for origine in ({"Referer": MP + "/product/1"}, {"Origin": APP}):
+            r = client.get(chemin, headers=origine)
+            assert r.status_code != 503, (chemin, origine, r.text)
+    # l'exception ne vaut que pour la lecture : un envoi d'image depuis l'espace fermé reste bloqué
+    _, h = compte(plan="serenite")
+    assert client.post("/api/vendeur/images", headers={**h, "Origin": MP}, files={"file": ("a.png", b"x", "image/png")}).status_code == 503

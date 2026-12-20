@@ -1,10 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   FileSpreadsheet,
   Gauge,
   MoreHorizontal,
+  PencilLine,
   Scale,
   Trash2,
   TrendingDown,
@@ -17,6 +19,7 @@ import { Carte, CarteKpi, PastilleIcone, euros } from "@/components/vision/atome
 import { GraphiqueFinances } from "@/components/vision/graphiques";
 import { BarreHaute, OngletsMobile, Rail } from "@/components/vision/chrome";
 import { EnTetePage, EtatVide, MotMain } from "@/components/vision/EnTete";
+import { SaisieChiffres } from "@/components/vision/SaisieChiffres";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +37,10 @@ export default function PilotagePage() {
   const qc = useQueryClient();
   const champFichier = useRef<HTMLInputElement>(null);
   const [lecture, setLecture] = useState(false);
+  // CHI-04 : saisie à la main ; ?saisie=1 l'ouvre directement (lien « Renseigner mon CA » de Vision, VIS-23).
+  const [params, setParams] = useSearchParams();
+  const [saisie, setSaisie] = useState(params.get("saisie") === "1");
+  useEffect(() => { if (params.get("saisie") === "1") { setSaisie(true); params.delete("saisie"); setParams(params, { replace: true }); } }, [params, setParams]);
 
   const { data, isError, isLoading } = useQuery({
     queryKey: CLE,
@@ -107,6 +114,9 @@ export default function PilotagePage() {
             <p>Il en déduit combien de clients il te faut : ce chiffre devient l'objectif de tes prospects. Rien n'est inventé, tout vient de tes écritures.</p>
           </>}
           actions={vide ? undefined : <>
+            <button type="button" onClick={() => setSaisie(true)} className="btn-secondaire" data-testid="pilotage-saisir">
+              <PencilLine className="size-4" /> Saisir à la main
+            </button>
             <button
               type="button"
               onClick={() => champFichier.current?.click()}
@@ -118,6 +128,7 @@ export default function PilotagePage() {
             </button>
           </>}
         />
+        <SaisieChiffres ouvert={saisie} onFermer={() => setSaisie(false)} />
         <input
               ref={champFichier}
               type="file"
@@ -150,7 +161,10 @@ export default function PilotagePage() {
               icone={<Upload className="size-6" />}
               titre="Tes chiffres apparaîtront ici"
               texte={<>Importe l'export de ton comptable (FEC) ou le <strong>relevé de ta banque</strong> exporté en CSV ou Excel depuis ton espace en ligne (BNP, Crédit Agricole, Société Générale, LCL, Qonto, Shine…) : colonnes <em>Date</em> et <em>Montant</em>, ou <em>Débit</em> / <em>Crédit</em>. Si le relevé a une colonne <em>Solde</em>, ta trésorerie est mise à jour. Aucun identifiant bancaire n'est demandé : seul le fichier est lu.</>}
-              action={<button type="button" onClick={() => champFichier.current?.click()} disabled={enCours} className="btn-principal" data-testid="pilotage-importer-vide"><Upload className="size-4" /> Importer mes chiffres</button>}
+              action={<>
+                <button type="button" onClick={() => champFichier.current?.click()} disabled={enCours} className="btn-principal" data-testid="pilotage-importer-vide"><Upload className="size-4" /> Importer mes chiffres</button>
+                <button type="button" onClick={() => setSaisie(true)} className="btn-secondaire" data-testid="pilotage-saisir-vide"><PencilLine className="size-4" /> Saisir mon CA à la main</button>
+              </>}
             />
           </div>
         ) : null}

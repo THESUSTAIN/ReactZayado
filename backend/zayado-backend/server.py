@@ -2494,7 +2494,7 @@ async def _copilote_bienvenue(db: AsyncSession, uid: str) -> dict:
     if not a_chiffres:
         etapes.append("Importe ton relevé bancaire ou ton FEC (page Chiffres) : je calcule combien de clients il te faut ce mois-ci.")
     if not a_zone:
-        etapes.append(f"Choisis ton département dans Clients{f' avec un mot-clé comme « {sujet[:40]} »' if sujet else ''} : "
+        etapes.append(f"Choisis ton département dans Radar{f' avec un mot-clé comme « {sujet[:40]} »' if sujet else ''} : "
                       "les entreprises qui bougent près de chez toi arrivent dans la minute.")
     etapes.append(f"Crée ton premier tunnel{f' sur « {sujet[:40]} »' if sujet else ''} en un clic : les 4 pages sont rédigées pour toi.")
     if len(etapes) < 3:
@@ -3733,7 +3733,13 @@ async def get_wheel(db: AsyncSession = Depends(get_db)):
         db.add(row)
         await db.commit()
         await db.refresh(row)
-    return {"pillars": row.pillars or [], "energie_moyenne": await _energie_moyenne(db, _uid())}
+    # VIS-04 : tant que l'utilisateur n'a rien noté, la roue montre des valeurs de départ, signalées comme telles
+    # (avant : présentées comme « LIVE »). Bien-être suit l'énergie des check-ins et n'entre pas dans la comparaison.
+    defauts = {p["name"]: p["score"] for p in WHEEL_DEFAULT}
+    actuels = {p.get("name"): p.get("score") for p in (row.pillars or [])}
+    par_defaut = bool(actuels) and all(actuels.get(n) == sc for n, sc in defauts.items() if n != "Bien-être") \
+        and set(actuels) == set(defauts)
+    return {"pillars": row.pillars or [], "energie_moyenne": await _energie_moyenne(db, _uid()), "par_defaut": par_defaut}
 
 
 class WheelIn(BaseModel):
@@ -3811,9 +3817,11 @@ async def delete_roadmap(item_id: str, db: AsyncSession = Depends(get_db)):
 
 @api.get("/vision/starter-templates")
 async def starter_templates():
-    """Modèles de départ prêts à charger dans le canvas libre."""
+    """Modèles de départ prêts à charger dans le canvas libre. VIS-20 : l'année suit le calendrier (plus de
+    « Board 2026 » figé) ; l'identifiant reste « vision-2026 » pour les liens existants."""
+    annee = datetime.now(timezone.utc).year
     return {"templates": [
-        {"id": "vision-2026", "emoji": "🌅", "label": "Vision Board 2026",
+        {"id": "vision-2026", "emoji": "🌅", "label": f"Vision Board {annee}",
          "description": "Un moodboard élégant pour clarifier tes rêves et ton cap.",
          "cards": [
             {"type": "note", "x": 300, "y": 180, "w": 220, "h": 130, "color": "#DEC2A3", "important": True,

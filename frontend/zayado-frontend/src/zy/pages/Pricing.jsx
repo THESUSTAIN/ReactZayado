@@ -83,7 +83,7 @@ export default function Pricing() {
             { q: "Comment marche l'offre Équipe ?", r: "Tu as tout Pro, et tu invites 2 personnes (associé, assistant, commercial) depuis Paramètres. Chacune reçoit son propre espace Solo : son cockpit, sa Vision, son Radar. Tu peux retirer ou remplacer quelqu'un à tout moment." },
             { q: "Qu'est-ce que le tarif fondateur ?", r: "Une offre de lancement réservée aux 100 premiers clients, jusqu'à la date indiquée. Ton tarif fondateur t'est garanti tant que tu restes abonné, même quand les prix normaux s'appliquent aux nouveaux clients." },
             { q: "Puis-je changer de palier en cours de route ?", r: "Oui : choisis la nouvelle offre sur cette page. Elle démarre dès le paiement validé, le temps qu'il te restait est converti au prorata, et l'ancien prélèvement s'arrête." },
-            { q: "Et si j'arrête ?", r: "Un clic dans Paramètres › Abonnement : plus aucun prélèvement, et tu gardes l'accès jusqu'à la fin de la période payée. Ensuite ton espace se met en pause ; tes données sont conservées et exportables, tu les retrouves en reprenant une offre." },
+            { q: "Et si j'arrête ?", r: "Un clic dans Paramètres › Offre & parrainage : plus aucun prélèvement, et tu gardes l'accès jusqu'à la fin de la période payée. Ensuite ton espace se met en pause ; tes données sont conservées et exportables, tu les retrouves en reprenant une offre." },
           ].map((f, i) => (
             <details key={i} className="glass rounded-2xl px-6 py-4" data-testid={`pricing-faq-${i}`}>
               <summary className="cursor-pointer text-sm font-semibold">{f.q}</summary>

@@ -43,7 +43,19 @@ const PASTILLE = {
 export function CercleZayado() {
   const { data } = useQuery({ queryKey: ["cercle"], queryFn: () => apiGet<CercleVue>("/copilote/cercle"), staleTime: 30_000 });
   const tunnel = useTunnelAuto();
-  if (!data) return null;
+  // ACC-01 : la place est réservée pendant le chargement (squelette) : la page ne saute plus quand la carte arrive.
+  if (!data) {
+    return (
+      <Carte haut className="mt-6 p-5 sm:p-6" testId="carte-cercle-chargement">
+        <div aria-hidden className="animate-pulse">
+          <div className="h-3 w-32 rounded bg-white/10" />
+          <div className="mt-3 h-7 w-2/3 rounded bg-white/10" />
+          <div className="mt-2 h-4 w-1/2 rounded bg-white/[0.07]" />
+          <div className="mt-6 h-16 rounded-xl bg-white/[0.05]" />
+        </div>
+      </Carte>
+    );
+  }
   const p = data.proposition;
 
   const Bouton = ({ prop, principal }: { prop: Proposition; principal?: boolean }) => {

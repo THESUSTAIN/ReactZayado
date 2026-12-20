@@ -850,3 +850,17 @@ body.theme-clair .ok-prow, .theme-creme .ok-prow { background: #FAF8F4 !importan
 
 /* Pages de l'espace Entreprise branchées sur le classeur (et leurs fenêtres en portail) : toujours en clair. */
 .esp-clair { color: #1F2A44; }
+
+/* VIS-11 (tests du 10/12/2026) : mode « Présenter » du Vision Board sans l'en-tête de la page. */
+body.zy-presentation .zy-cache-en-presentation { display: none !important; }
+
+/* ═══ Lisibilité (tests du 10/12 et retest du 19/12/2026) ═══ */
+/* REG-06 : bouton plein bleu nuit en thème clair → texte clair (la règle .text-navy-900 le rendait bleu sur bleu). */
+body.theme-clair .bg-gold.text-navy-900, body.theme-clair .bg-gold .text-navy-900 { color: #F6F5F2 !important; }
+/* REG-06 : pastille du pourcentage de profil (fond nuit) lisible en thème clair. */
+body.theme-clair .bg-\[\#1b2a4d\] { background-color: #FFFFFF !important; }
+/* REG-12, TUN-09, CON-11 : interrupteurs. Rond toujours contrasté avec le rail, rail éteint visible en thème clair. */
+[role="switch"] > span.bg-white { box-shadow: 0 1px 3px rgba(2, 8, 24, 0.35); }
+body:not(.theme-clair) [role="switch"][aria-checked="true"] > span.bg-white { background-color: #0D1F38 !important; }
+body.theme-clair [role="switch"][aria-checked="false"] { background-color: #C9D2DE !important; background-image: none !important; }
+body.theme-clair [role="switch"][aria-checked="true"] { background-color: #0D1F38 !important; background-image: linear-gradient(120deg, #0D1F38 0%, #2E4A6B 100%) !important; }

@@ -263,6 +263,8 @@ export const restaurerVersionBoard = (cle, versionId) =>
 export const fetchWheel = () => jget("/vision/wheel");
 export const saveWheel = (pillars) => jsend("/vision/wheel", "PUT", { pillars });
 export const fetchRoadmap = () => jget("/vision/roadmap");
+// Roadmap publique du cockpit (Admin › Roadmap), page /app/roadmap (AUT-13).
+export const fetchRoadmapPublique = () => jget("/roadmap");
 export const addRoadmapItem = (quarter, titre) => jsend("/vision/roadmap", "POST", { quarter, titre });
 export const patchRoadmapItem = (id, patch) => jsend(`/vision/roadmap/${id}`, "PATCH", patch);
 export const deleteRoadmapItem = (id) => jsend(`/vision/roadmap/${id}`, "DELETE");
@@ -847,4 +849,14 @@ export const simulerReprise = (corps, board = "") =>
   jsendDetail(`/reprise/simulation${board ? `?board=${encodeURIComponent(board)}` : ""}`, "POST", corps);
 export const simulerReprisePublique = (corps) => jsendDetail("/public/reprise/simulation", "POST", corps);
 export const fetchAnalyseTableau = (cle) => jget(`/vision/boards/${encodeURIComponent(cle)}/analyse`);
+// AUT-19 / ESP-02 (20/12/2026) : fonctions des pages « Testez votre projet » et du rendez-vous à 5 €, absentes ici.
+export const fetchDerniereSimulation = (board = "") => jget(`/reprise/simulation${board ? `?board=${encodeURIComponent(board)}` : ""}`);
+export const fetchSimulationPublique = (id) => jget(`/public/reprise/simulation/${encodeURIComponent(id)}`);
+export const rattacherSimulation = (id) => jsendDetail(`/reprise/simulation/${encodeURIComponent(id)}/rattacher`, "POST", {});
+export const fetchCreneauxReprise = () => jget("/reprise/creneaux");
+export const reserverRdvReprise = (creneau, simulationId, questionnaire = {}) =>
+  jsendDetail("/reprise/rdv", "POST", { creneau, simulation_id: simulationId || "", ...questionnaire });
+export const fetchRdvReprise = (id) => jget(`/reprise/rdv/${encodeURIComponent(id)}`);
+export const envoyerRapportReprise = (simulationId, email, invitationAtelier = false) =>
+  jsendDetail("/public/reprise/rapport", "POST", { simulation_id: simulationId, email, invitation_atelier: !!invitationAtelier });
 export const lancerConseilTableau = (cle, corps = {}) => jsendDetail(`/vision/boards/${encodeURIComponent(cle)}/conseil`, "POST", corps);

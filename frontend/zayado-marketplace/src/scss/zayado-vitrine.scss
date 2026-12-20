@@ -290,3 +290,47 @@ $zz-ombre: 0 18px 44px rgba(13, 31, 56, 0.12);
     .navigation .navigation__left + .navigation__right .navigation__extra li:last-child { display: none; }
     .navigation .navigation__left + .navigation__right .navigation__extra li::after { display: none; }
 }
+
+// ── Pied de page configurable (Paramètres du site, 2026-12-20) ──
+// Couleurs : variables posées par le Page Builder sur .zbp-theme, valables pour tous les modèles.
+.zbp-theme {
+    .ps-footer { background-color: var(--zbp-fond, inherit) !important; color: var(--zbp-texte, inherit); border-color: var(--zbp-bordure, inherit) !important; }
+    .ps-footer p, .ps-footer address, .ps-footer li { color: var(--zbp-texte, inherit); }
+    .ps-footer h4, .ps-footer .widget-title, .ps-footer .zbp-titre { color: var(--zbp-titres, inherit) !important; }
+    .ps-footer a { color: var(--zbp-liens, inherit) !important; }
+    .ps-footer a:hover { color: var(--zbp-liens-survol, var(--zbp-liens, inherit)) !important; }
+    .ps-footer .ps-footer__copyright, .ps-footer .ps-footer__links, .zbp-bas { border-color: var(--zbp-bordure, rgba(0, 0, 0, 0.08)) !important; }
+}
+.zbp { font-family: 'Poppins', 'Work Sans', sans-serif; padding: 56px 0 0; }
+.zbp-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.zbp-titre { font-size: 15px; font-weight: 600; margin: 0 0 14px; }
+.zbp-grille { display: grid; gap: 32px; grid-template-columns: 1.4fr repeat(auto-fit, minmax(160px, 1fr)); padding-bottom: 40px; }
+.zbp-colonne ul { list-style: none; margin: 0; padding: 0; li { margin-bottom: 8px; } a { font-size: 14px; } }
+.zbp-logo { display: inline-block; margin-bottom: 14px; img { display: block; max-width: 100%; } }
+.zbp-presentation { font-size: 14px; line-height: 1.6; max-width: 420px; margin: 0 0 14px; }
+.zbp-contact { display: flex; flex-direction: column; gap: 4px; font-style: normal; font-size: 14px; margin-bottom: 12px; }
+.zbp-bas { border-top: 1px solid rgba(0, 0, 0, 0.08); padding: 18px 15px; p { margin: 0; font-size: 13px; } }
+.zbp-liens-ligne { display: flex; flex-wrap: wrap; gap: 8px 22px; a { font-size: 14px; } }
+.zbp--centre .zbp-centre { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding-bottom: 36px;
+    .zbp-presentation { margin: 0 auto; } .zbp-liens-ligne { justify-content: center; } .zbp-contact { align-items: center; } }
+.zbp--compact { padding-top: 24px; .zbp-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; padding-bottom: 20px; }
+    .zbp-logo { margin: 0; } .zb-reseaux { margin-left: auto; } }
+.zbp--marque { padding-top: 0; .zbp-bandeau { padding: 40px 0; border-bottom: 1px solid var(--zbp-bordure, rgba(0, 0, 0, 0.08)); }
+    .zbp-bandeau__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; } .zbp-grille { padding-top: 40px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+.zbp-newsletter { max-width: 440px; }
+.zbp-newsletter__texte { font-size: 14px; margin: 0 0 12px; }
+.zbp-newsletter__form { display: flex; gap: 8px;
+    input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--zbp-bordure, #d6dbe3); background: #fff; color: #0d1f38; font-size: 14px; }
+    button { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;
+        background: var(--zbp-bouton-fond, #0d1f38); color: var(--zbp-bouton-texte, #fff); }
+    button[disabled] { opacity: 0.6; } }
+.zbp-newsletter__ok { font-weight: 500; margin: 0; }
+.zbp-newsletter__erreur { color: #b42318; font-size: 13px; margin: 8px 0 0; }
+.zbp--centre .zbp-newsletter { margin: 0 auto; }
+.zbp-newsletter-bandeau { padding: 32px 0; background-color: var(--zbp-fond, #f6f5f2); color: var(--zbp-texte, inherit);
+    .zbp-newsletter { max-width: 640px; margin: 0 auto; text-align: center; } .zbp-titre { color: var(--zbp-titres, inherit); } }
+@media (max-width: 767px) {
+    .zbp-grille, .zbp--marque .zbp-bandeau__inner { grid-template-columns: 1fr; }
+    .zbp--compact .zb-reseaux { margin-left: 0; }
+    .zbp-newsletter__form { flex-direction: column; }
+}

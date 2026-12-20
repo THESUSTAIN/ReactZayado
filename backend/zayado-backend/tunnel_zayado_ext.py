@@ -203,7 +203,8 @@ def install_tunnel_zayado(g: dict) -> None:
                 ],
             ),
             essai_solo_prix=_prix("ESSAI_PRIX", "1.00"),
-            essai_solo_jours=int(os.environ.get("ESSAI_JOURS", "60") or 60),
+            # essai réglé dans Admin › Prix (copié dans PRIX_TUNNEL par prix_ext), sinon Railway, sinon 1 mois
+            essai_solo_jours=int((g.get("PRIX_TUNNEL") or {}).get("ESSAI_JOURS") or os.environ.get("ESSAI_JOURS", "30") or 30),
             solo_prix_ensuite=_prix("TUNNEL_SOLO_PRIX", "29.00"),
             rdv_url=os.environ.get("TUNNEL_RDV_URL", "").strip(),
             guide_reprise_url=os.environ.get("REPRISE_GUIDE_URL", "").strip(),

@@ -5,8 +5,8 @@ import { prixOffre, DROITS } from "@/zayado/droits";
 // Audit du 10/12/2026 (TAR-05, TUN-02, VEN-06) : les textes de prix et d'essai lisent la grille du serveur
 // (Admin › Prix, ESSAI_* sur Railway) au lieu de montants écrits en dur. Aucun montant n'est décidé ici.
 
-test("sans grille du serveur : valeurs par défaut du code inchangées", () => {
-  expect(texteEssai()).toBe("2 mois pour 1 €");
+test("sans grille du serveur : essai par défaut 1 mois pour 1 € (décision du 20/12/2026)", () => {
+  expect(texteEssai()).toBe("1 mois pour 1 €");
   expect(prixMensuel("reveur")).toBe(15);
 });
 

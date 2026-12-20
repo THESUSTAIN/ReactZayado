@@ -57,10 +57,10 @@ export const PLANS_LANCEMENT = PLANS.filter((p) => ["reveur", "serenite", "pro"]
 // Offres affichées dans le comparatif (sans « essentielle »).
 export const PLANS_GRILLE = PLANS.filter((p) => !p.masque);
 
-// Essai « 2 mois pour 1 € » sur Solo, une fois par compte (Rêveur : 1 mois offert).
+// Essai « 1 mois pour 1 € » sur Solo, une fois par compte (Rêveur : 1 mois offert).
 // ⚠ Garder aligné avec ESSAI_PRIX / ESSAI_JOURS côté serveur (commerce_ext.py).
-// Essais (un seul par compte) : Solo 2 mois pour 1 € ; Rêveur 1 mois offert, sans carte bancaire.
-export const ESSAI = { plan: "serenite", plans: ["serenite"], prix: 1, mois: 2 };
+// Essais (un seul par compte) : Solo 1 mois pour 1 € ; Rêveur 1 mois offert, sans carte bancaire.
+export const ESSAI = { plan: "serenite", plans: ["serenite"], prix: 1, mois: 1 }; // défaut 20/12/2026, remplacé par Admin › Prix
 export const REVEUR_OFFERT = { plan: "reveur", mois: 1 };
 export const estEssai = (key) => ESSAI.plans.includes(key);
 export const essaiDispoPour = (abo, key) => !!(abo?.essai?.disponible && (abo.essai.plans || [abo.essai.plan]).includes(key));

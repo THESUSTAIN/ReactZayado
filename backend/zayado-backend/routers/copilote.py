@@ -220,6 +220,19 @@ async def _ajouter_action_plan(titre: str, module: str, echeance_iso: str, sourc
 
 # ═══════════ Radar : sources réelles + collecte BODACC ═══════════
 async def sources_par_defaut(mode: str) -> list[dict]:
+    """Sources du Radar et leur état. Les détails techniques (clé ou identifiants à fournir) ne sont montrés
+    qu'aux administrateurs ; un client lit une phrase claire (RAD-06, RAD-14)."""
+    sources = await _sources_brutes(mode)
+    if await _est_admin():
+        return sources
+    for x in sources:
+        if not x["actif"]:
+            x["detail"] = ("Pas encore disponible : la demande exprimée (volumes de recherche) arrive bientôt."
+                           if x["cle"] == "dataforseo" else "Pas encore disponible dans Zayado.")
+    return sources
+
+
+async def _sources_brutes(mode: str) -> list[dict]:
     s = await _lire()
     col = await db.radar_collecte.find_one({"user_id": uid()}) or {}
     if mode == "entreprises":
@@ -270,11 +283,19 @@ def _depuis_bodacc(r: dict, zone: str) -> dict | None:
     activite = re.sub(r"\s+", " ", etab.get("activite") or pers.get("activite") or "").strip()
     fam = r.get("familleavis")
     nature = _json(r.get("jugement")).get("nature") or ""
-    cat = ("creation" if fam == "creation" else "radiation" if fam == "radiation"
-           else ("liquidation" if "liquidation" in nature.lower() else "procedure") if fam == "collective" else "veille")
+    from routers.radar import POURQUOI_CLOTURE, est_cloture
+    n = nature.lower()
+    if fam == "collective":
+        # RAD-07 : une clôture pour insuffisance d'actif n'est ni un redressement ni une liquidation en cours.
+        cat = ("cloture" if est_cloture(nature) else "liquidation" if "liquidation" in n
+               else "procedure" if ("redressement" in n or "sauvegarde" in n) else "collective")
+    else:
+        cat = "creation" if fam == "creation" else "radiation" if fam == "radiation" else "veille"
     pourquoi = {
         "creation": "Nouvelle structure : tout est à organiser dès le premier exercice.",
         "procedure": "Redressement ou sauvegarde en cours : un accompagnement peut être utile — ou un risque.",
+        "cloture": POURQUOI_CLOTURE,
+        "collective": "Procédure collective publiée : lis l'annonce avant tout contact.",
         "liquidation": "Liquidation judiciaire en cours : actifs, clients et salariés à reprendre — prudence sur les créances.",
         "radiation": "Radiation publiée : activité arrêtée, clientèle ou fonds potentiellement disponibles.",
         "veille": "Un changement (dirigeant, siège, activité) ouvre une fenêtre pour exister.",

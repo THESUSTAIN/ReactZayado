@@ -46,8 +46,10 @@ const AccesGate = lazy(() => import("@/zy/components/kairos/AccesGate"));
 // Notifications push (abonnement automatique, clic sur une notification → bonne page) et invitation à installer l'app.
 const AutoPush = lazy(() => import("@/zy/components/kairos/AutoPush"));
 const InstallBanner = lazy(() => import("@/zy/components/kairos/InstallBanner"));
+// GÉN-05 (tests du 10/12/2026) : la visite guidée n'était montée nulle part, « Visite guidée » ne faisait rien.
+const GuidedTour = lazy(() => import("@/zy/components/kairos/GuidedTour"));
 // Pages vues par des visiteurs sans compte : jamais d'invitation à installer Zayado ni de notifications.
-const PUBLIQUES = ["/login", "/inscription", "/public", "/t/", "/legal", "/embed", "/v/", "/pricing", "/partenaires", "/connexion-externe", "/diagnostic"];
+const PUBLIQUES = ["/login", "/inscription", "/public", "/t/", "/legal", "/embed", "/v/", "/pricing", "/partenaires", "/connexion-externe", "/diagnostic", "/testez-votre-projet"];
 import { I18nProvider } from "@/zy/i18n";
 
 // Pages du projet déployé chargées à la demande (le zip complet est volumineux).
@@ -62,6 +64,10 @@ const ZY = {
   Debloquer: lazy(() => import("@/zy/pages/Debloquer")),
   MaFoi: lazy(() => import("@/zy/pages/MaFoi")),
   Agents: lazy(() => import("@/zy/pages/Agents")),
+  Roadmap: lazy(() => import("@/zy/pages/Roadmap")),
+  // AUT-19 / ESP-02 : les pages « Testez votre projet » existaient mais n'avaient pas de route (404).
+  TestezProjet: lazy(() => import("@/zy/pages/TestezProjet")),
+  TestezProjetPublic: lazy(() => import("@/zy/pages/TestezProjetPublic")),
   ChatbotB2B: lazy(() => import("@/zy/pages/ChatbotB2B")),
   Processus: lazy(() => import("@/zy/pages/Processus")),
   Collaborateur: lazy(() => import("@/zy/pages/Collaborateur")),
@@ -191,7 +197,7 @@ function GardeAcces() {
   return (
     <Suspense fallback={null}>
       <AccesGate />
-      {!publique ? <><AutoPush /><InstallBanner /></> : null}
+      {!publique ? <><AutoPush /><InstallBanner /><GuidedTour /></> : null}
     </Suspense>
   );
 }
@@ -269,7 +275,9 @@ export default function App() {
         <Route path="/app/partager" element={<Zy><ZY.Partager /></Zy>} />
         <Route path="/app/ideas" element={<Zy><ZY.Ideas /></Zy>} />
         <Route path="/app/sources" element={<Zy><ZY.Sources /></Zy>} />
-        <Route path="/app/roadmap" element={<Navigate to="/app/actions?tab=objectifs" replace />} />
+        <Route path="/app/roadmap" element={<Zy><ZY.Roadmap /></Zy>} />
+        <Route path="/app/testez-votre-projet" element={<Zy><ZY.TestezProjet /></Zy>} />
+        <Route path="/testez-votre-projet" element={<Zy publique><ZY.TestezProjetPublic /></Zy>} />
         <Route path="/app/bien-etre" element={<Zy><ZY.BienEtre /></Zy>} />
         <Route path="/app/debloquer" element={<Zy><ZY.Debloquer /></Zy>} />
         <Route path="/app/ma-foi" element={<Zy><ZY.MaFoi /></Zy>} />

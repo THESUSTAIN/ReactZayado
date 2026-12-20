@@ -284,7 +284,7 @@ export async function streamChat({ message, page, juridique = "auto", onDelta: o
       body: JSON.stringify({ message, page, langue, juridique }),
     });
     if (!resp.ok || !resp.body) {
-      onError && onError(resp.status === 402 ? "Active ton offre pour discuter avec ton Copilote (Solo : 2 mois pour 1 € · Rêveur : 1 mois offert)." : "Réponse indisponible.");
+      onError && onError(resp.status === 402 ? "Active ton offre pour discuter avec ton Copilote (Solo : 1 mois pour 1 € · Rêveur : 1 mois offert)." : "Réponse indisponible.");
       return;
     }
     const reader = resp.body.getReader();

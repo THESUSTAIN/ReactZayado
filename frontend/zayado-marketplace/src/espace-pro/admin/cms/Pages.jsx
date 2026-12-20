@@ -17,51 +17,109 @@ import { BlocSeoGeo, EditeurContenu, SEO_VIDE, Versions, agir } from './outils';
 
 const BASE = '/admin/marketplace/cms/pages';
 
+/* Pages applicatives de la vitrine (routes du site sans fiche CMS) : listées pour que l'inventaire soit complet.
+   Elles ne se modifient pas ici ; leur contenu est produit par la Marketplace. Liste tirée des routes de src/app. */
+const PAGES_APPLICATIVES = [
+    ['Recherche globale', '/recherche'], ['Recherche dans la Marketplace', '/search'], ['Rayon (catégorie)', '/category/…'],
+    ['Boutique d’un vendeur', '/store/…'], ['Devenir vendeur', '/vendor/become-a-vendor'], ['Inscription vendeur', '/vendor/onboarding'],
+    ['Connexion', '/login'], ['Connexion (compte)', '/account/login'], ['Créer un compte', '/account/register'],
+    ['Mon compte', '/account/my-account'], ['Mes informations', '/account/user-information'], ['Mes commandes', '/account/orders'],
+    ['Détail d’une commande', '/account/orders/…'], ['Paiement réussi', '/account/payment-success'], ['Mes rendez-vous', '/account/appointments'],
+    ['Messages', '/account/messages'], ['Espace client', '/espace-client'], ['Vérification de l’e-mail', '/auth/verifier-email'],
+];
+
+const sansAccents = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const TYPES = [
+    { value: 'toutes', label: 'Toutes' }, { value: 'systeme', label: 'Pages système' }, { value: 'libres', label: 'Pages libres' },
+    { value: 'vitrine', label: 'Vitrine (Page Builder)' }, { value: 'applicatives', label: 'Pages applicatives' },
+];
+
+/** Inventaire unifié : pages du CMS, pages de la vitrine (Page Builder) et pages applicatives. */
+function inventaire(cms, builder) {
+    const lignes = [];
+    for (const p of cms || []) {
+        lignes.push({
+            cle: `page:${p.id}`, id: p.id, titre: p.titre, slug: p.slug, adresse: adressePage(p), statut: p.statut, maj_le: p.maj_le,
+            famille: p.systeme ? 'systeme' : 'libres', type: p.systeme ? (p.editable ? 'Système · contenu' : 'Système · fonctionnelle') : 'Libre',
+            fiche: `/espace-admin/cms/pages/${p.id}`, builder: `page:${p.id}`, systeme: p.systeme,
+        });
+    }
+    for (const v of builder?.vitrine || []) {
+        lignes.push({
+            cle: `vitrine:${v.id}`, id: v.id, titre: v.titre, slug: v.id, adresse: v.adresse,
+            statut: v.builder_publie ? 'publie' : v.builder_statut ? 'brouillon' : 'defaut', maj_le: v.builder_maj_le,
+            famille: 'vitrine', type: 'Vitrine · Page Builder', builder: `vitrine:${v.id}`,
+        });
+    }
+    const connues = new Set(lignes.map((l) => l.adresse));
+    for (const [titre, adresse] of PAGES_APPLICATIVES) {
+        if (connues.has(adresse)) continue;
+        lignes.push({ cle: `app:${adresse}`, id: adresse, titre, slug: adresse, adresse, statut: 'publie', famille: 'applicatives', type: 'Applicative' });
+    }
+    return lignes;
+}
+
 export function ListePages() {
     const router = useRouter();
     const { donnees, erreur } = useApi(BASE);
+    const { donnees: builder } = useApi('/admin/marketplace/builder/pages');
     const [filtre, setFiltre] = useState('toutes');
-    const items = useMemo(
-        () => (donnees?.items || []).filter((p) => filtre === 'toutes' || (filtre === 'systeme' ? p.systeme : !p.systeme)),
-        [donnees, filtre],
-    );
+    const [recherche, setRecherche] = useState('');
+    // Pagination contrôlée : le nombre de lignes choisi (10, 20, 50, 100) est réellement appliqué.
+    const [pagination, setPagination] = useState({ current: 1, pageSize: 20 });
+    const toutes = useMemo(() => (donnees ? inventaire(donnees.items, builder || null) : []), [donnees, builder]);
+    const items = useMemo(() => {
+        const q = sansAccents(recherche.trim());
+        return toutes.filter((p) => (filtre === 'toutes' || p.famille === filtre)
+            && (!q || [p.titre, p.slug, p.adresse].some((x) => sansAccents(x).includes(q))));
+    }, [toutes, filtre, recherche]);
+    // Recherche ou filtre modifié : retour à la première page (sinon une page vide pouvait masquer les résultats).
+    useEffect(() => setPagination((pg) => ({ ...pg, current: 1 })), [filtre, recherche]);
+
     return (
         <div data-testid="admin-cms-pages">
-            <EnTete titre="Pages" description="Pages de la vitrine : pages système et pages libres">
+            <EnTete titre="Pages" description="Toutes les pages du site : système, libres, vitrine (Page Builder) et applicatives">
                 <Button type="primary" onClick={() => router.push('/espace-admin/cms/pages/nouvelle')} data-testid="page-nouvelle">
                     <i className="icon-plus" /> Nouvelle page
                 </Button>
             </EnTete>
             <Carte>
-                <div className="ps-section__header">
-                    <Segmented value={filtre} onChange={setFiltre} data-testid="filtre-pages"
-                        options={[{ value: 'toutes', label: 'Toutes' }, { value: 'systeme', label: 'Pages système' }, { value: 'libres', label: 'Pages libres' }]} />
+                <div className="ps-section__header" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                    <Input.Search allowClear value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher par nom, titre ou adresse"
+                        style={{ maxWidth: 360 }} data-testid="pages-recherche" aria-label="Rechercher une page" />
+                    <Segmented value={filtre} onChange={setFiltre} data-testid="filtre-pages" options={TYPES} />
+                    <span style={{ marginLeft: 'auto', opacity: 0.7 }} data-testid="pages-compte">{items.length} page{items.length > 1 ? 's' : ''} sur {toutes.length}</span>
                 </div>
                 {donnees === null ? <Spin /> : null}
                 {donnees === false ? <p className="zy-admin-vide">{erreur}</p> : null}
                 {donnees ? (
-                    <Table rowKey="id" dataSource={items} pagination={{ pageSize: 50, hideOnSinglePage: true }} scroll={{ x: 760 }} locale={{ emptyText: 'Aucune page.' }}
+                    <Table rowKey="cle" dataSource={items} scroll={{ x: 820 }} locale={{ emptyText: recherche ? 'Aucune page ne correspond à la recherche.' : 'Aucune page.' }}
+                        pagination={{
+                            ...pagination, total: items.length, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'],
+                            showTotal: (t, [a, b]) => `${a}–${b} sur ${t}`, locale: { items_per_page: '/ page' },
+                            onChange: (current, pageSize) => setPagination((pg) => ({ current: pageSize !== pg.pageSize ? 1 : current, pageSize })),
+                        }}
                         columns={[
                             {
-                                title: 'Titre', dataIndex: 'titre', render: (t, p) => (
-                                    <Link href={`/espace-admin/cms/pages/${p.id}`} data-testid="page-lien">
-                                        {p.systeme ? <i className="icon-lock" title="Page système" style={{ marginRight: 6 }} /> : null}
-                                        <strong>{t}</strong>
-                                    </Link>
+                                title: 'Titre', dataIndex: 'titre', sorter: (a, b) => sansAccents(a.titre).localeCompare(sansAccents(b.titre)), render: (t, p) => (
+                                    p.fiche ? (
+                                        <Link href={p.fiche} data-testid="page-lien">
+                                            {p.systeme ? <i className="icon-lock" title="Page système" style={{ marginRight: 6 }} /> : null}
+                                            <strong>{t}</strong>
+                                        </Link>
+                                    ) : <strong>{t}</strong>
                                 ),
                             },
-                            { title: 'Adresse', render: (_, p) => <a href={adressePage(p)} target="_blank" rel="noreferrer">{adressePage(p)}</a> },
-                            { title: 'Type', render: (_, p) => (p.systeme ? (p.editable ? 'Système · contenu' : 'Système · fonctionnelle') : 'Libre') },
-                            { title: 'Statut', dataIndex: 'statut', render: (s) => <Badge statut={s} /> },
-                            { title: 'Modifiée le', dataIndex: 'maj_le', render: (d) => date(d, true) },
+                            { title: 'Adresse', dataIndex: 'adresse', render: (a) => (a.includes('…') ? <code>{a}</code> : <a href={a} target="_blank" rel="noreferrer">{a}</a>) },
+                            { title: 'Type', dataIndex: 'type' },
+                            { title: 'Statut', dataIndex: 'statut', render: (s) => (s === 'defaut' ? <span>Mise en page d’origine</span> : <Badge statut={s} />) },
+                            { title: 'Modifiée le', dataIndex: 'maj_le', render: (d) => (d ? date(d, true) : '—') },
                             {
-                                // Seul ajout du Page Builder à la rubrique Pages : il ouvre l'éditeur visuel sur la même page
-                                // (même identifiant), sans rien changer aux données gérées ici.
-                                title: 'Actions', key: 'actions', fixed: 'right', render: (_, p) => (
-                                    <Link href={`/page-builder?cle=${encodeURIComponent(`page:${p.id}`)}`} className="ps-btn ps-btn--sm zy-btn-builder" data-testid={`page-builder-${p.slug}`}>
+                                title: 'Actions', key: 'actions', fixed: 'right', render: (_, p) => (p.builder ? (
+                                    <Link href={`/page-builder?cle=${encodeURIComponent(p.builder)}`} className="ps-btn ps-btn--sm zy-btn-builder" data-testid={`page-builder-${p.slug}`}>
                                         <i className="icon-pencil-ruler" /> Éditer avec Page Builder
                                     </Link>
-                                ),
+                                ) : <span style={{ opacity: 0.6 }}>Contenu produit par la Marketplace</span>),
                             },
                         ]} />
                 ) : null}

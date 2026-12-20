@@ -12,7 +12,7 @@ def test_pages_vitrine_zayado_et_marketplace(client, admin_mp):  # noqa: F811
     assert vitrine["zayado"]["adresse"] == "/" and vitrine["accueil"]["adresse"] == "/marketplace"
 
 
-def test_sections_zayado_acceptees_et_publiees(client, admin_mp):  # noqa: F811
+def test_sections_zayado_acceptees_et_publiees(client, admin_mp, documents_propres):  # noqa: F811
     _, h = admin_mp
     contenu = _doc(
         _w("h", "zayado-hero", contenu={"titre": "La maison des entrepreneurs", "image": "/static/img/a.jpg",
@@ -99,3 +99,73 @@ def test_modele_accueil_zayado_publiable_et_honnete():
     # séjours : jamais présentés comme disponibles, aucun prix
     assert "Bientôt" in src and "Sur demande" in src
     assert not re.search(r"\d+\s?€", src)
+
+
+# ── Restauration des paramètres par défaut et pied de page configurable (20/12/2026) ──
+CLES_TOUCHEES = ("site", "vitrine:zayado", "vitrine:accueil")
+
+
+@pytest.fixture
+def documents_propres(client):
+    """Ces tests publient des documents partagés (site, accueils) : ils sont retirés ensuite, pour ne pas changer
+    l'état attendu par les autres tests du Page Builder."""
+    yield
+
+    async def _nettoyer():
+        from sqlalchemy import delete, select
+        from services_partages.socle.db import async_session
+        from marketplace_builder_ext import BuilderDocument, BuilderVersion
+        async with async_session() as db:
+            ids = [d.id for d in (await db.execute(select(BuilderDocument).where(BuilderDocument.cle.in_(CLES_TOUCHEES)))).scalars()]
+            if ids:
+                await db.execute(delete(BuilderVersion).where(BuilderVersion.document_id.in_(ids)))
+                await db.execute(delete(BuilderDocument).where(BuilderDocument.id.in_(ids)))
+                await db.commit()
+    client.portal.call(_nettoyer)
+
+
+def _publier(client, h, cle, contenu):
+    d = client.put(f"{B}/documents/{cle}", headers=h, json={"contenu": contenu, "revision": 0, "forcer": True})
+    assert d.status_code == 200, d.text
+    r = client.post(f"{B}/documents/{cle}/publier", headers=h, json={"revision": d.json()["revision"]})
+    assert r.status_code == 200, r.text
+
+
+def test_pied_de_page_configurable_enregistre(client, admin_mp, documents_propres):  # noqa: F811
+    _, h = admin_mp
+    pied = {"afficher": True, "modele": "colonnes", "logo": "/static/img/zayado-logo.png", "logo_largeur": 140,
+            "couleur_fond": "#0D1F38", "couleur_liens": "#DEC2A3", "newsletter_actif": True, "newsletter_titre": "Restez informé",
+            "menus": [{"niveau": "titre", "texte": "Services"}, {"niveau": "lien", "texte": "VisionAct", "lien": "/visionact"}]}
+    _publier(client, h, "site", {"pied": pied})
+    lu = client.get("/api/cms/builder/site").json()["contenu"]["pied"]
+    assert lu["modele"] == "colonnes" and lu["menus"][1]["lien"] == "/visionact" and lu["newsletter_actif"] is True
+    # un logo en javascript: est refusé par la validation générique
+    r = client.put(f"{B}/documents/site", headers=h, json={"contenu": {"pied": {"logo": "javascript:alert(1)"}}, "revision": 0, "forcer": True})
+    assert r.status_code == 422
+
+
+def test_restauration_page_seule_puis_site(client, admin_mp, documents_propres):  # noqa: F811
+    _, h = admin_mp
+    _publier(client, h, "vitrine:zayado", _doc(_w("h", "zayado-hero", contenu={"titre": "Ma page"})))
+    _publier(client, h, "vitrine:accueil", _doc(_w("t", "titre", contenu={"texte": "Autre page"})))
+    _publier(client, h, "site", {"pied": {"modele": "compact"}})
+    # confirmation exigée par le serveur
+    assert client.post(f"{B}/documents/vitrine:zayado/reinitialiser", headers=h, json={}).status_code == 422
+    r = client.post(f"{B}/documents/vitrine:zayado/reinitialiser", headers=h, json={"confirme": True})
+    assert r.status_code == 200 and r.json()["par_defaut"] is True and r.json()["publie"] is False
+    assert client.get("/api/cms/builder/rendu", params={"cle": "vitrine:zayado"}).status_code == 404   # rendu d'origine
+    # les autres pages et les paramètres du site ne bougent pas
+    assert client.get("/api/cms/builder/rendu", params={"cle": "vitrine:accueil"}).status_code == 200
+    assert client.get("/api/cms/builder/site").json()["contenu"]["pied"]["modele"] == "compact"
+    # l'état précédent reste dans l'historique
+    versions = client.get(f"{B}/documents/vitrine:zayado/versions", headers=h).json()["items"]
+    assert any("Avant restauration" in v["note"] for v in versions)
+    # paramètres du site
+    assert client.post(f"{B}/documents/site/reinitialiser", headers=h, json={"confirme": True}).status_code == 200
+    assert client.get("/api/cms/builder/site").json()["contenu"] is None
+    assert client.get("/api/cms/builder/rendu", params={"cle": "vitrine:accueil"}).status_code == 200
+
+
+def test_restauration_reservee_aux_admins(client, compte):
+    _, h = compte(plan="serenite")
+    assert client.post(f"{B}/documents/site/reinitialiser", headers=h, json={"confirme": True}).status_code in (401, 403)

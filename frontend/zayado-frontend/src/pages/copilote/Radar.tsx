@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ApiError, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { VerifEntreprise } from "@/components/vision/VerifEntreprise";
+import { FicheProspect } from "@/components/vision/FicheProspect";
 import { Carte, PastilleIcone } from "@/components/vision/atomes";
 import { BarreHaute, OngletsClients, OngletsMobile, Rail } from "@/components/vision/chrome";
 import { BoutonReglages, EnTetePage, EtatVide, MotMain, SectionReglage, ouvrirReglages } from "@/components/vision/EnTete";
@@ -37,6 +38,8 @@ export default function RadarPage() {
   const [mode, setMode] = useState<ModeRadar>("entreprises");
   const [categories, setCategories] = useState<string[]>([]);
   const [fraisSeulement, setFraisSeulement] = useState(false);
+  const [nbVisibles, setNbVisibles] = useState(10);          // RAD-12 : 10 cartes, puis « Voir plus »
+  const [ficheOuverte, setFicheOuverte] = useState<string | null>(null);  // RAD-19
 
   const { data, isError } = useQuery({
     queryKey: cle(mode),
@@ -126,6 +129,11 @@ export default function RadarPage() {
     return true;
   });
 
+  // RAD-10 / RAD-11 : un filtre n'apparaît que s'il a au moins un signal (pas de filtre qui ne peut rien rendre).
+  const categoriesPresentes = new Set((data?.signaux ?? []).map((s) => s.categorie));
+  const filtresUtiles = Object.entries(CATEGORIES_ENTREPRISES).filter(([c]) => categoriesPresentes.has(c));
+  const signauxVisibles = mode === "particuliers" ? signaux : signaux.slice(0, nbVisibles);
+
   const bascule = (c: string) =>
     setCategories((liste) => (liste.includes(c) ? liste.filter((x) => x !== c) : [...liste, c]));
 
@@ -150,7 +158,7 @@ export default function RadarPage() {
           aide={
             <>
               <p>Chaque jour, Zayado lit les registres officiels (BODACC, créations, changements, reprises) dans ton département et avec tes mots-clés.</p>
-              <p>Tu choisis : <strong>Prendre</strong> crée le prospect et une action datée dans ton Plan. Rien n'est envoyé à ta place, aucun score n'est inventé, et la source est sur chaque carte.</p>
+              <p>Tu choisis : <strong>Ajouter à mes prospects</strong> crée le prospect et une action datée dans ton Plan. Rien n'est envoyé à ta place, aucun score n'est inventé, et la source est sur chaque carte.</p>
             </>
           }
           actions={
@@ -234,7 +242,7 @@ export default function RadarPage() {
               {data && data.reglages.clientele === "les_deux" ? <span className="mx-1 h-5 w-px shrink-0 bg-white/15" /> : null}
               {mode === "entreprises" && (data?.signaux.length ?? 0) > 0 ? (
                 <>
-                  {Object.entries(CATEGORIES_ENTREPRISES).map(([c, libelle]) => (
+                  {filtresUtiles.map(([c, libelle]) => (
                     <button key={c} type="button" onClick={() => bascule(c)} aria-pressed={categories.includes(c)} className="puce-filtre" data-testid={`radar-filtre-${c}`}>{libelle}</button>
                   ))}
                   {(data?.signaux.length ?? 0) > 0 ? <button type="button" onClick={() => setFraisSeulement((v) => !v)} aria-pressed={fraisSeulement} className="puce-filtre" data-testid="radar-filtre-frais">Moins d'un mois</button> : null}
@@ -261,10 +269,15 @@ export default function RadarPage() {
                     </section>
                   );
                 })
-              : signaux.map((s) => (
+              : signauxVisibles.map((s) => (
                   <CarteSignal key={s.id} signal={s} enCours={enCours} onPrendre={() => prendre.mutate(s.id)}
                     onEcarter={() => ecarterConfirme(s.id)} onOpposition={() => oppositionConfirmee(s.cible)} />
                 ))}
+            {mode === "entreprises" && signaux.length > nbVisibles ? (
+              <button type="button" onClick={() => setNbVisibles((n) => n + 10)} className="btn-secondaire self-center" data-testid="radar-voir-plus">
+                Voir plus ({signaux.length - nbVisibles} restant{signaux.length - nbVisibles > 1 ? "s" : ""})
+              </button>
+            ) : null}
 
             {data && signaux.length === 0 ? (
               <EtatVide
@@ -304,6 +317,15 @@ export default function RadarPage() {
                 <p className="etiquette-carte">Tes prospects</p>
                 <button type="button" onClick={() => setSaisieOuverte(true)} className="text-xs font-medium text-[#a8b6d1] hover:text-[#F4EFE6]" data-testid="radar-ajout-prospect">+ Ajouter</button>
               </div>
+              {saisieOuverte && signaux.length > 0 ? (
+                <form className="mt-3 flex gap-2" data-testid="radar-form-prospect-colonne"
+                  onSubmit={(e) => { e.preventDefault(); if (nouveauProspect.trim().length >= 2) saisirProspect.mutate(nouveauProspect.trim()); }}>
+                  <input autoFocus value={nouveauProspect} onChange={(e) => setNouveauProspect(e.target.value)} placeholder="Nom de l'entreprise ou de la personne"
+                    aria-label="Nom du prospect"
+                    className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.06] px-3 py-2 text-sm outline-none placeholder:text-[#7f90b0] focus:border-[#F4EFE6]/60" />
+                  <button type="submit" disabled={saisirProspect.isPending || nouveauProspect.trim().length < 2} className="btn-principal !min-h-9 !px-3 !text-sm">Ajouter</button>
+                </form>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-1.5" data-testid="radar-pipeline">
                 {(data?.pipeline ?? []).map((e) => (
                   <span key={e.cle} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-[#a8b6d1]" data-testid={`radar-etape-${e.cle}`}>
@@ -314,10 +336,11 @@ export default function RadarPage() {
               <ul className="mt-3">
                 {(data?.prospects ?? []).map((p) => (
                   <li key={p.id} className="flex items-center gap-2 border-t border-white/[0.07] py-2.5" data-testid={`radar-prospect-${p.id}`}>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm">{p.nom}</p>
+                    <button type="button" onClick={() => setFicheOuverte(p.id)} className="min-w-0 flex-1 text-left hover:text-[#F4EFE6]"
+                      data-testid={`radar-prospect-ouvrir-${p.id}`} title="Ouvrir la fiche">
+                      <p className="truncate text-sm underline-offset-4 hover:underline">{p.nom}</p>
                       <p className="truncate text-xs text-[#9fb0cf]">{p.source}</p>
-                    </div>
+                    </button>
                     <select value={p.etape} onChange={(ev) => etape.mutate({ id: p.id, etape: ev.target.value as Prospect["etape"] })}
                       data-testid={`radar-prospect-etape-${p.id}`} aria-label={`Étape de ${p.nom}`}
                       className="w-[118px] shrink-0 rounded-lg border border-white/10 bg-[#16244a] px-2 py-1.5 text-xs outline-none focus:border-[#F4EFE6]">
@@ -335,6 +358,7 @@ export default function RadarPage() {
 
         {/* Outil à part : vérifier une entreprise avant de l'appeler */}
         <VerifEntreprise />
+        <FicheProspect id={ficheOuverte} onFermer={() => setFicheOuverte(null)} />
       </div>
     </div>
   );
@@ -512,9 +536,16 @@ function CollecteRadar({ zone, mots, onFait }: { zone: string; mots: string[]; o
     onSuccess: () => { toast.success("Réglages enregistrés"); onFait(); },
     onError: () => toast.error("Réglages non enregistrés"),
   });
+  // RAD-04 : « Chercher maintenant » enregistre d'abord le département et les mots saisis (avant : erreur 422
+  // « Indiquez un département » si l'on n'avait pas cliqué sur « Enregistrer »).
   const collecter = useMutation({
-    mutationFn: () => apiPost<{ nouveaux: number; erreurs: string[] }>("/copilote/radar/collecter?mode=entreprises"),
-    onSuccess: (r) => { toast.success(`${r.nouveaux} nouveau(x) signal(aux) BODACC`); onFait(); },
+    mutationFn: async () => {
+      if (z.trim() !== zone.trim() || m.trim() !== mots.join(", ")) {
+        await apiPut<unknown>("/copilote/radar/reglages", { zone: z.trim(), mots_cles: m.split(",").map((x) => x.trim()).filter(Boolean) });
+      }
+      return apiPost<{ nouveaux: number; erreurs: string[] }>("/copilote/radar/collecter?mode=entreprises");
+    },
+    onSuccess: (r) => { toast.success(r.nouveaux ? `${r.nouveaux} nouveau${r.nouveaux > 1 ? "x" : ""} signal${r.nouveaux > 1 ? "aux" : ""} BODACC` : "Aucun nouveau signal aujourd'hui"); onFait(); },
     onError: (e) => toast.error(e instanceof ApiError && typeof (e.body as { detail?: unknown })?.detail === "string" ? String((e.body as { detail: string }).detail) : "Collecte impossible"),
   });
   const champ = "min-w-0 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm outline-none placeholder:text-[#7f90b0] focus:border-[#dec2a3]/60";

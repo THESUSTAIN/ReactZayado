@@ -166,7 +166,7 @@ export default function MissionsAgent({ agent }) {
           <ul className="mt-2 space-y-1.5">
             {(caps?.outils || []).map((o) => { const [I] = OUTIL[o.nom] || [Check]; return <li key={o.nom} className="flex gap-2 text-[13px] text-white/80"><I size={14} className="mt-0.5 shrink-0" style={{ color: GOLD }} />{o.description}{o.validation && <span className="text-gold"> (avec ton accord)</span>}</li>; })}
           </ul>
-          {caps && <p className="mt-3 text-[12px] text-white/55">{caps.navigateur ? "Navigateur actif : il ouvre les sites comme toi (pages dynamiques comprises) et en garde une capture." : "Lecture des pages en mode simple (le navigateur complet n'est pas activé sur ce serveur)."} {caps.max_etapes} étapes au plus par mission.</p>}
+          {caps && <p className="mt-3 text-[12px] text-white/55">{caps.navigateur ? "Navigateur actif : il ouvre les sites comme toi (pages dynamiques comprises) et en garde une capture." : "Il lit les pages web en mode simple (texte des pages)."} {caps.max_etapes} étapes au plus par mission.</p>}
         </div>
         {liste.length > 0 && (
           <div className={carte}>

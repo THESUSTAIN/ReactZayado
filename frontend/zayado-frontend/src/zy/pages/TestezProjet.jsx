@@ -33,7 +33,7 @@ export default function TestezProjet() {
     <div className="min-h-screen">
       <Sidebar />
       <div className="lg:pl-[96px]">
-        <Header title="Testez votre projet de reprise" subtitle="Vos chiffres, un plan indicatif, puis 20 minutes avec Marie-Esther" />
+        <Header />
         <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6" data-testid="testez-projet">
           <h1 className="mb-1 font-display text-2xl font-normal">Testez votre projet de reprise</h1>
           <p className="mb-6 text-[14px] text-offwhite/65">Vos chiffres, un plan indicatif sans apport, puis, si vous le souhaitez, 20 minutes avec <span className="whitespace-nowrap">Marie-Esther</span>.</p>

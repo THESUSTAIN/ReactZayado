@@ -14,6 +14,7 @@ import HeaderDefault from '~/components/shared/headers/HeaderDefault';
 import HeaderMobile from '~/components/shared/headers/HeaderMobile';
 import FooterFullwidth from '~/components/shared/footers/FooterFullwidth';
 import FooterDefault from '~/components/shared/footers/FooterDefault';
+import { PiedDuSite } from '~/components/shared/footers/PiedConfigurable';
 import RenduPage from '../rendu/Rendu';
 import { BarreAnnonce, PiedMinimal, SiteForce } from '../rendu/Site';
 import { LARGEURS_APERCU } from '../noyau/css';
@@ -151,7 +152,6 @@ export default function BuilderCanvas({ doc, contexte, site, afficherSite = true
     }, []);
 
     const page = doc?.settings || {};
-    const Pied = PIEDS[site?.pied?.modele] || FooterFullwidth;
     const contenu = (
         <SiteForce reglages={site}>
             <div className={`zbe-contenu${apercu ? ' zbe-contenu--apercu' : ''}`} onClick={() => (apercu ? null : ed.selectionner(null))} data-appareil={ed.appareil}>
@@ -166,7 +166,7 @@ export default function BuilderCanvas({ doc, contexte, site, afficherSite = true
                     <RenduMemo doc={doc} contexte={contexte} enveloppes={apercu ? null : ENVELOPPES} />
                 </main>
                 {afficherSite && !page.masquer_pied ? (
-                    <CadreSite zone="pied" ouvrirSite={apercu ? null : ouvrirSite}><Pied /></CadreSite>
+                    <CadreSite zone="pied" ouvrirSite={apercu ? null : ouvrirSite}><PiedDuSite parDefaut={<FooterFullwidth />} modelesOrigine={PIEDS} /></CadreSite>
                 ) : null}
                 <IndicateurDepot doc={racine?.ownerDocument} cibleDepot={ed.cibleDepot} horizontal={ed.horizontal} />
             </div>

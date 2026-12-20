@@ -117,6 +117,52 @@ class EtapeIn(BaseModel):
     etape: EtapePipeline
 
 
+class Coordonnees(BaseModel):
+    """Coordonnées saisies par l'utilisateur sur la fiche prospect (RAD-19). Rien n'est deviné ni enrichi."""
+
+    contact: str = Field(default="", max_length=160)
+    email: str = Field(default="", max_length=200)
+    telephone: str = Field(default="", max_length=40)
+    site: str = Field(default="", max_length=300)
+    adresse: str = Field(default="", max_length=300)
+
+
+class ActionLiee(BaseModel):
+    id: str
+    titre: str
+    echeance: str = ""
+    fait: bool = False
+
+
+class FicheProspect(BaseModel):
+    id: str
+    nom: str
+    etape: EtapePipeline
+    source: str
+    maj: str
+    coordonnees: Coordonnees = Field(default_factory=Coordonnees)
+    notes: str = ""
+    actions: List[ActionLiee] = Field(default_factory=list)
+
+
+class FicheProspectIn(BaseModel):
+    nom: Optional[str] = Field(default=None, min_length=2, max_length=160)
+    coordonnees: Optional[Coordonnees] = None
+    notes: Optional[str] = Field(default=None, max_length=4000)
+
+
+class SuppressionProspectIn(BaseModel):
+    """Double confirmation : l'utilisateur retape le nom exact du prospect (vérifié par le serveur)."""
+
+    confirmation: str = Field(min_length=1, max_length=160)
+
+
+class SuppressionProspectOut(BaseModel):
+    id: str
+    supprime: bool
+    actions_retirees: int
+
+
 class ReglagesIn(BaseModel):
     clientele: Optional[Literal["entreprises", "particuliers", "les_deux"]] = None
     zone: Optional[str] = None

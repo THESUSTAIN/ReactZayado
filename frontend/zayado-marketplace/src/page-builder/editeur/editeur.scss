@@ -284,3 +284,16 @@ body.zbe-iframe { margin: 0; background: #fff; }
 // Les tiroirs de la vitrine (menu mobile Martfury) sont forcés à z-index 9999 : ceux de l'éditeur restent au niveau
 // des fenêtres antd, pour que confirmations, listes et comparaisons s'affichent au-dessus.
 .ant-drawer.zbe-drawer { z-index: 1000 !important; }
+
+// Pied de page : modèles prêts à l'emploi (Paramètres du site, 2026-12-20)
+.zbe-presets-pied { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+.zbe-preset-pied {
+    display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 8px;
+    background: #fff; font-size: 12px; text-align: left; cursor: pointer;
+    &:hover, &.is-actif { border-color: #0d1f38; box-shadow: 0 0 0 1px #0d1f38; }
+}
+.zbe-preset-pied__apercu {
+    display: flex; gap: 4px; align-items: flex-end; height: 34px; padding: 6px; border: 1px solid; border-radius: 6px;
+    i { display: block; flex: 1; height: 6px; border-radius: 3px; }
+    i:nth-child(2) { height: 10px; } i:nth-child(3) { height: 14px; flex: 0 0 22px; }
+}

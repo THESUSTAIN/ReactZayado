@@ -54,7 +54,8 @@ export const apiPost = <T>(path: string, body?: JsonBody) => request<T>("POST", 
 export const apiPut = <T>(path: string, body?: JsonBody) => request<T>("PUT", path, body ?? null);
 export const apiPatch = <T>(path: string, body?: JsonBody) =>
   request<T>("PATCH", path, body ?? null);
-export const apiDelete = <T>(path: string) => request<T>("DELETE", path);
+// Corps facultatif : certaines suppressions exigent une confirmation (ex. nom retapé, fiche prospect du Radar).
+export const apiDelete = <T>(path: string, body?: JsonBody) => request<T>("DELETE", path, body);
 
 // Multipart upload (file imports). Same error contract as request().
 export async function apiUpload<T>(path: string, form: FormData): Promise<T> {

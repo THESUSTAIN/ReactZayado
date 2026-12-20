@@ -14,7 +14,7 @@ export function CarrouselBoard({ board, className = "" }: { board: Board; classN
   // Sans image : une carte normale qui invite à commencer (pas de voile sombre sur du vide).
   if (total === 0) {
     return (
-      <Carte haut className={`flex flex-col justify-end p-5 sm:p-6 ${className}`} testId="carte-vision-board">
+      <Carte haut className={`flex flex-col justify-start p-5 sm:p-6 ${className}`} testId="carte-vision-board">{/* ACC-07 : texte puis bouton */}
         <p className="etiquette-carte"><Sparkles /> Ta vision</p>
         {board.citation?.trim() ? (
           <blockquote className="mt-2 text-xl font-semibold leading-snug" data-testid="citation-vision">« {board.citation} »</blockquote>

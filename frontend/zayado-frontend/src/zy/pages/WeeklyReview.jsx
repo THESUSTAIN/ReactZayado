@@ -192,7 +192,8 @@ export default function WeeklyReview() {
                         {t("common.next")} <ArrowRight size={13} />
                       </button>
                     ) : (
-                      <button onClick={runSynthesis} disabled={busy} data-testid="review-synthesis"
+                      <button onClick={runSynthesis} disabled={busy || !STEPS.some((s) => (answers[s] || "").trim())} data-testid="review-synthesis"
+                        title={STEPS.some((s) => (answers[s] || "").trim()) ? undefined : "Réponds à au moins une question pour demander la synthèse"}
                         className="flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-xs font-bold text-navy-900 transition hover:opacity-90 disabled:opacity-50">
                         {busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
                         {busy ? t("review.synthesizing") : t("review.synth")}

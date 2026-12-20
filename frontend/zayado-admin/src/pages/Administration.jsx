@@ -235,7 +235,7 @@ function DemandesCollaborateur() {
       {donnees.demandes.map((d) => (
         <Carte key={d.id}>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-offwhite/50">
-            <span>{d.created_at ? new Date(d.created_at).toLocaleString("fr-FR") : ""} · {d.email || "compte inconnu"}{d.contact && d.contact !== d.email ? ` · répondre à ${d.contact}` : ""}</span>
+            <span>{d.created_at ? new Date(d.created_at).toLocaleString("fr-FR") : ""} · {d.email || (d.contact ? `contact : ${d.contact}` : d.user_id ? `compte supprimé (id ${String(d.user_id).slice(0, 8)}…)` : "envoyée sans compte")}{d.contact && d.contact !== d.email ? ` · répondre à ${d.contact}` : ""}</span>
             <select value={d.statut} onChange={(e) => maj(d, { statut: e.target.value, prevenir: false }, "Statut mis à jour")}
               className={`rounded-lg border border-white/15 bg-navy-800 px-2 py-1 text-xs ${d.statut === "nouvelle" ? "text-amber-200" : d.statut === "traitee" ? "text-emerald-300" : "text-gold"}`}>
               {Object.entries(STATUTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

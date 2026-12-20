@@ -47,6 +47,8 @@ export default function AdminPrix() {
   const [plancher, setPlancher] = useState("");
   const [tunnel, setTunnel] = useState({});
   const [services, setServices] = useState([]);
+  const [essaiJours, setEssaiJours] = useState("");
+  const [essaiPrix, setEssaiPrix] = useState("");
   const [shopify, setShopify] = useState(false);
   const fonctions = useFonctionnalites();   // MARKETPLACE_ACTIVE_Shopify=false : rien de Shopify n'est affiché
   const [envoi, setEnvoi] = useState(false);
@@ -59,6 +61,8 @@ export default function AdminPrix() {
     setPlancher(d.entreprise_plancher ?? "");
     setTunnel(Object.fromEntries((d.tunnel || []).map((t) => [t.cle, t.prix])));
     setServices((d.services || []).map((s) => ({ ...s })));
+    setEssaiJours(d.essai?.jours ?? "");
+    setEssaiPrix(d.essai?.prix ?? "");
   }, []);
 
   const charger = useCallback(() => {
@@ -72,7 +76,10 @@ export default function AdminPrix() {
     entreprise_plancher: nombre(plancher),
     tunnel: Object.fromEntries(Object.entries(tunnel).map(([k, v]) => [k, nombre(v)])),
     services: Object.fromEntries(services.filter((s) => s.id && s.title).map((s) => [s.id, { title: s.title, amount: nombre(s.amount) }])),
-  }), [plans, fondateur, plancher, tunnel, services]);
+    // Essai Solo : n'est envoyé que s'il a été modifié (sinon le réglage Railway / le défaut reste en vigueur).
+    ...(donnees?.essai && Number(essaiJours) !== Number(donnees.essai.jours) ? { essai_jours: Math.max(0, Math.round(nombre(essaiJours) || 0)) } : {}),
+    ...(donnees?.essai && Number(essaiPrix) !== Number(donnees.essai.prix) ? { essai_prix: nombre(essaiPrix) } : {}),
+  }), [plans, fondateur, plancher, tunnel, services, essaiJours, essaiPrix, donnees]);
 
   const enregistrer = async () => {
     setEnvoi(true); setRapport(null);
@@ -155,6 +162,23 @@ export default function AdminPrix() {
           </div>
         </Carte>
       ) : null}
+
+      <Carte>
+        <TitreBloc icone={<Tag size={15} className="text-[#DEC2A3]" />} titre="Essai Solo"
+          texte="Durée et prix de l'essai payant de Solo (une fois par compte). Par défaut : 1 mois (30 jours) pour 1 €. La valeur saisie ici remplace ESSAI_JOURS / ESSAI_PRIX de Railway, partout : pages de l'app, tunnel et paiement." />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-offwhite/45">Durée (jours)</span>
+            <input type="number" inputMode="numeric" min="1" max="365" step="1" value={essaiJours ?? ""} onChange={(e) => setEssaiJours(e.target.value)}
+              className={CHAMP} data-testid="prix-essai-jours" />
+            <span className="mt-1 block text-[11px] text-offwhite/45">
+              {nombre(essaiJours) ? `soit ${Math.max(1, Math.round(nombre(essaiJours) / 30))} mois affiché` : ""}
+              {donnees.essai?.source ? ` · réglage actuel : ${donnees.essai.source === "admin" ? "console admin" : donnees.essai.source === "railway" ? "Railway" : "défaut"}` : ""}
+            </span>
+          </label>
+          <ChampPrix label="Prix de l'essai" value={essaiPrix} onChange={setEssaiPrix} testid="prix-essai-prix" />
+        </div>
+      </Carte>
 
       <Carte>
         <TitreBloc icone={<Tag size={15} className="text-[#DEC2A3]" />} titre="Tunnel de diagnostic" texte="Les offres proposées après le diagnostic gratuit." />

@@ -17,20 +17,20 @@ const DONE_KEY = "zayado_visite_guidee_v1";
 export const startTour = () => window.dispatchEvent(new Event("zayado:start-tour"));
 
 const STEPS = [
-  { path: "/app", title: "Bienvenue dans ton cockpit", text: "En quelques minutes, on fait le tour de toute l'appli : le cockpit, le Vision Board, l'Élan, le Radar, le Plan d'action, le Bien-être, Ma Foi, les Agents et tes réglages. Tu peux passer la visite à tout moment et la relancer depuis ton profil." },
-  { path: "/app", sel: "[data-testid=nav-today]", title: "Aujourd'hui", text: "Ton point de départ chaque matin : énergie, point du jour, tes 3 priorités, ton pouls business et ton Radar." },
-  { path: "/app", sel: "[data-testid=mobile-nav]", title: "Navigation", text: "Toutes les sections de Zayado, à portée de pouce." },
-  { path: "/app", sel: "[data-testid=header-search]", title: "Recherche rapide", text: "Tape le nom d'une page puis Entrée. Raccourci : Ctrl + K (⌘ + K sur Mac)." },
-  { path: "/app", sel: "[data-testid=chat-panel]", title: "Ton Copilote", text: "Après cette visite, il te pose quelques questions, une à la fois, pour se régler (ton, rangement des documents, outils). Tu peux le masquer avec la croix." },
-  { path: "/app", sel: "[data-testid=header-chat]", title: "Ton Copilote, partout", text: "Ton copilote IA, sur toutes les pages : pose une question, fais-lui créer un document, demande-lui ta revue de la semaine ou n'importe quelle page, il t'en donne le bouton." },
-  { path: "/app", sel: "[data-testid=header-bell]", title: "Notifications", text: "Actualité du jour, décisions qui attendent ton feu vert, rappels et encouragements." },
-  { path: "/app", sel: "[data-testid=header-profile]", title: "Ton profil", text: "Mon compte, Paramètres, déconnexion… et cette visite, à relancer quand tu veux." },
+  { path: "/", title: "Bienvenue dans ton cockpit", text: "En quelques minutes, on fait le tour de toute l'appli : le cockpit, le Vision Board, l'Élan, le Radar, le Plan d'action, le Bien-être, Ma Foi, les Agents et tes réglages. Tu peux passer la visite à tout moment et la relancer depuis ton profil." },
+  { path: "/", sel: "[data-testid=nav-today]", title: "Aujourd'hui", text: "Ton point de départ chaque matin : énergie, point du jour, tes 3 priorités, ton pouls business et ton Radar." },
+  { path: "/", sel: "[data-testid=mobile-nav]", title: "Navigation", text: "Toutes les sections de Zayado, à portée de pouce." },
+  { path: "/", sel: "[data-testid=header-search]", title: "Recherche rapide", text: "Tape le nom d'une page puis Entrée. Raccourci : Ctrl + K (⌘ + K sur Mac)." },
+  { path: "/", sel: "[data-testid=chat-panel]", title: "Ton Copilote", text: "Après cette visite, il te pose quelques questions, une à la fois, pour se régler (ton, rangement des documents, outils). Tu peux le masquer avec la croix." },
+  { path: "/", sel: "[data-testid=header-chat]", title: "Ton Copilote, partout", text: "Ton copilote IA, sur toutes les pages : pose une question, fais-lui créer un document, demande-lui ta revue de la semaine ou n'importe quelle page, il t'en donne le bouton." },
+  { path: "/", sel: "[data-testid=header-bell]", title: "Notifications", text: "Actualité du jour, décisions qui attendent ton feu vert, rappels et encouragements." },
+  { path: "/", sel: "[data-testid=header-profile]", title: "Ton profil", text: "Mon compte, Paramètres, déconnexion… et cette visite, à relancer quand tu veux." },
   { path: "/vision-board?view=hub", focus: "[data-testid=vision-hub]", sel: "[data-testid=nav-vision]", title: "Vision : pourquoi tu avances", text: "Ton cap à 3 ans vit ici, avec tes boards et la roue de l'équilibre. Tu peux aussi demander à l'IA de composer un board pour toi." },
   { path: "/vision-board?view=canvas&board=perso", focus: "[data-testid=vision-cartes]", sel: "[data-testid=nav-vision]", title: "Vision : ton board en cartes", text: "Tes notes, photos, liens et idées en rangées claires : des flèches pour l'ordre, le crayon pour éditer — au doigt comme à la souris. Envie d'étaler librement ? Le bouton « Canvas libre » ouvre l'atelier plein écran." },
   { path: "/app/elan", focus: "[data-testid=elan-capture]", sel: "[data-testid=nav-elan]", title: "Élan : ce qui te fait tenir", text: "Capture une idée en deux secondes, nourris ton mur d'inspiration (photos, citations, vidéos, liens), écris une lettre à ton futur moi — et transforme une idée en objectif quand tu es prête." },
   { path: "/app/elan?tab=lettres", focus: "[data-testid=elan-lettres-liste]", sel: "[data-testid=nav-elan]", title: "La lettre à ton futur moi", text: "Écrite aujourd'hui, scellée jusqu'à une date — ou relue les jours où ton énergie penche. C'est ton carburant des moments difficiles." },
-  { path: "/app/radar", sel: "[data-testid=nav-radar]", title: "Radar", text: "Chaque matin, de vraies personnes à contacter avec le message prêt, et les signaux de ton marché." },
-  { path: "/app/actions?tab=actions", focus: "[data-testid=plan-onglets]", sel: "[data-testid=nav-actions]", title: "Plan d'action : de l'objectif à l'action", text: "Tes objectifs 90 jours se décomposent en actions ; l'avancement se calcule tout seul. Les idées naissent dans Élan, puis se transforment ici en objectifs et en actions." },
+  { path: "/radar", sel: "[data-testid=nav-radar]", title: "Radar", text: "Chaque matin, de vraies personnes à contacter avec le message prêt, et les signaux de ton marché." },
+  { path: "/plan-action", focus: "[data-testid=plan-onglets]", sel: "[data-testid=nav-actions]", title: "Plan d'action : de l'objectif à l'action", text: "Tes objectifs 90 jours se décomposent en actions ; l'avancement se calcule tout seul. Les idées naissent dans Élan, puis se transforment ici en objectifs et en actions." },
   { path: "/app/bien-etre", sel: "[data-testid=nav-wellbeing]", title: "Bien-être & Mindset", text: "Check-ins, rituels, respiration et parcours de 7 jours. Tes réponses restent privées." },
   { path: "/app/ma-foi", req: "[data-testid=nav-mafoi]", sel: "[data-testid=nav-mafoi]", title: "Ma Foi", text: "Ton espace spirituel (avec TheSustain) : il apparaît parce que tu as choisi « Ta foi » parmi tes valeurs. Tu peux l'activer ou le retirer à tout moment dans Paramètres." },
   { path: "/app/agents", req: "[data-testid=nav-agent]", sel: "[data-testid=nav-agent]", title: "Agents IA", text: "Crée tes propres agents (commercial, contenu, finances…), confie-leur une mission chaque jour, et ton chatbot client." },
@@ -38,7 +38,7 @@ const STEPS = [
   { path: "/parametres", focus: "[data-testid=parametres-nav]", title: "Paramètres", text: "Ton profil, tes notifications, tes connexions (WhatsApp, Trello…), Ma Foi, l'installation de l'appli sur ton téléphone et la confidentialité." },
   { path: "/entreprise", focus: "[data-testid=ent-demarrage], [data-testid=ent-activer], [data-testid=entreprise]", title: "Mon entreprise : commence par ta base", text: "L'espace équipe se met en place en 3 étapes : 1) relie ta base (lien de ton Google Sheet, de ton classeur Excel OneDrive / SharePoint ou de ta liste Microsoft), 2) ajoute les pages prêtes à l'emploi (planning, absences, temps, pièces), 3) invite ton équipe. Tes données restent dans ton fichier." },
   { path: "/compte", focus: "[data-testid=mon-compte]", title: "Mon compte", text: "Ton abonnement, tes achats et ta déconnexion." },
-  { path: "/app", title: "À toi de jouer", text: "Tu as fait le tour de VisionAct. Ton Copilote prend le relais pour finir de se régler sur toi." },
+  { path: "/", title: "À toi de jouer", text: "Tu as fait le tour de VisionAct. Ton Copilote prend le relais pour finir de se régler sur toi." },
 ];
 
 const visible = (el) => {
@@ -68,14 +68,14 @@ export default function GuidedTour() {
   const navRef = useRef(-1); // étape pour laquelle on a déjà changé de page (évite les boucles)
 
   const begin = useCallback((depart = 0) => {
-    const surCockpit = location.pathname === "/app";
+    const surCockpit = location.pathname === "/";   // l'accueil (cockpit) est à la racine depuis la refonte
     if (!surCockpit) navigate("/");
     setTimeout(() => {
       // Étapes du cockpit : sautées si l'élément est absent (ex. rail sur mobile).
       // Étapes des autres pages : gardées (bulle centrée si rien à montrer), sauf module non activé (req).
       const ok = STEPS.filter((st) => {
         if (st.req) return visible(document.querySelector(st.req));
-        if (st.path === "/app" && st.sel) return visible(document.querySelector(st.sel));
+        if (st.path === "/" && st.sel) return visible(document.querySelector(st.sel));
         return true;
       });
       setSteps(ok); setI(Math.min(typeof depart === "number" ? depart : 0, ok.length - 1));
@@ -91,7 +91,7 @@ export default function GuidedTour() {
 
   // Première visite du Cockpit : lancement automatique.
   useEffect(() => {
-    if (location.pathname !== "/app" || !getToken()) return;
+    if (location.pathname !== "/" || !getToken()) return;
     let fait = true;
     try { fait = localStorage.getItem(DONE_KEY) === "1"; } catch { /* stockage indisponible */ }
     if (fait) return;
@@ -136,7 +136,7 @@ export default function GuidedTour() {
     try { localStorage.setItem(DONE_KEY, "1"); } catch { /* stockage indisponible */ }
     setSteps(null); setRect(null);
     // Retour au cockpit : le Copilote (qui prend le relais) n'existe qu'une fois la page rechargée.
-    const retour = window.location.pathname !== "/app";
+    const retour = window.location.pathname !== "/";
     if (retour) navigate("/");
     setTimeout(() => window.dispatchEvent(new Event("zayado:tour-fini")), retour ? 900 : 0);
   }, [navigate]);

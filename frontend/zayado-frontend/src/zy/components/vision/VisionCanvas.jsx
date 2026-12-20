@@ -265,6 +265,8 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   loadErrorRef.current = loadError;
   const [zoom, setZoom] = useState(0.6);
   const [mode, setMode] = useState("select"); // select | hand | line | draw
+  const modeRef = useRef("select");
+  modeRef.current = mode;
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [draggingId, setDraggingId] = useState(null);
@@ -277,12 +279,21 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   const [generating, setGenerating] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [tplOpen, setTplOpen] = useState(false);
+  // VIS-19 : Échap ferme la fenêtre « Modèles » (écoute en capture : passe avant les raccourcis du board).
+  useEffect(() => {
+    if (!tplOpen) return undefined;
+    const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); setTplOpen(false); } };
+    window.addEventListener("keydown", k, true);
+    return () => window.removeEventListener("keydown", k, true);
+  }, [tplOpen]);
   const [templates, setTemplates] = useState([]);
   const [tplLoading, setTplLoading] = useState(false);
   const [viewport, setViewport] = useState({ left: 0, top: 0, w: 0, h: 0 });
   const [rects, setRects] = useState({});
   const [dropTarget, setDropTarget] = useState(null); // { wall, index }
   const [lineFrom, setLineFrom] = useState(null);
+  const lineFromRef = useRef(null);
+  lineFromRef.current = lineFrom;
   const [selectedLine, setSelectedLine] = useState(null);
   const [drawPts, setDrawPts] = useState(null);
   const [presenting, setPresenting] = useState(false);
@@ -335,6 +346,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   const pastRef = useRef([]);
   const futureRef = useRef([]);
   const histSkipRef = useRef(false);
+  const dernierPushRef = useRef(0);
 
   /* ── Chargement du board courant ── */
   const loadBoard = useCallback((key) => {
@@ -388,10 +400,11 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
         const cd = canon(distant);
         if (!distant.length || cd === derniereVersionRef.current) return;      // rien de neuf (ou board vide : on ne vide jamais l'écran)
         if (canon(itemsRef.current) !== derniereVersionRef.current) return;     // j'ai des modifications pas encore enregistrées : je ne les écrase pas
+        const vide = !itemsRef.current.length;   // VIS-12 : un écran encore vide (reprise après panne) n'est pas un « collaborateur »
         derniereVersionRef.current = cd;
         skipSaveRef.current = true; histSkipRef.current = true;
         setItems(distant);
-        if (Date.now() - dernierToastRef.current > 30000) { dernierToastRef.current = Date.now(); toast("Le board vient d'être mis à jour par un collaborateur."); }
+        if (!vide && Date.now() - dernierToastRef.current > 30000) { dernierToastRef.current = Date.now(); toast("Le board vient d'être mis à jour par un collaborateur."); }
       } catch { /* réseau coupé : on réessaiera au prochain passage */ }
     };
     const id = setInterval(tick, 5000);
@@ -437,6 +450,12 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
     if (histSkipRef.current) { histSkipRef.current = false; stableRef.current = items; return; }
     const id = setTimeout(() => {
       if (stableRef.current !== items) {
+        // VIS-15 : une carte ajoutée se redimensionne/s'ajuste juste après ; ce réglage automatique rejoint la même
+        // étape d'historique (même liste de cartes, moins de 1,2 s) : « Annuler » retire la carte en un clic.
+        const ids = (l) => (l || []).map((c) => c.id).join("|");
+        const fusion = Date.now() - dernierPushRef.current < 1200 && ids(stableRef.current) === ids(items);
+        dernierPushRef.current = Date.now();
+        if (fusion) { stableRef.current = items; return; }
         pastRef.current.push(stableRef.current);
         if (pastRef.current.length > 80) pastRef.current.shift();
         futureRef.current = [];
@@ -1078,6 +1097,11 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
     setPresenting(false);
     try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (_) {}
   }, []);
+  // VIS-11 : en présentation, l'en-tête de la page Vision se retire (classe lue par zayado.css).
+  useEffect(() => {
+    document.body.classList.toggle("zy-presentation", presenting);
+    return () => document.body.classList.remove("zy-presentation");
+  }, [presenting]);
   useEffect(() => {
     const onFs = () => { if (!document.fullscreenElement) setPresenting(false); };
     document.addEventListener("fullscreenchange", onFs);
@@ -1106,6 +1130,8 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
       const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.target.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && !typing) { e.preventDefault(); redo(); return; }
+      // VIS-14 : Échap annule un lien en cours d'ajout, même si le focus est resté dans un champ de la carte.
+      if (e.key === "Escape" && (lineFromRef.current || modeRef.current === "line")) { setLineFrom(null); setMode("select"); return; }
       if (typing) return;
       if (readOnly && !["Escape", "ArrowLeft", "ArrowRight", " "].includes(e.key)) return;
       if (e.key === "Escape") {
@@ -1296,6 +1322,7 @@ export function VisionCanvas({ readOnly = false, initialItems = null, liveData =
   };
 
   const openLiveModule = (source) => {
+    if (typeof source === "string" && source.startsWith("/")) { navigate(source); return; }  // lien direct (ex. saisie du CA)
     const s = LIVE_SOURCES.find((x) => x.id === source);
     if (s) navigate(s.route);
   };

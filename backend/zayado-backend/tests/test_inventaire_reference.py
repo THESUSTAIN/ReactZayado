@@ -41,7 +41,11 @@ def test_inventaire_identique_au_referentiel():
     #   (POST /api/admin/diagnostics/ia/tester), mode maintenance par application (GET /api/public/maintenance,
     #   GET et PUT /api/admin/maintenance…)
     # + 1 route (2026-12-19, vitrine Zayado) : recherche globale des contenus publiés (GET /api/cms/recherche)
-    assert len(actuel["routes"]) == 838
+    # + 9 routes (2026-12-20, tests du 10/12 et retest du 19/12) : fiche prospect (GET/PUT) et suppression confirmée
+    #   (DELETE /api/copilote/radar/prospects/{id}), saisie manuelle du CA (POST /api/copilote/pilotage/saisie),
+    #   Plan : PATCH action, PATCH/DELETE objectif, DELETE processus ; Page Builder : restauration des paramètres
+    #   par défaut (POST /api/admin/marketplace/builder/documents/{cle}/reinitialiser)
+    assert len(actuel["routes"]) == 847
     # 107 tables SQLAlchemy + `documents` + `auth_transferts` et `sessions_comptes` (2026-11-19)
     # + `paiements_config` et `paiements_selection` (2026-11-20, configuration des paiements)
     # + marketplace_profils, marketplace_journal, identites_externes, identite_oauth_etats, identite_en_attente (2026-12-05)

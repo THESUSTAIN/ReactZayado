@@ -768,7 +768,8 @@ function SeanceDuMoment({ vitals, onLancer }) {
   };
   const lancer = () => { arreterAmbiance(); setEcoute(null); onLancer({ protocole, ambiance, duree }); };
   const choix = (actif) => `rounded-xl border px-3 py-2 text-left transition ${actif ? "border-[#DEC2A3] bg-[#DEC2A3]/12" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`;
-  const raison = { coherence: "ton stress est élevé", "4-7-8": "ton énergie est basse", refuge: "la journée se termine", box: "pour rester concentré" }[conseil];
+  // BIE-17 : plus de « parce que pour rester concentré » (chaque raison se lit après « parce que »).
+  const raison = { coherence: "ton stress est élevé", "4-7-8": "ton énergie est basse", refuge: "la journée se termine", box: "elle aide à rester concentré" }[conseil];
   return (
     <section className="mt-6 lg:mt-0 relative overflow-hidden rounded-2xl border border-white/12 p-5 sm:p-7" data-testid="seance-du-moment"
       style={{ background: "linear-gradient(135deg, rgba(96,165,250,0.14), rgba(147,197,253,0.08), rgba(56,178,172,0.09))" }}>

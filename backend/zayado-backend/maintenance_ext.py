@@ -55,6 +55,9 @@ _TOUJOURS_OUVERTES = (
     "/api/auth/", "/api/connexion/", "/api/identite/oauth/", "/api/public/", "/api/admin/",
     "/api/fonctionnalites", "/api/health", "/api/mollie/", "/api/stripe/", "/api/webhooks/",
 )
+# Fichiers lus par <img>/<video> (GET/HEAD seuls) : ils servent aussi le site zayado.net, les e-mails et les autres
+# espaces. Une application en maintenance ne doit jamais vider les illustrations ailleurs (retest du 20/12).
+_MEDIAS_TOUJOURS_LISIBLES = ("/api/vendeur/images/", "/api/vision/images/", "/api/medias/")
 
 
 class MaintenanceApplication(Base):
@@ -157,6 +160,8 @@ async def requete_bloquee(request: Request, uid_verifie: Optional[str], origines
     if request.method == "OPTIONS" or not path.startswith("/api"):
         return None
     if path in ("/api", "/api/") or path.startswith(_TOUJOURS_OUVERTES):
+        return None
+    if request.method in ("GET", "HEAD") and path.startswith(_MEDIAS_TOUJOURS_LISIBLES):
         return None
     application = application_de_la_requete(request, origines)
     if not application:

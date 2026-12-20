@@ -19,6 +19,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
+/** GÉN-15 (retest du 19/12) : le bouton mène à l'accueil de la Marketplace (domaine/marketplace), et non plus à
+    l'accueil de l'écosystème Zayado, qui occupe désormais la racine du domaine. */
+export const VERS_MARKETPLACE = `/auth/vers/marketplace?chemin=${encodeURIComponent("/marketplace")}`;
+
 /* Toutes les pages de l'espace privé, en un seul endroit : menu de l'avatar, feuille
    « Plus » sur mobile et barre de recherche s'en servent. Rien n'est caché derrière une adresse à taper. */
 
@@ -56,7 +60,7 @@ export const PAGES: Lien[] = [
   { nom: "Mon compte", chemin: "/compte", Icone: User, groupe: "Compte", mots: "compte commandes achats parrainage factures" },
   { nom: "Réglages", chemin: "/parametres", Icone: Settings, groupe: "Compte", mots: "paramètres réglages connexions abonnement résilier données notifications" },
   { nom: "Offres et tarifs", chemin: "/pricing", Icone: CreditCard, groupe: "Compte", mots: "tarifs prix offre abonnement solo pro" },
-  { nom: "Accéder à la Marketplace", chemin: "/auth/vers/marketplace", Icone: Store, groupe: "Compte", mots: "marketplace boutique acheter vendre produits" },
+  { nom: "Accéder à la Marketplace", chemin: VERS_MARKETPLACE, Icone: Store, groupe: "Compte", mots: "marketplace boutique acheter vendre produits" },
   { nom: "Espace vendeur", chemin: "/espace-vendeur", Icone: Store, groupe: "Compte", mots: "vendeur produits boutique box", roles: ["vendeur", "admin"] },
   { nom: "Console admin", chemin: "/admin", Icone: Shield, groupe: "Compte", mots: "admin console", roles: ["admin"] },
 ];
@@ -317,7 +321,7 @@ export function RechercheGlobale() {
   }, [q, pages]);
   const aller = (chemin: string) => { setQ(""); setOuvert(false); champ.current?.blur(); navigate(chemin); };
   return (
-    <div className={`verre verre-haut recherche relative flex min-w-0 items-center gap-2 rounded-full px-3 py-2 transition-[width,flex] duration-200 sm:px-4 ${ouvert || q ? "flex-1 sm:w-[420px] sm:flex-none" : "flex-none sm:w-[260px] xl:w-[300px]"}`}>
+    <div className={`verre verre-haut recherche relative z-40 flex min-w-0 items-center gap-2 rounded-full px-3 py-2 transition-[width,flex] duration-200 sm:px-4 ${ouvert || q ? "flex-1 sm:w-[420px] sm:flex-none" : "flex-none sm:w-[220px] 2xl:w-[300px]"}`}>
       <button type="button" onClick={() => { setOuvert(true); setTimeout(() => champ.current?.focus(), 0); }} aria-label="Rechercher" className="shrink-0" data-testid="recherche-loupe">
         <Search className="size-4 text-[#9fb0cf]" />
       </button>
@@ -335,8 +339,9 @@ export function RechercheGlobale() {
         className={`min-w-0 flex-1 bg-transparent text-sm text-[#eceff7] outline-none placeholder:text-[#9fb0cf] ${ouvert || q ? "block" : "hidden sm:block"}`}
       />
       <kbd className="chiffre hidden rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[0.65rem] text-[#a8b6d1] sm:block">⌘K</kbd>
+      {/* GÉN-07 : liste opaque et au premier plan (la recherche porte z-40 : le titre de la page ne passe plus dessus). */}
       {ouvert && q.trim() ? (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#16244a] shadow-2xl" data-testid="recherche-resultats">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#16244a] shadow-2xl" style={{ backgroundColor: "var(--zy-menu-fond, #16244a)" }} data-testid="recherche-resultats">
           {resultats.length ? resultats.map((p) => (
             <button key={p.chemin} type="button" onMouseDown={(e) => { e.preventDefault(); aller(p.chemin); }}
               className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-[#eceff7] hover:bg-white/10">
@@ -378,12 +383,12 @@ export function useEspaces() {
     /auth/vers/marketplace ouvre la Marketplace avec la session en cours (code à usage unique), sans nouvelle connexion. */
 export function AccesMarketplace({ className = "", pleineLargeur = false }: { className?: string; pleineLargeur?: boolean }) {
   return (
-    <Link to="/auth/vers/marketplace" data-testid={pleineLargeur ? "acces-marketplace-menu" : "acces-marketplace"}
+    <Link to={VERS_MARKETPLACE} data-testid={pleineLargeur ? "acces-marketplace-menu" : "acces-marketplace"}
       title="Accéder à la Marketplace" aria-label="Accéder à la Marketplace"
       className={`acces-marketplace ${pleineLargeur ? "flex w-full justify-center" : className ? "" : "inline-flex"} ${className}`}>
       <Store className="size-4" />
       {pleineLargeur ? <span>Accéder à la Marketplace</span> : (
-        <><span className="hidden xl:inline">Accéder à la Marketplace</span><span className="xl:hidden">Marketplace</span></>
+        <><span className="hidden min-[1700px]:inline">Accéder à la Marketplace</span><span className="min-[1700px]:hidden">Marketplace</span></>
       )}
     </Link>
   );

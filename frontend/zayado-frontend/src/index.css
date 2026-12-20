@@ -265,6 +265,7 @@ body.theme-clair .text-\[\#dec2a3\], body.theme-clair .text-\[\#DEC2A3\] { color
 body.theme-clair .border-white\/10, body.theme-clair .border-white\/12, body.theme-clair .border-white\/15, body.theme-clair .border-white\/20 { border-color: rgba(19,35,62,0.12) !important; }
 body.theme-clair .bg-white\/\[0\.04\], body.theme-clair .bg-white\/\[0\.06\], body.theme-clair .bg-white\/\[0\.07\] { background-color: #FFFFFF !important; }
 body.theme-clair .bg-\[\#16244a\], body.theme-clair .bg-\[\#294174\] { background-color: #FFFFFF !important; color: #16263F; }
+body.theme-clair { --zy-menu-fond: #FFFFFF; }
 /* Écrans « zayado » (classes claires repeintes en nuit par .zy-nuit) : on rend leurs couleurs claires d'origine */
 body.theme-clair .zy-nuit .bg-white { background-color: #FFFFFF; }
 body.theme-clair .zy-nuit .bg-slate-50, body.theme-clair .zy-nuit .bg-slate-50\/60 { background-color: #F6F5F2; }

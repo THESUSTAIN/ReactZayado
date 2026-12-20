@@ -85,7 +85,7 @@ export default function PageBuilderLayout() {
         try {
             const d = await call(url(cle));
             // Accueil Zayado jamais enregistré : on part du contenu affiché sur la vitrine (modifiable puis publiable).
-            ed.charger(!d.existe && cle === 'vitrine:zayado' ? documentAccueilZayado() : d.contenu);
+            ed.charger((!d.existe || d.par_defaut) && cle === 'vitrine:zayado' ? documentAccueilZayado() : d.contenu);
             setInfo(d);
             setTemplateChoisi(undefined);
             setAutreEditeur(d.autre_editeur || '');
@@ -352,6 +352,26 @@ export default function PageBuilderLayout() {
             return null;
         }
     };
+    // Restauration des paramètres par défaut (Paramètres du site › Restauration) : la confirmation est demandée
+    // par l'onglet ; le serveur l'exige aussi. L'état précédent reste dans l'historique des versions.
+    const restaurer = async (cible) => {
+        try {
+            const d = await call(`${url(cible)}/reinitialiser`, 'POST', { confirme: true });
+            if (cible === 'site') {
+                setSite(d.contenu || {});
+                setInfoSite({ ...d, modifie: false });
+            } else if (cible === cle) {
+                await charger();
+            }
+            call(`${API}/pages`).then(setPages).catch(() => null);
+            await revalider();
+            message.success(cible === 'site' ? 'Paramètres du site restaurés.' : 'Page restaurée à ses paramètres d’origine.');
+            return true;
+        } catch (e) {
+            message.error(e.message);
+            return false;
+        }
+    };
     const publierSite = () => Modal.confirm({
         title: 'Publier les paramètres du site ?',
         content: 'Logo de la Marketplace, barre d’annonce, pied de page et réseaux sociaux s’appliquent à toutes les pages de la vitrine.',
@@ -453,7 +473,8 @@ export default function PageBuilderLayout() {
                 <PublishManager ouvert={fenetre === 'publier'} fermer={() => setFenetre('')} info={info} doc={doc} enregistrer={enregistrer}
                     surPublication={(d) => setInfo(d)} />
                 <ParametresSite ouvert={fenetre === 'site'} fermer={() => setFenetre('')} site={site} majSite={majSite} infoSite={infoSite} zone={zoneSite}
-                    enregistrer={() => enregistrerSite()} publier={publierSite} ouvrirLogo={() => setFenetre('logo')} />
+                    enregistrer={() => enregistrerSite()} publier={publierSite} ouvrirLogo={() => setFenetre('logo')}
+                    pages={pages} pageCourante={cle} restaurer={restaurer} />
                 <PopupLogo ouvert={fenetre === 'logo'} fermer={() => setFenetre('')} site={site} majSite={majSite} />
                 <Modal open={!!conflit} title="Conflit de modification" closable={false} maskClosable={false} footer={[
                     <Button key="a" onClick={() => setConflit(null)}>Plus tard</Button>,

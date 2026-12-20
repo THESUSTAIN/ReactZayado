@@ -115,6 +115,15 @@ export default function Parametres() {
     return () => document.removeEventListener("keydown", onKey);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [active, setActive] = useState(sectionDepuisHash);
+  // VIS-28 : « Écrire ma vision » (/parametres#vision) amène au champ, pas en haut de l'onglet.
+  useEffect(() => {
+    const h = (window.location.hash || "").replace("#", "");
+    if (["vision", "pourquoi", "valeurs", "offre", "cible", "approche"].includes(h)) {
+      const t = setTimeout(() => allerAuChamp(h), 400);   // le temps que l'onglet et ses données s'affichent
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, []);
   // Retour d'un branchement cloud (Google Drive / OneDrive)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -1335,7 +1344,8 @@ function SectionFacturation() {
         {abo === null ? <p className="text-sm text-offwhite/50">Chargement…</p> : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-lg font-semibold text-gold" data-testid="parametres-plan">{planNom(abo.plan || "essentielle")}</p>
+              {/* REG-19 : plus de « Aucune offre active » suivi de « Offre active » pour un même compte. */}
+              <p className="text-lg font-semibold text-gold" data-testid="parametres-plan">{abo.acces === "actif" && (!abo.plan || abo.plan === "essentielle") ? (abo.role_interne ? "Accès complet (équipe Zayado)" : "Offre active") : planNom(abo.plan || "essentielle")}</p>
               <p className="text-xs text-offwhite/55">
                 {abo.cycle === "offert" ? "Offert par Zayado · aucun prélèvement" : <>
                   {abo.fondateur ? "Tarif fondateur garanti · " : ""}
@@ -1345,7 +1355,7 @@ function SectionFacturation() {
             </div>
             {abo.acces !== "actif" && abo.essai?.disponible ? (
               <button onClick={() => { setPaiement(true); lancerPaiement("serenite", { essai: true }).then((ok) => !ok && setPaiement(false)); }} disabled={paiement}
-                className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-xs font-semibold text-navy-900 disabled:opacity-60" data-testid="parametres-essai"><Sparkles size={13} /> Essayer 2 mois pour 1 €</button>
+                className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-xs font-semibold text-navy-900 disabled:opacity-60" data-testid="parametres-essai"><Sparkles size={13} /> Essayer {ESSAI.mois} mois pour {ESSAI.prix} €</button>
             ) : (
               <Link to="/pricing" className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-xs font-semibold text-navy-900"><Sparkles size={13} /> {abo.acces === "actif" ? "Voir les offres" : "Reprendre une offre"}</Link>
             )}

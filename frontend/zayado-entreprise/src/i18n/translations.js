@@ -36,7 +36,7 @@ export const fr = {
       leadAfter: "de te charger de tâches. Vision Board, Copilote IA au ton apaisé, et un Refuge quand tu n'en peux plus. Édité par",
       emailPlaceholder: "Ton adresse e-mail",
       joinFree: "Commencer",
-      guarantees: "Solo 2 mois pour 1 € · Rêveur 1 mois offert · Sans engagement · Zéro spam",
+      guarantees: "Solo 1 mois pour 1 € · Rêveur 1 mois offert · Sans engagement · Zéro spam",
       rating: "",
       energyLabel: "Ton énergie ce matin", energyValue: "4/5 · Élan calme",
       prioritiesLabel: "Aujourd'hui · 3 priorités",
@@ -101,7 +101,7 @@ export const fr = {
     stack: { label: "Une base saine et solide", hosted: "Hébergé en Europe" },
     cta: {
       label: "Prêt(e) à respirer ?", title1: "Reprends la main,", title2: "en douceur.",
-      lead: "Pilote ton activité depuis un seul cockpit : plus de clients, moins de charge mentale. Solo : 2 mois pour 1 €, Rêveur : 1 mois offert, sans engagement.",
+      lead: "Pilote ton activité depuis un seul cockpit : plus de clients, moins de charge mentale. Solo : 1 mois pour 1 €, Rêveur : 1 mois offert, sans engagement.",
       guarantee: "Sans engagement · Tes données restent en Europe",
     },
     features: {

@@ -63,6 +63,17 @@ class PilotageVue(BaseModel):
     ecritures_total: int
 
 
+class SaisieManuelleIn(BaseModel):
+    """CHI-04 : chiffres d'un mois saisis à la main, sans fichier comptable (montants en euros)."""
+
+    mois: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    revenus: float = Field(ge=0, le=100_000_000)
+    charges_fixes: float = Field(default=0, ge=0, le=100_000_000)
+    charges_variables: float = Field(default=0, ge=0, le=100_000_000)
+    ventes: int = Field(default=0, ge=0, le=1_000_000)
+    tresorerie: Optional[float] = Field(default=None, ge=-100_000_000, le=100_000_000)
+
+
 class ImportIn(BaseModel):
     nom: str = Field(min_length=1, max_length=200)
     contenu_b64: str = Field(min_length=8)

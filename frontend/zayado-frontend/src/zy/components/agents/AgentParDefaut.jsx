@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Bot, Loader2, MessageCircle, Send, Smartphone } from "lucide-react";
 import { agentDefaut, agentDefautMaj, fetchMesAgents } from "@/zy/lib/kairosApi";
@@ -30,7 +31,7 @@ export default function AgentParDefaut() {
       <p className="flex items-center gap-2 font-display text-[16px] font-semibold text-white"><Bot size={17} className="text-gold" /> Agent par défaut</p>
       <p className="mt-1 text-[13px] text-white/70">Choisis qui te répond, canal par canal. Il garde la mémoire de ton Copilote mais parle avec son rôle et ses consignes.</p>
       {agents === null ? <Loader2 size={16} className="mt-3 animate-spin text-white/50" /> : agents.length === 0 ? (
-        <p className="mt-3 text-[13px] text-white/60">Crée d'abord un agent dans Agents IA › Mes agents : il apparaîtra ici.</p>
+        <p className="mt-3 text-[13px] text-white/60">Crée d'abord un agent dans <Link to="/app/agents?tab=mes" className="font-semibold text-gold underline-offset-4 hover:underline" data-testid="lien-mes-agents">Agents IA › Mes agents</Link> : il apparaîtra ici.</p>
       ) : (
         <div className="mt-3 space-y-2.5">
           {CANAUX.map(([k, l, I]) => (

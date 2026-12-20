@@ -25,7 +25,7 @@ export default function VisionBoard() {
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-navy-900" style={{ backgroundImage: "var(--zy-fond)" }} data-testid="vision-page">
-      <div className="relative z-[80] flex items-center gap-3 border-b border-white/10 bg-navy-800/90 px-4 py-2.5 backdrop-blur">
+      <div className="zy-cache-en-presentation relative z-[80] flex items-center gap-3 border-b border-white/10 bg-navy-800/90 px-4 py-2.5 backdrop-blur">
         <Link to="/" data-testid="vision-retour-accueil"
           className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 px-3 py-1.5 text-[12.5px] font-semibold text-offwhite/75 transition-colors hover:border-gold/40 hover:text-gold">
           <ChevronLeft size={14} /> Accueil

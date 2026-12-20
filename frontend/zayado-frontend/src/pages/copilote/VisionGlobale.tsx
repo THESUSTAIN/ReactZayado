@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CercleZayado } from "@/components/vision/Cercle";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,10 +32,18 @@ const CLE = ["vision", "globale"] as const;
 
 export default function VisionGlobalePage() {
   const qc = useQueryClient();
-  const { data, isError, isLoading } = useQuery({
+  const { data, isError, isLoading, refetch, isFetching } = useQuery({
     queryKey: CLE,
     queryFn: () => apiGet<VisionGlobale>("/copilote/vision/globale"),
+    retry: 1,
   });
+  // ACC-11 : pendant une panne, plus de « Chargement… » sans fin : au-delà de 10 s, message clair + Réessayer.
+  const [tropLong, setTropLong] = useState(false);
+  useEffect(() => {
+    if (!isLoading) { setTropLong(false); return undefined; }
+    const t = setTimeout(() => setTropLong(true), 10000);
+    return () => clearTimeout(t);
+  }, [isLoading]);
 
   const checkin = useMutation({
     mutationFn: (niveau: number) =>
@@ -72,7 +80,7 @@ export default function VisionGlobalePage() {
 
   // La coquille, le rail et les titres se rendent toujours : une page ne dépend
   // jamais d'un appel réussi, seules les zones de données s'affichent vides.
-  const indispo = isError || (!isLoading && !data);
+  const indispo = isError || (!isLoading && !data) || (isLoading && tropLong);
 
   return (
     <div className="fond-nuit min-h-dvh text-[#eceff7]">
@@ -90,7 +98,7 @@ export default function VisionGlobalePage() {
 
         <CercleZayado />
 
-        {isLoading ? (
+        {isLoading && !tropLong ? (
           <Carte className="mt-6 p-5" testId="message-chargement">
             <p className="animate-pulse text-sm text-[#a8b6d1]">Chargement de ta journée…</p>
           </Carte>
@@ -98,10 +106,12 @@ export default function VisionGlobalePage() {
 
         {indispo ? (
           <Carte className="mt-6 p-5" testId="message-indisponible">
-            <p className="text-sm text-[#a8b6d1]">
-              Les données ne sont pas accessibles pour le moment. La page reste consultable, aucun
-              chiffre n'est inventé.
+            <p className="text-sm font-semibold">Service momentanément indisponible</p>
+            <p className="mt-1 text-sm text-[#a8b6d1]">
+              Tes données ne sont pas accessibles pour le moment. Rien n'est perdu et aucun chiffre n'est inventé.
             </p>
+            <button type="button" onClick={() => { setTropLong(false); refetch(); }} disabled={isFetching && !tropLong}
+              className="btn-secondaire mt-3" data-testid="accueil-reessayer">{isFetching && !tropLong ? "Nouvel essai…" : "Réessayer"}</button>
           </Carte>
         ) : null}
 

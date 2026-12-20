@@ -28,7 +28,8 @@ export function MarketingLayout({ children }) {
           <img src={logoApp(marque, "/logo-app.png")} alt={marque.nom_marque} className="h-9 w-auto object-contain" />
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
-          {LIENS.map((l) => (
+          {/* TAR-02 : déjà connecté → « Mon espace » au lieu de « Se connecter ». */}
+          {LIENS.map((l) => (getToken() && l.to === "/login" ? { to: "/", label: "Mon espace" } : l)).map((l) => (
             <Lien key={l.label} l={l} testid={`mkt-nav-${l.label.toLowerCase().replace(/[^a-z]/g, "-")}`} className="text-sm text-offwhite/65 transition-colors hover:text-gold" />
           ))}
         </nav>
@@ -53,7 +54,7 @@ export function MarketingLayout({ children }) {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold">Commencer</p>
             <ul className="space-y-2 text-sm text-offwhite/60">
               <li><Link to={lienEssai()} className="hover:text-gold">Essayer {texteEssai()}</Link></li>
-              <li><Link to="/login" className="hover:text-gold">Se connecter</Link></li>
+              <li>{getToken() ? <Link to="/" className="hover:text-gold">Mon espace</Link> : <Link to="/login" className="hover:text-gold">Se connecter</Link>}</li>
               <li><Link to="/pricing" className="hover:text-gold">Voir les tarifs</Link></li>
             </ul>
           </div>

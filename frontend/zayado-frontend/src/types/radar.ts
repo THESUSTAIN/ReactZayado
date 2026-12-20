@@ -54,6 +54,20 @@ export interface Prospect {
   maj: string;
 }
 
+export interface Coordonnees {
+  contact: string;
+  email: string;
+  telephone: string;
+  site: string;
+  adresse: string;
+}
+
+export interface FicheProspect extends Prospect {
+  coordonnees: Coordonnees;
+  notes: string;
+  actions: { id: string; titre: string; echeance: string; fait: boolean }[];
+}
+
 export interface EtapeCompte {
   cle: EtapePipeline;
   libelle: string;
@@ -97,6 +111,8 @@ export const CATEGORIES_ENTREPRISES: Record<string, string> = {
   veille: "Changement",
   procedure: "Redressement / sauvegarde",
   liquidation: "Liquidation judiciaire",
+  cloture: "Clôture (insuffisance d'actif)",
+  collective: "Autre procédure collective",
   radiation: "Radiation",
 };
 

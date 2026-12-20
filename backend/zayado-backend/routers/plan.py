@@ -23,9 +23,11 @@ from fastapi import APIRouter, HTTPException
 from lib.db import db
 from models.plan import (
     ActionIn,
+    ActionMajIn,
     ActionPlan,
     CapacitePlan,
     ObjectifIn,
+    ObjectifMajIn,
     ObjectifPlan,
     PlanVue,
     ProcessusIn,
@@ -167,6 +169,29 @@ async def supprimer_action(action_id: str) -> SupprimeOut:
     return SupprimeOut(id=action_id, supprime=True)
 
 
+@router.patch("/actions/{action_id}", response_model=ActionPlan)
+async def modifier_action(action_id: str, body: ActionMajIn) -> ActionPlan:
+    """PLA-06 (tests du 10/12/2026) : modifier le titre d'une action ou la reporter à une autre date."""
+    doc = await db.plan_actions.find_one({"user_id": uid(), "id": action_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Action introuvable")
+    champs: dict = {}
+    if body.titre is not None:
+        champs["titre"] = body.titre.strip()
+    if body.echeance_le is not None:
+        try:
+            quand = date.fromisoformat(body.echeance_le)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Date invalide")
+        champs["echeance"] = f"{quand.day} {MOIS[quand.month - 1]}"
+        champs["echeance_le"] = quand.isoformat()
+    if champs:
+        await db.plan_actions.update_one({"user_id": uid(), "id": action_id}, {"$set": champs})
+    doc = {**doc, **champs}
+    return ActionPlan(id=action_id, titre=doc["titre"], module=doc.get("module", "Plan"), echeance=doc.get("echeance", ""),
+                      fait=bool(doc.get("fait")), source=doc.get("source", ""), priorite=bool(doc.get("priorite")))
+
+
 @router.post("/objectifs", response_model=ObjectifPlan)
 async def ajouter_objectif(body: ObjectifIn) -> ObjectifPlan:
     dernier = await db.plan_objectifs.find({"user_id": uid()}).sort("ordre", -1).to_list(1)
@@ -187,6 +212,29 @@ async def ajouter_objectif(body: ObjectifIn) -> ObjectifPlan:
     return objectif
 
 
+@router.patch("/objectifs/{objectif_id}", response_model=ObjectifPlan)
+async def modifier_objectif(objectif_id: str, body: ObjectifMajIn) -> ObjectifPlan:
+    """PLA-09 : un objectif saisi à la main se met à jour à la main (avancement, cible, intitulé)."""
+    doc = await db.plan_objectifs.find_one({"user_id": uid(), "id": objectif_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Objectif introuvable")
+    champs = {k: (v.strip() if isinstance(v, str) else v) for k, v in body.model_dump().items() if v is not None}
+    if champs:
+        await db.plan_objectifs.update_one({"user_id": uid(), "id": objectif_id}, {"$set": champs})
+    doc = {**doc, **champs}
+    cible, atteint = float(doc["cible"]), float(doc.get("atteint", 0))
+    return ObjectifPlan(id=objectif_id, titre=doc["titre"], cible=cible, atteint=atteint, unite=doc.get("unite", ""),
+                        module=doc.get("module", ""), pourcentage=min(100, round(100 * atteint / cible)) if cible else 0)
+
+
+@router.delete("/objectifs/{objectif_id}", response_model=SupprimeOut)
+async def supprimer_objectif(objectif_id: str) -> SupprimeOut:
+    res = await db.plan_objectifs.delete_one({"user_id": uid(), "id": objectif_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Objectif introuvable")
+    return SupprimeOut(id=objectif_id, supprime=True)
+
+
 @router.post("/processus", response_model=ProcessusPlan)
 async def ajouter_processus(body: ProcessusIn) -> ProcessusPlan:
     dernier = await db.plan_processus.find({"user_id": uid()}).sort("ordre", -1).to_list(1)
@@ -198,6 +246,14 @@ async def ajouter_processus(body: ProcessusIn) -> ProcessusPlan:
         "ordre": (dernier[0]["ordre"] + 1) if dernier else 100,
     })
     return processus
+
+
+@router.delete("/processus/{processus_id}", response_model=SupprimeOut)
+async def supprimer_processus(processus_id: str) -> SupprimeOut:
+    res = await db.plan_processus.delete_one({"user_id": uid(), "id": processus_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Processus introuvable")
+    return SupprimeOut(id=processus_id, supprime=True)
 
 
 @router.post("/processus/{processus_id}/basculer", response_model=ProcessusPlan)
